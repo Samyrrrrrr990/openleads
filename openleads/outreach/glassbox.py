@@ -233,7 +233,7 @@ def erase(db, email: str, reason: str = "erased at their request") -> dict:
     for key, sql in steps:
         try:
             removed[key] = db.execute(sql, (email,)).rowcount
-        except Exception:  # noqa: BLE001 — an older workspace may lack a table
+        except Exception:  # noqa: BLE001 (an older workspace may lack a table)
             removed[key] = 0
     db.execute("INSERT OR REPLACE INTO suppression (email, reason, ts) VALUES (?,?,?)",
                (tombstone(email), reason, time.time()))

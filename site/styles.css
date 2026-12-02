@@ -245,6 +245,7 @@ pre.code { margin: 0; padding: 14px 16px; border-radius: 10px; background: var(-
   font: 14px/1.7 var(--mono); overflow-x: auto; color: var(--text); }
 pre.code .c { color: var(--faint); }
 .section__body > pre.code { margin-top: 24px; }
+pre.code.code--prose { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* compare */
 .compare { width: 100%; border-collapse: collapse; font-size: 16px; }

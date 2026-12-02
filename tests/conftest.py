@@ -29,6 +29,7 @@ def _no_live_http(monkeypatch):
     monkeypatch.setattr("openleads._http._open", refuse)
     # outreach.txt lookups have their own transport (it checks redirects): refuse it too.
     monkeypatch.setattr("openleads.outreach.outreach_txt._open", refuse)
+    monkeypatch.setattr("openleads.outreach.optout._open", refuse)
     # Overpass mirror state is per process: start every test with closed breakers
     # and never really pause between mirror rounds.
     from openleads.sources import local

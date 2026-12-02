@@ -155,6 +155,10 @@ SCHEMA: tuple[Setting, ...] = (
     Setting("glass_box", (), False, "bool", True,
             "sending", "End every cold email with how you found the address and why, and "
                        "that \"stop\" or \"erase\" is all it takes (GDPR Article 14)."),
+    Setting("optout_lists", (), False, "str", "",
+            "sending", "Shared opt-out lists to check before every email (One Unsubscribe): "
+                       "https URLs or folders, comma-separated. Build one with openleads "
+                       "optout publish."),
     Setting("include_risky", (), False, "bool", False,
             "sending", "Allow sending to 'risky' (unverified) addresses. Off = safer."),
     Setting("approve_first_emails", (), False, "str", "auto",

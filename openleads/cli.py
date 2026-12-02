@@ -1033,7 +1033,8 @@ QUICK_START = (
 )
 COMMAND_GROUPS = (
     ("Find", ("find", "company", "verify", "enrich", "sources")),
-    ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt", "receipt", "erase")),
+    ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt", "receipt", "erase",
+                  "optout")),
     ("Automate", ("workflow", "recipe", "watch", "schedule", "runs", "assistant")),
     ("Workspace", ("today", "people", "companies", "lists", "seq", "tasks", "deals", "import",
                    "export", "dedupe", "stats", "backup", "demo")),
@@ -1074,7 +1075,7 @@ VISIBLE = (("Start", ("today", "web")),
            ("Work", ("people", "workflow")),
            ("Setup", ("setup", "mcp")))
 RELATED = {"find": ("company", "enrich", "sources"),
-           "send": ("run", "drip", "inbox", "campaign", "outreach-txt"),
+           "send": ("run", "drip", "inbox", "campaign", "outreach-txt", "optout"),
            "people": ("receipt", "erase", "companies", "lists", "seq", "tasks", "deals",
                       "import", "export", "dedupe", "stats", "backup", "crm"),
            "workflow": ("recipe", "watch", "schedule", "runs"),

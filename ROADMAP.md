@@ -13,7 +13,7 @@ project that has no database to protect and nothing to gain from more email.
 | | Feature | In one line | Builds on |
 |---|---|---|---|
 | 1 | [`outreach.txt`](#1-outreachtxt-robotstxt-for-cold-email) **(shipped in 5.7.0)** | Companies say how they want to be contacted, and what they're looking for. Senders listen. | `emails/groundtruth.py` (already reads `security.txt`), suppression, the pre-send hook |
-| 2 | [Glass Box](#2-glass-box-receipts-and-one-unsubscribe) | Every email links to a receipt of how you were found, and one unsubscribe stops every OpenLeads sender. | evidence labels, `workspace/scoring.explain`, `sites.py` publishing, List-Unsubscribe |
+| 2 | [Glass Box](#2-glass-box-receipts-and-one-unsubscribe) **(shipped in 5.8.0)** | Every email says how you were found, "erase" means erase, and a shared opt-out list never learns who you checked. | evidence labels, `workspace/scoring.explain`, `sites.py` publishing, List-Unsubscribe |
 | 3 | [The Commons](#3-the-commons-an-open-data-layer-for-sales) | An open, community-owned dataset of company email formats and real cold-email outcomes. | `emails/patterns.py`, the `patterns` table, the nightly benchmark |
 | 4 | [Signals](#4-signals-the-public-internets-changelog) | The public internet's changelog as free intent data: new sites, stack changes, hires, filings. | sources, `watch`, workflow triggers, `insights/techstack.py` |
 | 5 | [Autopilot with a constitution](#5-autopilot-with-a-constitution) | A sales department an AI agent can run, inside limits the engine enforces and a ledger proves. | the approval queue, warm-up health gates, the facts check, MCP |
@@ -120,8 +120,15 @@ providers reward exactly this (fewer complaints, fewer bounces), so the senders 
 use it land in the inbox more often. The strongest criticism of cold-email software
 becomes this project's best argument.
 
-**First step:** receipts for emails sent from OpenLeads, with the evidence and the
-fit reasons, published with the existing Sites pipeline.
+**Status: shipped in 5.8.0.** We started where no server is needed. The receipt travels
+in the email itself: every cold email ends with how the address was found and why.
+The full receipt goes in a reply ("where did you get my email?" gets it as the
+suggested answer). "Erase" deletes the person everywhere and keeps only a hash. One
+Unsubscribe ships as an open static-file [format](./docs/one-unsubscribe.md) with
+hash-prefix lookups, `openleads optout publish`, and checks before every send, so
+teams and communities can share lists today. Still to do: signed, hosted receipt pages,
+and a public list where people add themselves, confirmed from their own mailbox,
+without a central server learning who they are.
 
 ---
 

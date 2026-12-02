@@ -12,6 +12,8 @@ Built to protect your domain reputation and stay out of spam:
 * **Human-paced.** Randomized delays between real sends.
 * **Correct headers.** Real ``Message-ID``/``Date``, a one-click ``List-Unsubscribe``
   (mailto) header, and a polite opt-out footer. Plain text, no tracking pixels.
+* **One Unsubscribe.** Shared opt-out lists in ``optout_lists`` are checked by hash
+  prefix before every email (:mod:`openleads.outreach.optout`).
 * **Glass Box.** A cold email ends with how the address was found and why, and that
   "stop" or "erase" is all it takes (:mod:`openleads.outreach.glassbox`).
 
@@ -28,7 +30,7 @@ from email.utils import formatdate, make_msgid
 from openleads import db as dbmod
 from openleads import settings
 from openleads.models import Draft, SendResult
-from openleads.outreach import outreach_txt, presend, providers
+from openleads.outreach import optout, outreach_txt, presend, providers
 
 OPT_OUT_FOOTER = "\n\nP.S. If this isn't relevant, just reply and I'll leave you be."
 
@@ -99,6 +101,7 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
             cache = None
     outreach_txt.prefetch([outreach_txt.domain_of(d.email) for d in drafts], cache=cache)
     pitch = str(settings.get("sender_context") or "")
+    shared = optout.registries()
     batch: dict = {}          # domain -> emails this batch has sent (or would send)
 
     cfg = providers.smtp_config(overrides)
@@ -124,6 +127,10 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
         for i, d in enumerate(drafts):
             email = (d.email or "").lower().strip()
             reason = db.is_suppressed(email)
+            if email and not reason and shared:
+                where = optout.listed(email, shared, cache=cache)
+                if where:
+                    reason = f"on the shared opt-out list at {where}"
             hold, hold_kind, ruling = "", "presend_hold", None
             domain = outreach_txt.domain_of(email)
             if email and not reason and d.subject and d.body:

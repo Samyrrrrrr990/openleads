@@ -117,6 +117,24 @@ Action runs the same real searches against the live sources every night, asks fo
 leads each, and commits what came back to [BENCHMARK.md](./BENCHMARK.md), empty
 nights included. Run it yourself with `openleads bench`.
 
+## Every email says how you found them
+
+Every cold email ends with where the address came from and why the person is getting
+it, with "stop" and "erase" one reply away:
+
+```text
+--
+Why you're getting this: you're VP of Finance at Acme, and your
+address is published on acme.com/team. Reply "stop" and I won't
+write again, or "erase" and I'll delete everything I have about you.
+```
+
+"Erase" removes them from every table and keeps only a hash, so no search adds them
+back. "Where did you get my email?" gets their receipt as a ready answer
+(`openleads receipt jane@acme.com --reply`). Teams can share one opt-out list that's
+checked by hash prefix, so it never learns who you were about to email
+(`openleads optout publish`). [How Glass Box works](./docs/glass-box.md).
+
 ## What you can search
 
 One sentence fans out across the sources that fit it. You never have to pick one,
@@ -257,7 +275,7 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.7.0
+- uses: Samyrrrrrr990/openleads@v5.8.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -270,8 +288,8 @@ Five things no open-source tool does yet, in the order we plan to build them. Th
 1. **`outreach.txt`** (shipped in 5.7.0). A file at `/.well-known/outreach.txt` where a
    company says how it wants to be contacted and what it's shopping for. OpenLeads
    honors it by default.
-2. **Glass Box.** Every email links to a receipt of how the address was found and why,
-   and one unsubscribe stops every OpenLeads sender at once.
+2. **Glass Box** (shipped in 5.8.0). Every email says how the address was found,
+   "erase" means erase, and a shared opt-out list that never learns who you checked.
 3. **The Commons.** An open, community-owned dataset of company email formats and real
    cold-email outcomes. Every install makes everyone's results better.
 4. **Signals.** The public internet's changelog as free intent data: new businesses

@@ -6,6 +6,45 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.8.0] - 2026-12-02
+
+**Glass Box: every email says how you found the address, and "erase" means erase.**
+
+### How you found them, in every cold email
+- A cold email ends with a short paragraph: why the person is getting it (their role),
+  where the address came from, and that "stop" or "erase" is all it takes. "Published
+  on acme.com/team", "in your public GitHub commits", "built from the format other
+  people at acme.com use", or "I guessed it, so sorry if it reached the wrong person".
+  It's what GDPR Article 14 asks a sender to say. Turn it off with `glass_box`.
+- The resolver now records the page an address was published on, so the notice can
+  name it.
+- You see the paragraph on the person's panel and under every draft in Today before
+  you approve it. Today's draft editor used to say "Approve sends what you see here"
+  while the footer was added unseen.
+
+### Replies that act
+- "stop" unsubscribes. "erase", "delete my data" or "forget me" stops all email to
+  them at once and adds a task. Erasing is one click on their panel, so a misread reply
+  can't delete anyone by itself.
+- "Where did you get my email?" gets their receipt as the suggested answer.
+
+### Receipt and erase
+- **Receipt** (person panel, `openleads receipt`, the `contact_receipt` MCP tool):
+  how they were found, why they fit, and every field, email, note and label you keep,
+  written to them and ready to send.
+- **Erase** (person panel, `openleads erase`): deletes the person from the contact,
+  tags, lists, notes, timeline, tasks, drafts, sequences and send log. Only a SHA-256
+  of the address stays, so no search, import or hand-add brings them back.
+
+### One Unsubscribe
+- A shared opt-out list as static files: `openleads optout publish ./optout` writes
+  everyone who asked you to stop or erase them (never bounces or your own
+  do-not-contact list). Host it anywhere and add its URL to `optout_lists`.
+- Every email is checked against each list by a two-character hash prefix, like Have I
+  Been Pwned checks passwords. The list never learns who you were about to email.
+  Lists that can't be reached are skipped and asked again next time.
+- The format is open: [docs/one-unsubscribe.md](docs/one-unsubscribe.md).
+
 ## [5.7.0] - 2026-12-02
 
 **Companies can say how they want to be reached, and OpenLeads listens.**

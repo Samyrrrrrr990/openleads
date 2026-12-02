@@ -31,7 +31,7 @@ from openleads.config import cache_path
 
 DAY = 86400
 DEFAULT_TTLS = {"mx": 7 * DAY, "verify": 14 * DAY, "dataset": 1 * DAY, "profile": 14 * DAY,
-                "geo": 90 * DAY, "outreach": 3 * DAY}
+                "geo": 90 * DAY, "outreach": 3 * DAY, "optout": 1 * DAY}
 # Rows that expired longer ago than this are deleted when the cache is opened.
 PRUNE_AFTER = 30 * DAY
 
