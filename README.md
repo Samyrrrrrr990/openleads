@@ -185,6 +185,12 @@ The assistant can search and edit your workspace and run your morning from
 [Today](./docs/today.md). The one tool that sends, `approve_draft`, only sends a draft
 already waiting for your approval.
 
+[![OpenLeads MCP server](https://glama.ai/mcp/servers/Samyrrrrrr990/openleads/badges/score.svg)](https://glama.ai/mcp/servers/Samyrrrrrr990/openleads)
+
+On [Glama](https://glama.ai/mcp/servers/Samyrrrrrr990/openleads) you can browse the
+server's tools, see its quality score, and try it in the
+[MCP Inspector](https://glama.ai/mcp/inspector) before installing anything.
+
 ## Use the model you already pay for
 
 Everything works with no model. Connect one and it reads your requests, writes the
