@@ -22,7 +22,7 @@ inputs:
     description: Stop searching after this many seconds
     default: "300"
   version:
-    description: OpenLeads version to install from PyPI (default: the version of this action)
+    description: "OpenLeads version to install from PyPI. Empty means the version of this action."
     default: ""
 
 outputs:
@@ -36,7 +36,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: "3.12"
     - name: Install OpenLeads
