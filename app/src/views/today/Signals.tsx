@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, BriefcaseIcon, CheckIcon, GlobeIcon, LayersIcon, MapPinIcon, PenLineIcon } from "lucide-react";
+import { ArrowUpRightIcon, BriefcaseIcon, CheckIcon, GitBranchIcon, GlobeIcon, LayersIcon, MapPinIcon, PenLineIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Panel, Row } from "~/components/app/bits";
@@ -15,7 +15,7 @@ import { notifyChanged } from "./useAsk";
 
 interface Signal {
   id: number;
-  kind: "stack" | "opening" | "hiring" | "launch" | string;
+  kind: "stack" | "opening" | "hiring" | "launch" | "building" | string;
   domain: string;
   name: string;
   title: string;
@@ -74,9 +74,9 @@ function DraftButton({ s, onDone }: { s: Signal; onDone: () => void }) {
   );
 }
 
-const ICON = { opening: MapPinIcon, hiring: BriefcaseIcon, launch: GlobeIcon } as Record<string, typeof LayersIcon>;
+const ICON = { opening: MapPinIcon, hiring: BriefcaseIcon, launch: GlobeIcon, building: GitBranchIcon } as Record<string, typeof LayersIcon>;
 
-/** What changed lately (a company's tools, job board or new sites, a place new on the map), each with its source. */
+/** What changed lately (a company's tools, job board, new sites or repos, a place new on the map), each with its source. */
 export function Signals() {
   const res = useApi<{ signals: Signal[]; unseen: number }>("/api/signals?limit=5");
   const rows = res.data?.signals ?? [];

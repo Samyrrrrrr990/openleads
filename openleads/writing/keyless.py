@@ -123,6 +123,7 @@ def values(b: Brief) -> dict:
                           if hiring.get("detail") else ""),
         "stack_change": (b.signal("stack") or {}).get("text", ""),
         "launch_site": (b.signal("launch") or {}).get("text", ""),
+        "build_repo": (b.signal("building") or {}).get("text", ""),
         "hiring_source": hiring.get("source", ""),
         "batch_detail": f" ({yc['detail']})" if yc.get("detail") else "",
         "repo": repo, "repo_real": repo if repo and repo != "your profile" else "",
@@ -180,7 +181,7 @@ def best(options, b: Brief, v: dict) -> list:
 # Which brief facts a requirement corresponds to (for the explanation + scoring).
 _REQ_FACT = {"signal.hiring": "signal.hiring", "signal.yc": "signal.yc",
              "signal.stack": "signal.stack", "signal.opening": "signal.opening",
-             "signal.launch": "signal.launch",
+             "signal.launch": "signal.launch", "signal.building": "signal.building",
              "signal.hn_post": "signal.hn_post", "signal.github": "signal.github",
              "signal.paper": "signal.paper", "signal.producthunt": "signal.producthunt",
              "company.description": "company.description", "tech2": "company.tech",

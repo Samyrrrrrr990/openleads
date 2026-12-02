@@ -65,7 +65,7 @@ Emails wait for your yes in [Today](./docs/today.md) unless you add `--live`.
 | Workflow automation | workflows you describe in a sentence or wire on a canvas, with test runs that never send |
 | A CRM for outbound | people, companies, lists, tasks, a deal pipeline and ICP fit scoring |
 | An AI writer | the Claude or ChatGPT subscription you already have, with a check that nothing is invented |
-| Intent data | [signals](./docs/signals.md): new roles on a company's job board or on Hacker News, a changed tool stack, a new site on its domain, new places on the map, each linked to its source |
+| Intent data | [signals](./docs/signals.md): new roles on a company's job board or on Hacker News, a changed tool stack, a new site on its domain, a new public repo, new places on the map, each linked to its source |
 | An AI SDR you have to trust | [Autopilot](./docs/autopilot.md): limits in a file the engine enforces, autonomy earned from a clean record, a hash-chained ledger |
 
 No account, no API keys and no telemetry. Your leads stay in a SQLite file in
@@ -328,7 +328,7 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.18.0
+- uses: Samyrrrrrr990/openleads@v5.19.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -348,8 +348,8 @@ Five things no open-source tool does yet, in the order we plan to build them. Th
    anonymous contributions, and real cold-email outcomes with differential privacy.
 4. **Signals** (stack changes and new places in 5.10.0, hiring in 5.12.0, workflow
    triggers in 5.13.0, Hacker News hiring posts in 5.16.0, one-click drafts in 5.17.0,
-   new sites from certificate logs in 5.18.0). The public internet's changelog as free
-   intent data; filings next.
+   new sites from certificate logs in 5.18.0, new GitHub repos in 5.19.0). The public
+   internet's changelog as free intent data; filings next.
 5. **Autopilot with a constitution** (shipped in 5.11.0, earned autonomy in 5.14.0, agent scopes in 5.15.0). A sales department an AI agent can run, inside
    limits the engine enforces and a tamper-evident ledger proves.
 

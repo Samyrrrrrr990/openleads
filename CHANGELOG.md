@@ -6,6 +6,27 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.19.0] - 2026-12-02
+
+**Signals: new public repos.**
+
+- `openleads signals repos` finds the GitHub organization each workspace company's
+  homepage links to and adds a signal when it publishes a new public repo: "PostHog:
+  Published 2 repos on GitHub: setup-hog and hoglog-viewer", linked to the repo.
+- The organization comes only from the company's own homepage, never from its name;
+  a link to a person's account is skipped. The first look records the current repos;
+  later, repos created in the last month that weren't there become one signal. Forks
+  and archived repos don't count.
+- Scheduled runs look at a few companies an hour inside GitHub's free limit, each
+  about weekly (a `github_token` raises it). Off with
+  `openleads config set signals_building false`.
+- New repos work everywhere signals do: Today with Draft emails ("Saw PostHog just
+  published setup-hog on GitHub"), the Signal trigger ("when a company publishes a
+  new repo"), `list_signals` for agents, and `POST /api/signals/repos`.
+- Tested live: all 7 companies in a test workspace (Hugging Face, Linear, PostHog,
+  Resend, Stripe, Supabase, Vercel) link their real GitHub organization from their
+  homepage, and all 7 were read in 11 seconds.
+
 ## [5.18.0] - 2026-12-02
 
 **Signals: new sites, from the public certificate logs.**

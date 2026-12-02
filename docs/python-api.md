@@ -136,4 +136,4 @@ the end); ignore kinds you don't use.
 | `OPENLEADS_HTTP_RETRIES` | Retries per request on HTTP 429/502/503/504, timeouts and dropped connections (default `2`, max `5`). |
 | `OPENLEADS_OVERPASS_URLS` | Comma-separated Overpass endpoints to use instead of the public mirrors. |
 | `OPENLEADS_CONTACT` | An email or URL added to the User-Agent sent to public APIs (Nominatim, Overpass, Wikidata, SEC…), as their usage policies ask for heavy use. |
-| `GITHUB_TOKEN` | Higher GitHub API limits for developer searches. |
+| `GITHUB_TOKEN` | Higher GitHub API limits for developer searches and new-repo signals. |

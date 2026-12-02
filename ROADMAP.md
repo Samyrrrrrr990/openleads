@@ -230,7 +230,8 @@ open with the signal itself. 5.16.0 added Hacker News "Who is hiring" posts that
 a workspace company's own site. 5.17.0 put a Draft emails button on each signal, and
 5.18.0 read the Certificate Transparency logs for new sites on a workspace company's
 own domain (careers.acme.com), rather than every new domain on the internet, which is
-the noisy version. Filings are next.
+the noisy version. 5.19.0 added new public repos at the GitHub organization a
+company's homepage links to. Filings are next.
 
 ---
 

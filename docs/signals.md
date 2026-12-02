@@ -1,7 +1,8 @@
 # Signals
 
 A list tells you who exists. A signal tells you who just changed: a company that
-switched tools, started hiring or set up a new site, or a business that just opened. Vendors sell that as "intent data"
+switched tools, started hiring, set up a new site or published a repo, or a business
+that just opened. Vendors sell that as "intent data"
 and don't show how it's made. OpenLeads builds it from public records, and every
 signal carries the page or record it came from, so you can check it before you act.
 
@@ -10,6 +11,7 @@ openleads signals                              # recent signals, newest first
 openleads signals stack                        # re-check your companies' websites
 openleads signals hiring                       # new postings on their job boards
 openleads signals new-sites                    # new names on their own domains
+openleads signals repos                        # new public repos on their GitHub
 openleads signals openings "gyms in Austin"    # places new on the map this week
 ```
 
@@ -95,6 +97,31 @@ Checked 6 companies: 1 set up new site.
   SSLMate which domain you asked about, and nothing else.
 - Each signal links to the name's crt.sh page, where you can see the certificate.
 
+## New repos
+
+For companies that build in public, a new repository is often the first sign of a new
+product, SDK or integration. `openleads signals repos` finds the GitHub organization
+each workspace company's homepage links to (posthog.com links `github.com/PostHog`),
+and lists the public repos it published since last time:
+
+```text
+Checked 1 company; 1 published new repos.
+  PostHog                      Published 2 repos on GitHub: setup-hog and hoglog-viewer
+    https://github.com/PostHog/setup-hog
+```
+
+- The organization comes only from a link on the company's own homepage, never from
+  its name. A link to a person's account isn't an organization and is skipped.
+- The first look records the organization's current repos; after that, repos that
+  weren't there, created in the last month, become one signal per company. Forks and
+  archived repos don't count.
+- The GitHub API allows 60 lookups an hour without a token, so a scheduled run looks
+  at a few companies an hour, each about once a week. A GitHub token raises the limit
+  (`openleads config set github_token ...`, or `GITHUB_TOKEN` in the environment).
+  Turn it off with `openleads config set signals_building false`.
+- Draft emails on a new-repo signal opens with it: "Saw PostHog just published
+  setup-hog on GitHub, so I'll keep this short."
+
 ## New on the map
 
 `openleads signals openings "dentists in Austin" --days 7` asks OpenStreetMap for places
@@ -156,7 +183,7 @@ when a new business opens, add them to list New openings
 - `openleads signals` in the terminal (`--json` for scripts).
 - The `list_signals` tool for Claude, Cursor and other MCP clients.
 - Workflows with a Signal trigger (above): "when a company sets up a new site for
-  careers, create a task".
+  careers, create a task", or "when a company publishes a new repo, write an email".
 - `GET /api/signals` on the local web server.
 - A company's timeline, for stack changes and hiring.
 

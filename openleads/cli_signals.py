@@ -23,7 +23,7 @@ def add_parser(sub) -> None:
                                     "the page or record it came from.")
     sg.add_argument("--json", action="store_true", help="print JSON")
     sg.add_argument("--limit", type=int, default=20, help="how many to show (default 20)")
-    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|new-sites|draft>")
+    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|new-sites|repos|draft>")
     st = acts.add_parser("stack", help="re-check your companies' websites for tool changes",
                          description="Fetch each company's homepage in your workspace and "
                                      "compare the tools on it with last time. The first "
@@ -48,6 +48,12 @@ def add_parser(sub) -> None:
                                      "first look only records what's there.")
     ns.add_argument("domains", nargs="*",
                     help="only these domains (default: the companies due a look)")
+    rp = acts.add_parser("repos", help="new public repos at your companies' GitHub orgs",
+                         description="Find the GitHub organization each company's homepage "
+                                     "links to and list repos it published since last time. "
+                                     "The first look only records what's there.")
+    rp.add_argument("domains", nargs="*",
+                    help="only these domains (default: the companies due a look)")
     dr = acts.add_parser("draft", help="email the people saved at a signal's company",
                          description="Write emails to the people you've saved at the company "
                                      "behind a signal, each opening with what changed, and "
@@ -70,6 +76,8 @@ def cmd_signals(args) -> int:
             return _hiring(db, args.domains)
         if args.sg_action == "new-sites":
             return _new_sites(db, args.domains)
+        if args.sg_action == "repos":
+            return _repos(db, args.domains)
         if args.sg_action == "draft":
             return _draft(db, args.id, args.max_emails)
         return _list(db, args.limit, args.json)
@@ -116,6 +124,35 @@ def _new_sites(db, domains) -> int:
           + ui.c((": " + ", ".join(parts) if parts else "")
                  + f"; {n} set up new {'site' if n == 1 else 'sites'}.", ui.GREY))
     for r in signals.recent(db, limit=n, kind="launch") if n else []:
+        print(f"  {r['name']:<28} {r['title']}")
+        print(ui.c(f"    {r['evidence']}", ui.FAINT))
+    return 0
+
+
+def _repos(db, domains) -> int:
+    from openleads.signals import building
+    if not db.scalar("SELECT COUNT(*) FROM accounts WHERE domain != ''"):
+        print("No companies in your workspace yet. Find some first: openleads find ...")
+        return 0
+    out = building.check(db, domains=domains or None)
+    if not (out["checked"] or out["no_org"] or out["limited"] or out["unreachable"]):
+        print(ui.c("Every company was looked at in the last week. Name one to look again: "
+                   "openleads signals repos acme.com", ui.GREY))
+        return 0
+    parts = [f"{out['baseline']} looked at for the first time"] if out["baseline"] else []
+    if out["no_org"]:
+        parts.append(f"{out['no_org']} link no GitHub organization from their homepage")
+    if out["unreachable"]:
+        parts.append(f"{out['unreachable']} didn't answer")
+    if out["limited"]:
+        parts.append("GitHub's hourly limit was reached, so the rest wait for the next run "
+                     "(a github_token raises it)")
+    n = out["signals"]
+    print(ui.c(f"Checked {out['checked']} {'company' if out['checked'] == 1 else 'companies'}",
+               ui.GREEN)
+          + ui.c((": " + ", ".join(parts) if parts else "")
+                 + f"; {n} published new repos.", ui.GREY))
+    for r in signals.recent(db, limit=n, kind="building") if n else []:
         print(f"  {r['name']:<28} {r['title']}")
         print(ui.c(f"    {r['evidence']}", ui.FAINT))
     return 0

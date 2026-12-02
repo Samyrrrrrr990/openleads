@@ -372,6 +372,13 @@ def signals_new_sites(db, p):
     return {"ok": True, **certs.check(db, domains=p.get("domains") or None)}
 
 
+@route(POST, "/api/signals/repos")
+def signals_repos(db, p):
+    """Look for new public repos at the companies' GitHub organizations."""
+    from openleads.signals import building
+    return {"ok": True, **building.check(db, domains=p.get("domains") or None)}
+
+
 @route(GET, "/api/autopilot")
 def autopilot_status(db, p):
     """The constitution in force, today's budget, and the ledger with its chain check."""
