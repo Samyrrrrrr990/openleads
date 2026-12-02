@@ -63,6 +63,7 @@ function whenText(g: Graph): string {
   if (t.type === "trigger.schedule") return String(t.params.schedule || "on a schedule");
   if (t.type === "trigger.reply") return "when someone replies";
   if (t.type === "trigger.new_leads") return "when new leads come in";
+  if (t.type === "trigger.signal") return "when a signal comes in";
   return "when you press Run";
 }
 

@@ -79,11 +79,35 @@ ones `openleads find "dentists in Austin"` understands.
 
 A signal is recorded once, so running the same check again shows only what's new.
 
+## Act on a signal
+
+A signal is most useful the hour it lands. A workflow with a **Signal** trigger runs
+on every scheduled wake-up and hands each new signal to the steps after it. Describe
+one in plain words in the workflow editor:
+
+```text
+when a company starts hiring for sales, write an email and create a task
+when a company drops Intercom, write an email
+when a new business opens, add them to list New openings
+```
+
+- Company signals (hiring, stack changes) pass on the people you've already saved at
+  that company. If you have no one there yet, the run says so ("no saved contacts at
+  Acme"), so you know where to look for people.
+- A place new on the map passes on the business itself, with its website and phone.
+- **Write email** opens with what happened, and only that: "Saw Acme is hiring for an
+  Account Executive, so I'll keep this short." or "Noticed Beta just moved off
+  Intercom". In your own templates, `{{signal}}` says the same thing ("you're hiring
+  for Account Executive"); use a fallback, as in `{{signal|your news}}`, for templates
+  that also run without a signal.
+- Emails a workflow writes wait for your approval on Today, as always.
+
 ## Where signals show up
 
 - **Today**, in a Signals panel with a Source link on each one.
 - `openleads signals` in the terminal (`--json` for scripts).
 - The `list_signals` tool for Claude, Cursor and other MCP clients.
+- Workflows with a Signal trigger (above).
 - `GET /api/signals` on the local web server.
 - A company's timeline, for stack changes and hiring.
 
@@ -91,6 +115,5 @@ A signal is recorded once, so running the same check again shows only what's new
 
 The [roadmap](../ROADMAP.md#4-signals-the-public-internets-changelog) has the rest:
 Hacker News "Who is hiring" for companies without a board, filings (SEC EDGAR, Companies
-House) and new domains from Certificate Transparency logs, and signals as workflow
-triggers ("when a company in my list adds a competitor's tool, draft an email").
+House) and new domains from Certificate Transparency logs.
 Discussion: [RFC #37](https://github.com/Samyrrrrrr990/openleads/issues/37).

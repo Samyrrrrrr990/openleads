@@ -367,6 +367,17 @@ def _signals(d: dict, title_raw: str) -> list:
         if src == "hn" and summary:
             out.append({"kind": "hn_post", "text": summary[:160], "detail": "",
                         "source": "Hacker News"})
+    # A Signal trigger in a workflow: the reason this email is being written at all.
+    fired = _s(d.get("signal_kind")).lower()
+    if fired == "hiring" and not any(s["kind"] == "hiring" for s in out):
+        out.insert(0, {"kind": "hiring", "text": "is hiring", "detail": _s(d.get("signal_role")),
+                       "source": "their job board"})
+    elif fired == "stack" and _s(d.get("signal_change")):
+        out.insert(0, {"kind": "stack", "text": _s(d.get("signal_change")), "detail": "",
+                       "source": "their website"})
+    elif fired == "opening":
+        out.insert(0, {"kind": "opening", "text": "just opened", "detail": "",
+                       "source": "OpenStreetMap"})
     batch = get("yc_batch", "batch")
     if src == "yc" or batch:
         out.append({"kind": "yc", "text": "is a Y Combinator company",
@@ -474,7 +485,8 @@ def _facts(b: Brief) -> list:
     for s in b.signals:
         label = {"hiring": "Hiring", "yc": "Y Combinator", "hn_post": "HN post",
                  "github": "GitHub", "paper": "Paper", "producthunt": "Product Hunt",
-                 "huggingface": "Hugging Face"}.get(s["kind"], s["kind"])
+                 "huggingface": "Hugging Face", "stack": "Changed their website's tools",
+                 "opening": "Just opened"}.get(s["kind"], s["kind"])
         value = s["text"] + (f" ({s['detail']})" if s.get("detail") else "")
         f.append(Fact(f"signal.{s['kind']}", label, value, 3, s.get("source", "")))
     if b.wanted:

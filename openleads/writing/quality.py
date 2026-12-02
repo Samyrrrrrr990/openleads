@@ -75,6 +75,10 @@ def _markers(fact) -> list:
     key, val = fact.key, fact.value
     if key == "signal.hiring":
         return ["hiring"]
+    if key == "signal.stack":
+        return [val.split(" ", 1)[-1].lower()]
+    if key == "signal.opening":
+        return ["open"]
     if key == "signal.yc":
         return ["y combinator", "yc"]
     if key == "signal.hn_post":

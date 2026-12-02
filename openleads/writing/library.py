@@ -37,6 +37,12 @@ OPENERS = {
         ("hiring-plate", ("signal.hiring", "topic"),
          "Saw {company} is hiring{hiring_detail}, so I guessed {topic_object} might be on your plate.",
          "a real signal: they're hiring ({hiring_source})"),
+        ("stack-change", ("signal.stack", "company", "stack_change"),
+         "Noticed {company} just {stack_change}, so I'll keep this short.",
+         "a real signal: their website's tools changed"),
+        ("opening", ("signal.opening", "company"),
+         "Congrats on opening {company}.",
+         "a real signal: they just opened (OpenStreetMap)"),
         ("hn-post", ("signal.hn_post",),
          "Saw {company_pos} post in the Hacker News hiring thread.",
          "a real signal: their Hacker News hiring post"),
@@ -122,6 +128,12 @@ OPENERS = {
         ("inbox-hiring", ("company", "signal.hiring"),
          "Saw {company} is hiring{hiring_detail}, so I'll keep this short.",
          "a shared inbox + a real hiring signal"),
+        ("inbox-stack", ("company", "signal.stack", "stack_change"),
+         "Noticed {company} just {stack_change}, so I'll keep this short.",
+         "a shared inbox + their website's tools changed"),
+        ("inbox-opening", ("company", "signal.opening"),
+         "Congrats on the opening. I'll keep this short.",
+         "a shared inbox + they just opened"),
     ),
 }
 
@@ -246,6 +258,7 @@ SIGNOFFS = {"plain": ("Best,", "Thanks,"), "warm": ("Thanks so much,", "All the 
 SUBJECTS = {
     "mutual-signal": (
         ("s-hiring", ("signal.hiring",), "saw you're hiring", "Saw you're hiring"),
+        ("s-opening", ("signal.opening",), "congrats on opening", "Congrats on opening"),
         ("s-repo", ("signal.github", "repo_real", "repo_short"), "{repo}", "About {repo}"),
         ("s-paper", ("signal.paper",), "your paper", "Your paper"),
         ("s-pair", ("company", "sender_org"), "{company} + {sender_org}",

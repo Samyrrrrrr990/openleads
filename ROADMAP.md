@@ -224,8 +224,9 @@ places at version 1 since a date, in place of the noisier certificate logs for n
 each with its evidence link, on Today, in `openleads signals`, and as the
 `list_signals` MCP tool ([docs](docs/signals.md)). Hiring followed in 5.12.0: new
 postings on each company's public job board (Greenhouse, Lever, Ashby, Workable, found
-from links on its own site), sales roles first. Workflow triggers, filings and
-Certificate Transparency are next.
+from links on its own site), sales roles first. 5.13.0 made signals workflow triggers:
+"when a company starts hiring for sales, write an email" builds a workflow whose drafts
+open with the signal itself. Filings and Certificate Transparency are next.
 
 ---
 

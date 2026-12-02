@@ -42,6 +42,7 @@ VARIABLES = (
     ("sender_proof", "Your proof (Settings)", "Northside Dental filled 31 more slots."),
     ("day", "Weekday today", "Thursday"),
     ("site_url", "Demo site link (Studio)", "https://demos.youragency.com/northwind/"),
+    ("signal", "What just changed (Signal trigger)", "you're hiring for Account Executive"),
 )
 VARIABLE_NAMES = tuple(v[0] for v in VARIABLES)
 _ALIASES = {
@@ -81,6 +82,7 @@ def context_for(contact: dict, sender: dict | None = None, now: datetime | None 
         "sender_offer": s.get("sender_offer") or settings.get("sender_offer") or "",
         "sender_proof": s.get("sender_proof") or settings.get("sender_proof") or "",
         "day": (now or datetime.now()).strftime("%A"),
+        "signal": c.get("signal") or "",
     }
 
 

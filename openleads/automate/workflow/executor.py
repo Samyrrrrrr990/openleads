@@ -40,9 +40,9 @@ from openleads.automate.workflow.runtime import RUN, TEST, Context, item_key
 
 SAMPLE = 3
 _SAMPLE_KEYS = ("email", "name", "organization", "title", "tier", "evidence", "confidence_pct",
-                "fit_score", "stage", "seniority", "industry", "phone", "domain")
+                "fit_score", "stage", "seniority", "industry", "phone", "domain", "signal")
 SOURCE_TYPES = ("find", "contacts", "enrich", "trigger.new_leads", "trigger.reply",
-                "trigger.manual")
+                "trigger.signal", "trigger.manual")
 
 
 def sample(item: dict) -> dict:

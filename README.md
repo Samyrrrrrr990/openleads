@@ -143,6 +143,11 @@ openleads signals stack                           # your companies' websites, re
 openleads signals hiring                          # new roles on their job boards
 ```
 
+A workflow can act on one the hour it lands. Describe it in the workflow editor,
+"when a company starts hiring for sales, write an email and create a task", and each
+draft opens with what happened: "Saw Acme is hiring for an Account Executive, so I'll
+keep this short." Drafts wait for your approval on Today.
+
 ## Let an agent send, within limits it can't talk its way around
 
 Agents can find leads, write emails and read replies; almost nobody lets them send,
@@ -316,7 +321,7 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.12.0
+- uses: Samyrrrrrr990/openleads@v5.13.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -334,8 +339,9 @@ Five things no open-source tool does yet, in the order we plan to build them. Th
 3. **The Commons** (first half shipped in 5.9.0). An open dataset of company email
    formats with no names or addresses, checked in CI and refreshed weekly. Next:
    anonymous contributions, and real cold-email outcomes with differential privacy.
-4. **Signals** (stack changes and new places in 5.10.0, hiring in 5.12.0). The public
-   internet's changelog as free intent data; filings and new domains next.
+4. **Signals** (stack changes and new places in 5.10.0, hiring in 5.12.0, workflow
+   triggers in 5.13.0). The public internet's changelog as free intent data; filings
+   and new domains next.
 5. **Autopilot with a constitution** (first step shipped in 5.11.0). A sales department an AI agent can run, inside
    limits the engine enforces and a tamper-evident ledger proves.
 

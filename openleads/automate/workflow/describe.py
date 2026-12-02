@@ -29,6 +29,17 @@ _SCHEDULE_RE = re.compile(
 _DAILY_RE = re.compile(r"\b(daily|hourly|weekly)\b(?:\s+at\s+(?P<time>\d{1,2}(?::\d\d)?\s*(?:am|pm)?))?", re.I)
 _REPLY_RE = re.compile(r"\b(?:when|whenever|if)\s+(?:someone|anyone|a lead|a contact|they|people)?\s*repl", re.I)
 _NEW_RE = re.compile(r"\b(?:when|whenever)\s+(?:there (?:are|is)\s+)?new\s+(?:leads?|contacts?|people)", re.I)
+_COMPANY = r"\bwhen(?:ever)?\s+(?:a|any)\s+compan(?:y|ies)\b(?:\s+(?:in|on|from)\s+my\s+\w+)?\s+"
+_HIRING_RE = re.compile(_COMPANY + r"(?:starts?\s+hiring|(?:is|are)\s+hiring|hires|posts?\s+(?:new\s+)?"
+                        r"(?:roles|jobs|openings))(?:\s+(?:for\s+)?(?P<role>[A-Za-z-]+))?", re.I)
+_STACK_RE = re.compile(_COMPANY + r"(?P<verb>adds|starts\s+using|switches\s+to|installs|drops|removes|"
+                       r"stops\s+using|moves\s+off)\s+(?P<tool>[A-Z0-9][\w.+-]*(?:\s+[A-Z0-9][\w.+-]*)?)",
+                       re.I)
+_OPENING_RE = re.compile(r"\bwhen(?:ever)?\s+(?:a\s+)?new\s+[a-z ]{2,30}?\s+opens\b", re.I)
+_ANY_SIGNAL_RE = re.compile(r"\b(?:on|for|when(?:ever)?\s+there(?:'s|\s+is)?)\s+(?:a|any|every|each)\s+"
+                            r"(?:new\s+)?signal", re.I)
+_SALES_ROLES = {"sales", "salespeople", "salesperson", "sdr", "sdrs", "bdr", "bdrs", "ae", "aes",
+                "account", "reps"}
 _FIND_RE = re.compile(
     r"\b(?:find|get|search for|look for|prospect)\s+(?:me\s+)?(?:(?P<n>\d{1,4})\s+)?(?P<who>.+?)"
     r"(?=,|;|:|\.(?:\s|$)|\band then\b|\bthen\b|\band (?:write|email|send|draft|verify|add|tag|enroll|"
@@ -66,9 +77,39 @@ def _time24(text: str) -> str:
     return f"{h % 24:02d}:{mi:02d}"
 
 
+def _signal_trigger(text: str):
+    """A Signal trigger for "when a company starts hiring for sales" and the like."""
+    m = _HIRING_RE.search(text)
+    if m:
+        role = (m.group("role") or "").lower()
+        if role in _SALES_ROLES:
+            role = "sales"
+        elif role in ("and", "then", "so", "or", "we", "i", "write", "email", "tag", "add",
+                      "notify", "create", "send", "draft", "move"):
+            role = ""
+        elif len(role) > 3 and role.endswith("s"):
+            role = role[:-1]
+        said = f"when a company is hiring for {role}" if role else "when a company is hiring"
+        return {"type": "trigger.signal", "params": {"kind": "hiring", "match": role}}, said
+    m = _STACK_RE.search(text)
+    if m:
+        tool = re.sub(r"\s+(?:and|then|so)$", "", m.group("tool").strip(), flags=re.I)
+        verb = " ".join(m.group("verb").lower().split())
+        return ({"type": "trigger.signal", "params": {"kind": "stack", "match": tool}},
+                f"when a company {verb} {tool}")
+    if _OPENING_RE.search(text):
+        return {"type": "trigger.signal", "params": {"kind": "opening"}}, "when a place opens"
+    if _ANY_SIGNAL_RE.search(text):
+        return {"type": "trigger.signal", "params": {"kind": "any"}}, "on every signal"
+    return None
+
+
 def _trigger(text: str):
     if _REPLY_RE.search(text):
         return {"type": "trigger.reply", "params": {}}, "when someone replies"
+    signal = _signal_trigger(text)
+    if signal:
+        return signal
     m = _NEW_RE.search(text)
     if m:
         return {"type": "trigger.new_leads", "params": {}}, "when new leads come in"
@@ -131,7 +172,7 @@ def draft(text: str) -> dict:
     m_list = _LIST_SRC_RE.search(body)
     m_tag = _TAG_SRC_RE.search(body)
     m_find = _FIND_RE.search(body)
-    if m_find and trig["type"] != "trigger.reply":
+    if m_find and trig["type"] not in ("trigger.reply", "trigger.signal"):
         who = _clean_who(m_find.group("who"))
         n = int(m_find.group("n") or 20)
         if who:

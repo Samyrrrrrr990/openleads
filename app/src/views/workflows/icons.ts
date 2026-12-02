@@ -1,4 +1,5 @@
 import {
+  ActivityIcon,
   Building2Icon,
   ClockIcon,
   FilterIcon,
@@ -47,6 +48,7 @@ export const ICONS: Record<string, LucideIcon> = {
   upload: UploadIcon,
   bolt: ZapIcon,
   radar: RadarIcon,
+  activity: ActivityIcon,
 };
 
 // One hue per group, used only as a thin accent on the node's icon tile.

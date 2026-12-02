@@ -6,6 +6,25 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.13.0] - 2026-12-02
+
+**Act on a signal the hour it lands.**
+
+- A **Signal** trigger for workflows. It fires for each new signal since the last run
+  (hiring, a stack change, a place new on the map, or any), optionally only when it
+  mentions a word such as "sales" or "Intercom". Company signals pass on the contacts
+  you've saved at that company, and the run says when there's no one there yet;
+  places pass on the business. A test run doesn't use the signals up.
+- Describe it in plain words: "when a company starts hiring for sales, write an email
+  and create a task", "when a company drops Intercom, notify me", "when a new
+  business opens, add them to list New openings".
+- Write email opens with the signal itself: "Saw Acme is hiring for an Account
+  Executive, so I'll keep this short.", "Noticed Beta just moved off Intercom",
+  "Congrats on the opening." Templates get `{{signal}}` ("you're hiring for Account
+  Executive"), with a fallback for runs without one: `{{signal|your news}}`.
+- Fixed: the hiring opener said "for a Account Executive"; roles that start with a
+  vowel sound now get "an".
+
 ## [5.12.0] - 2026-12-02
 
 **Signals: who's hiring.**

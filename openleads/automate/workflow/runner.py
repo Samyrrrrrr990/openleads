@@ -41,7 +41,7 @@ def due_triggers(g: dict, state: dict, now: datetime) -> list:
             last = schedmod.parse_ts(state.get(f"fired:{n['id']}"))
             if schedmod.is_due(sched, now, last, created=None if last else created):
                 out.append(n["id"])
-        elif n["type"] == "trigger.reply":
+        elif n["type"] in ("trigger.reply", "trigger.signal"):
             out.append(n["id"])
     return out
 

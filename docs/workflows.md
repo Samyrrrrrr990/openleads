@@ -92,6 +92,7 @@ fields `openleads find --format json` prints.
 | **Schedule** | Runs on a schedule: `weekdays 9am`, `every 2h`, `mon,wed 14:00`, or cron like `0 9 * * 1-5`. |
 | **New leads** | Searches on a schedule and passes on only leads at companies it hasn't seen before (a watcher inside a workflow). The first real run remembers everything it finds. |
 | **Reply received** | Fires for contacts who replied since the last run. It can scan your inbox first (IMAP); a run with no replies ends quietly and isn't logged. |
+| **Signal** | Fires for each new [signal](signals.md) since the last run: hiring, a stack change, or a place new on the map, optionally only when it mentions a word ("sales", "Intercom"). Company signals pass on the contacts you've saved at that company; places pass on the business. Each item carries `{{signal}}` for templates, and Write email opens with the signal itself. |
 
 ### Leads
 

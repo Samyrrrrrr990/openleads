@@ -68,3 +68,26 @@ def test_empty_is_an_error():
 def test_from_sentence_falls_back_quietly(monkeypatch):
     out = describe.from_sentence("hello there", use_model=False)
     assert out["workflow"]["nodes"]
+
+
+@pytest.mark.parametrize("said,kind,match,when", [
+    ("when a company starts hiring for sales, write an email and create a task",
+     "hiring", "sales", "when a company is hiring for sales"),
+    ("whenever a company in my list is hiring, tag them hiring", "hiring", "",
+     "when a company is hiring"),
+    ("when a company adds Intercom, write an email", "stack", "Intercom",
+     "when a company adds Intercom"),
+    ("when a company drops HubSpot, notify me", "stack", "HubSpot",
+     "when a company drops HubSpot"),
+    ("when a new business opens, write an email", "opening", "", "when a place opens"),
+    ("on every signal, notify me", "any", "", "on every signal"),
+])
+def test_signal_triggers(said, kind, match, when):
+    out = describe.draft(said)
+    wf = out["workflow"]
+    t = wf["nodes"][0]
+    assert t["type"] == "trigger.signal"
+    assert t["params"]["kind"] == kind and t["params"].get("match", "") == match
+    assert out["understood"][0] == f"Runs {when}"
+    assert "find" not in _kinds(wf)
+    assert _ok(wf)
