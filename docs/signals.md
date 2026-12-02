@@ -1,8 +1,8 @@
 # Signals
 
 A list tells you who exists. A signal tells you who just changed: a company that
-switched tools, started hiring, set up a new site or published a repo, or a business
-that just opened. Vendors sell that as "intent data"
+switched tools, started hiring, set up a new site, published a repo or launched on
+Hacker News, or a business that just opened. Vendors sell that as "intent data"
 and don't show how it's made. OpenLeads builds it from public records, and every
 signal carries the page or record it came from, so you can check it before you act.
 
@@ -12,6 +12,7 @@ openleads signals stack                        # re-check your companies' websit
 openleads signals hiring                       # new postings on their job boards
 openleads signals new-sites                    # new names on their own domains
 openleads signals repos                        # new public repos on their GitHub
+openleads signals news                         # their launches and front-page stories on HN
 openleads signals openings "gyms in Austin"    # places new on the map this week
 ```
 
@@ -122,6 +123,34 @@ Checked 1 company; 1 published new repos.
 - Draft emails on a new-repo signal opens with it: "Saw PostHog just published
   setup-hog on GitHub, so I'll keep this short."
 
+## On Hacker News
+
+A launch, a well-read engineering post or an incident write-up is the warmest reason
+to write: the team is watching the response that week. `openleads signals news` asks
+Hacker News' public search (Algolia, free, no key) for stories from the last two weeks
+that link to each workspace company's own site:
+
+```text
+Checked 8 companies on Hacker News; 1 was on it in the last two weeks.
+  Vercel                       On Hacker News: Show HN: Vercel Board, a shared message board for agents (10 points)
+    https://news.ycombinator.com/item?id=50555456
+```
+
+- A story counts only when its link is on the company's domain or a subdomain of it
+  (`posthog.com/blog/...`, `newsletter.posthog.com`). The search is fuzzy, so
+  `stripe.com` also finds `stripes.com`; the link check throws those out, and a story
+  that only mentions a company's name never counts. On sites that host their users'
+  work (Hugging Face, GitHub, Substack...), only the company's own pages count
+  (`huggingface.co/blog`), not a user's model or repo.
+- Launch HN posts always count, Show HN posts once they have 5 points, and other
+  stories at 40 points, about what reaches the front page. A story that catches on
+  later still counts the day it crosses the line, and a story is news once.
+- Scheduled runs ask about a few dozen companies an hour, each about once a day. Turn
+  it off with `openleads config set signals_news false`.
+- Draft emails on a Hacker News signal opens with the story: "Saw Vercel's Show HN for
+  Vercel Board, so I'll keep this short." or "Saw PostHog's "Moving our warehouse off
+  DuckDB" on Hacker News".
+
 ## New on the map
 
 `openleads signals openings "dentists in Austin" --days 7` asks OpenStreetMap for places
@@ -189,7 +218,8 @@ when a new business opens, add them to list New openings
 - `openleads signals` in the terminal (`--json` for scripts).
 - The `list_signals` tool for Claude, Cursor and other MCP clients.
 - Workflows with a Signal trigger (above): "when a company sets up a new site for
-  careers, create a task", or "when a company publishes a new repo, write an email".
+  careers, create a task", "when a company publishes a new repo, write an email", or
+  "when a company is on Hacker News, write an email".
 - `GET /api/signals` on the local web server.
 - A company's timeline, for stack changes and hiring.
 

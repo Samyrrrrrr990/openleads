@@ -19,7 +19,8 @@ import json
 import time
 
 KINDS = {"stack": "Stack change", "opening": "New on the map", "hiring": "Hiring",
-         "launch": "New site", "building": "Building"}
+         "launch": "New site", "building": "Building",
+         "news": "On Hacker News"}
 
 
 def record(db, sig: dict, ts: float | None = None) -> bool:

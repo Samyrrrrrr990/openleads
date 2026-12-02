@@ -5,6 +5,7 @@
     openleads signals stack                        re-check your companies' websites
     openleads signals openings "gyms in Austin"    places new on the map this week
     openleads signals hiring                       new postings on your companies' job boards
+    openleads signals news                         your companies on Hacker News
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ def add_parser(sub) -> None:
                                     "the page or record it came from.")
     sg.add_argument("--json", action="store_true", help="print JSON")
     sg.add_argument("--limit", type=int, default=20, help="how many to show (default 20)")
-    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|new-sites|repos|draft>")
+    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|new-sites|repos|news|draft>")
     st = acts.add_parser("stack", help="re-check your companies' websites for tool changes",
                          description="Fetch each company's homepage in your workspace and "
                                      "compare the tools on it with last time. The first "
@@ -54,6 +55,14 @@ def add_parser(sub) -> None:
                                      "The first look only records what's there.")
     rp.add_argument("domains", nargs="*",
                     help="only these domains (default: the companies due a look)")
+    nw = acts.add_parser("news", help="your companies' launches and front-page stories on Hacker News",
+                         description="Ask Hacker News' public search for stories from the last "
+                                     "two weeks that link to each company's own site: Launch "
+                                     "HN and Show HN posts, and stories that reached the front "
+                                     "page. A story that only mentions a company's name never "
+                                     "counts.")
+    nw.add_argument("domains", nargs="*",
+                    help="only these domains (default: the companies due a look)")
     dr = acts.add_parser("draft", help="email the people saved at a signal's company",
                          description="Write emails to the people you've saved at the company "
                                      "behind a signal, each opening with what changed, and "
@@ -78,6 +87,8 @@ def cmd_signals(args) -> int:
             return _new_sites(db, args.domains)
         if args.sg_action == "repos":
             return _repos(db, args.domains)
+        if args.sg_action == "news":
+            return _news(db, args.domains)
         if args.sg_action == "draft":
             return _draft(db, args.id, args.max_emails)
         return _list(db, args.limit, args.json)
@@ -153,6 +164,28 @@ def _repos(db, domains) -> int:
           + ui.c((": " + ", ".join(parts) if parts else "")
                  + f"; {n} published new repos.", ui.GREY))
     for r in signals.recent(db, limit=n, kind="building") if n else []:
+        print(f"  {r['name']:<28} {r['title']}")
+        print(ui.c(f"    {r['evidence']}", ui.FAINT))
+    return 0
+
+
+def _news(db, domains) -> int:
+    from openleads.signals import news
+    if not db.scalar("SELECT COUNT(*) FROM accounts WHERE domain != ''"):
+        print("No companies in your workspace yet. Find some first: openleads find ...")
+        return 0
+    out = news.check(db, domains=domains or None)
+    if not (out["checked"] or out["unreachable"]):
+        print(ui.c("Every company was looked at in the last day. Name one to look again: "
+                   "openleads signals news acme.com", ui.GREY))
+        return 0
+    n = out["signals"]
+    extra = f"; {out['unreachable']} lookups didn't answer" if out["unreachable"] else ""
+    print(ui.c(f"Checked {out['checked']} {'company' if out['checked'] == 1 else 'companies'}",
+               ui.GREEN)
+          + ui.c(f" on Hacker News{extra}; {n} {'was' if n == 1 else 'were'} "
+                 "on it in the last two weeks.", ui.GREY))
+    for r in signals.recent(db, limit=n, kind="news") if n else []:
         print(f"  {r['name']:<28} {r['title']}")
         print(ui.c(f"    {r['evidence']}", ui.FAINT))
     return 0

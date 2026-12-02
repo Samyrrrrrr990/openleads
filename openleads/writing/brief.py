@@ -381,6 +381,9 @@ def _signals(d: dict, title_raw: str) -> list:
     elif fired == "building" and _s(d.get("signal_repo")):
         out.insert(0, {"kind": "building", "text": _s(d.get("signal_repo")), "detail": "",
                        "source": "GitHub"})
+    elif fired == "news" and _s(d.get("signal_news")):
+        out.insert(0, {"kind": "news", "text": _s(d.get("signal_news")), "detail": "",
+                       "source": "Hacker News"})
     elif fired == "launch" and _s(d.get("signal_site")):
         out.insert(0, {"kind": "launch", "text": _s(d.get("signal_site")), "detail": "",
                        "source": "certificate logs"})
@@ -493,7 +496,8 @@ def _facts(b: Brief) -> list:
                  "github": "GitHub", "paper": "Paper", "producthunt": "Product Hunt",
                  "huggingface": "Hugging Face", "stack": "Changed their website's tools",
                  "opening": "Just opened", "launch": "Set up a new site",
-                 "building": "Published on GitHub"}.get(s["kind"], s["kind"])
+                 "building": "Published on GitHub",
+                 "news": "On Hacker News"}.get(s["kind"], s["kind"])
         value = s["text"] + (f" ({s['detail']})" if s.get("detail") else "")
         f.append(Fact(f"signal.{s['kind']}", label, value, 3, s.get("source", "")))
     if b.wanted:

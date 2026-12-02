@@ -492,6 +492,13 @@ def signal_repo(detail: dict) -> str:
     return repos[0]["name"] if repos else ""
 
 
+def signal_news(detail: dict) -> str:
+    """The story a news signal leads with, as words after "Saw Acme's ...":
+    ``Show HN for Hoglog`` or ``"Moving off DuckDB" on Hacker News``."""
+    stories = [s for s in (detail or {}).get("stories") or [] if s.get("item")]
+    return stories[0]["item"] if stories else ""
+
+
 def signal_phrase(kind: str, detail: dict) -> str:
     """What changed, as words an email can use after "Saw ...": the ``{{signal}}``
     template variable."""
@@ -511,6 +518,9 @@ def signal_phrase(kind: str, detail: dict) -> str:
     if kind == "building":
         repo = signal_repo(detail)
         return f"you just published {repo} on GitHub" if repo else "you just published a repo"
+    if kind == "news":
+        story = signal_news(detail)
+        return f"your {story}" if story else "you on Hacker News"
     return ""
 
 
@@ -522,7 +532,8 @@ def signal_fields(row: dict, detail: dict) -> dict:
             "signal_role": signal_role(detail) if kind == "hiring" else "",
             "signal_change": signal_change(detail) if kind == "stack" else "",
             "signal_site": signal_site(detail) if kind == "launch" else "",
-            "signal_repo": signal_repo(detail) if kind == "building" else ""}
+            "signal_repo": signal_repo(detail) if kind == "building" else "",
+            "signal_news": signal_news(detail) if kind == "news" else ""}
 
 
 def _signal_text(row: dict, detail: dict) -> str:
@@ -533,6 +544,7 @@ def _signal_text(row: dict, detail: dict) -> str:
     parts += [f"{n.get('name') or ''} {n.get('hint') or ''}" for n in detail.get("names") or []]
     parts += [f"{r.get('name') or ''} {r.get('description') or ''} {r.get('language') or ''}"
               for r in detail.get("repos") or []]
+    parts += [str(s.get("title") or "") for s in detail.get("stories") or []]
     if detail.get("sales") or any(j.get("sales") for j in detail.get("jobs") or []):
         parts.append("sales")
     return " ".join(parts).lower()
@@ -540,14 +552,15 @@ def _signal_text(row: dict, detail: dict) -> str:
 
 @node("trigger.signal", "Signal", "Triggers", "activity",
       "Fires for each new signal since the last run: a company in your workspace changed "
-      "its tools, posted new roles, set up a new site or published a repo, or a place was "
-      "added to the map. Company signals "
+      "its tools, posted new roles, set up a new site, published a repo or was on Hacker "
+      "News, or a place was added to the map. Company signals "
       "pass on the contacts you've saved there; places pass on the business. Each item "
       "carries {{signal}} for templates, like \"you're hiring for Account Executive\".",
       params=[Param("kind", "Kind of signal", "select", "any",
                     options=(("any", "Any signal"), ("hiring", "Hiring"),
                              ("stack", "Stack change"), ("opening", "New on the map"),
-                             ("launch", "New site"), ("building", "New repos"))),
+                             ("launch", "New site"), ("building", "New repos"),
+                             ("news", "On Hacker News"))),
               Param("match", "Only if it mentions", "text", "", placeholder="sales, Intercom",
                     help="Comma-separated; any one is enough. Empty for every signal."),
               Param("lookback_days", "First run looks back", "number", 7, min=0, max=90,

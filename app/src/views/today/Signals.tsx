@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, BriefcaseIcon, CheckIcon, GitBranchIcon, GlobeIcon, LayersIcon, MapPinIcon, PenLineIcon } from "lucide-react";
+import { ArrowUpRightIcon, BriefcaseIcon, CheckIcon, GitBranchIcon, GlobeIcon, LayersIcon, MapPinIcon, NewspaperIcon, PenLineIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Panel, Row } from "~/components/app/bits";
@@ -15,7 +15,7 @@ import { notifyChanged } from "./useAsk";
 
 export interface Signal {
   id: number;
-  kind: "stack" | "opening" | "hiring" | "launch" | "building" | string;
+  kind: "stack" | "opening" | "hiring" | "launch" | "building" | "news" | string;
   domain: string;
   name: string;
   title: string;
@@ -74,7 +74,7 @@ function DraftButton({ s, onDone }: { s: Signal; onDone: () => void }) {
   );
 }
 
-export const ICON = { opening: MapPinIcon, hiring: BriefcaseIcon, launch: GlobeIcon, building: GitBranchIcon } as Record<string, typeof LayersIcon>;
+export const ICON = { opening: MapPinIcon, hiring: BriefcaseIcon, launch: GlobeIcon, building: GitBranchIcon, news: NewspaperIcon } as Record<string, typeof LayersIcon>;
 
 /** One signal: what changed, at which company, when, and what you can do about it. */
 export function SignalRow({ s, onChanged }: { s: Signal; onChanged: () => void }) {
@@ -123,7 +123,7 @@ export function SignalRow({ s, onChanged }: { s: Signal; onChanged: () => void }
   );
 }
 
-/** What changed lately (a company's tools, job board, new sites or repos, a place new on the map), each with its source. */
+/** What changed lately (a company's tools, job board, new sites or repos, Hacker News, a place new on the map), each with its source. */
 export function Signals() {
   const res = useApi<{ signals: Signal[]; unseen: number }>("/api/signals?limit=5");
   const rows = res.data?.signals ?? [];

@@ -6,6 +6,29 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.22.0] - 2026-12-02
+
+**Signals: your companies on Hacker News.**
+
+- `openleads signals news` asks Hacker News' public search (free, no key) for stories
+  from the last two weeks that link to each workspace company's own site, and adds a
+  signal for its launches and front-page stories: "On Hacker News: Show HN: Vercel
+  Board (10 points)", linked to the discussion.
+- A story counts only when its link is on the company's domain or a subdomain of it.
+  The search is fuzzy (`stripe.com` also finds `stripes.com`), so the link is checked,
+  and a story that only names a company never counts. On sites that host their users'
+  work (Hugging Face, GitHub, Substack...) only the company's own pages count, so a
+  user's model on huggingface.co isn't Hugging Face news.
+- Launch HN posts always count, Show HN at 5 points, other stories at 40 (about the
+  front page). A story that catches on later counts the day it crosses the line, once.
+- Scheduled runs ask about a few dozen companies an hour, each about daily. Off with
+  `openleads config set signals_news false`.
+- Works everywhere signals do: Today and People > Signals (an On Hacker News tab with
+  Check now), Draft emails ("Saw Vercel's Show HN for Vercel Board, so I'll keep this
+  short."), the Signal trigger ("when a company is on Hacker News, write an email"),
+  `list_signals` for agents, and `POST /api/signals/news`.
+- Tested live on 8 companies in 5 seconds: Vercel's Show HN matched, and 60 Hugging
+  Face hits for users' models were left out.
 - A company's page (People > Companies, or the company link on any signal) lists its
   signals with when they happened and a Source link each.
 - People > Companies gains a Latest signal column: each company's newest signal, its

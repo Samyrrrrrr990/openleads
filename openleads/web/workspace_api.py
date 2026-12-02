@@ -381,6 +381,13 @@ def signals_repos(db, p):
     return {"ok": True, **building.check(db, domains=p.get("domains") or None)}
 
 
+@route(POST, "/api/signals/news")
+def signals_news(db, p):
+    """Ask Hacker News about the companies' sites: launches and front-page stories."""
+    from openleads.signals import news
+    return {"ok": True, **news.check(db, domains=p.get("domains") or None)}
+
+
 @route(GET, "/api/autopilot")
 def autopilot_status(db, p):
     """The constitution in force, today's budget, and the ledger with its chain check."""

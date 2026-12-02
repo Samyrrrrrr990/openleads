@@ -107,6 +107,10 @@ SCHEMA: tuple[Setting, ...] = (
     Setting("signals_building", (), False, "bool", True,
             "discover", "During scheduled runs, look at the GitHub organization your companies' "
                         "homepages link to and add a signal when one publishes a new public repo."),
+    Setting("signals_news", (), False, "bool", True,
+            "discover", "During scheduled runs, ask Hacker News' public search about your "
+                        "companies' sites and add a signal when one of them launches or is "
+                        "on the front page. A few companies an hour, each about daily."),
     Setting("commons_auto", (), False, "bool", True,
             "discover", "Refresh the Commons (open company email formats) once a week when a "
                         "search starts. It downloads the whole file, so it reveals nothing about "

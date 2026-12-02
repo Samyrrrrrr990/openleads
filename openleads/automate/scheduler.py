@@ -319,6 +319,22 @@ def building_step(db, now=None) -> dict | None:
     return building.check(db, now=ts)
 
 
+NEWS_RAN = "signals_news_ran"
+
+
+def news_step(db, now=None) -> dict | None:
+    """At most once an hour, ask Hacker News about a few workspace companies' sites
+    (``signals_news``); each company comes up about once a day."""
+    from openleads.signals import news
+    if not settings.get("signals_news"):
+        return None
+    ts = _as_datetime(now).timestamp()
+    if ts - float(db.kv_get(NEWS_RAN, 0) or 0) < CERTS_EVERY:
+        return None
+    db.kv_set(NEWS_RAN, ts)
+    return news.check(db, now=ts)
+
+
 def _as_datetime(now) -> datetime:
     if now is None:
         return datetime.now()
@@ -503,6 +519,13 @@ def _tick(db=None, dry_run: bool = True, campaign: str = "default", on_progress=
                 history.record("signals", "building", False, 0, error=f"{type(e).__name__}: {e}")
             if built is not None:
                 summary["building"] = built
+            try:
+                newsed = news_step(db, now=now)
+            except Exception as e:  # noqa: BLE001 (never break the drip)
+                newsed = None
+                history.record("signals", "news", False, 0, error=f"{type(e).__name__}: {e}")
+            if newsed is not None:
+                summary["news"] = newsed
 
         # 4) sequence follow-ups
         def followups():

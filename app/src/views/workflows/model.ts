@@ -137,7 +137,7 @@ export function summary(n: GNode): string {
     case "trigger.new_leads":
       return s(p.query) || s(p.schedule);
     case "trigger.signal": {
-      const kind = ({ hiring: "Hiring", stack: "Stack changes", opening: "New on the map", launch: "New sites", building: "New repos" } as Record<string, string>)[s(p.kind)] || "Any signal";
+      const kind = ({ hiring: "Hiring", stack: "Stack changes", opening: "New on the map", launch: "New sites", building: "New repos", news: "On Hacker News" } as Record<string, string>)[s(p.kind)] || "Any signal";
       return s(p.match).trim() ? `${kind} mentioning ${s(p.match).trim()}` : kind;
     }
     case "find":
