@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://samyrrrrrr990.github.io/openleads/",
-  "version": "5.6.1",
+  "version": "5.6.2",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "openleads",
-      "version": "5.6.1",
+      "version": "5.6.2",
       "transport": {
         "type": "stdio"
       },

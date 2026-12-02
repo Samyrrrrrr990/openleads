@@ -6,6 +6,25 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.6.2] - 2026-12-01
+
+**The GitHub Action works again, and the roadmap is public.**
+
+### Fixed
+- The GitHub Action (`uses: Samyrrrrrr990/openleads@...`) failed to load on every
+  tag since 4.5.0: one unquoted input description made `action.yml` invalid YAML, so
+  GitHub's runner refused it ("Mapping values are not allowed in this context").
+  Pin `@v5.6.2` or later. The same line broke Dependabot's weekly Actions updates.
+- CI now runs the action from the checkout on every pull request, so this can't
+  come back unnoticed.
+
+### Docs
+- `ROADMAP.md`: the next five features (`outreach.txt`, Glass Box receipts and One
+  Unsubscribe, the Commons, Signals, and Autopilot with a constitution), each with an
+  RFC issue.
+- The README shows the current app, what OpenLeads does in place of five paid tools,
+  and where it's going.
+
 ## [5.6.1] - 2026-11-18
 
 **Sites builds the whole thing for you, and warm-up starts with your mailbox.**
