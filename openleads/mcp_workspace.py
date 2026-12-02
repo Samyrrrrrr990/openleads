@@ -64,7 +64,9 @@ TOOLS = [
                      "and reply words that hand a conversation to a person. The engine enforces "
                      "these under every send, including approve_draft. Read it before proposing "
                      "sends. `plain` says it in words; `ledger` says whether the record of every "
-                     "send and tool call still checks."),
+                     "send and tool call still checks; `autonomy` says whether unattended first "
+                     "emails still wait for approval and how far the record is from earning "
+                     "sending on their own."),
      "inputSchema": _obj({})},
     {"name": "contact_receipt", "annotations": {**_RO, "title": "Contact receipt"},
      "description": ("What you keep about one person and how you got it: where the address "

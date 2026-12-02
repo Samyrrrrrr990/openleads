@@ -5,6 +5,8 @@ import {
   CalendarClockIcon,
   CircleAlertIcon,
   GaugeIcon,
+  KeyRoundIcon,
+  ScaleIcon,
   MessageSquareWarningIcon,
   ShieldCheckIcon,
   UserIcon,
@@ -61,7 +63,19 @@ interface Status {
   budget_left_today: number | null;
   ledger: { ok: boolean; entries: number; erased: number; head: string; problem?: string; at?: number };
   entries: Entry[];
+  autonomy?: Autonomy;
 }
+
+interface Autonomy {
+  level: "propose" | "send";
+  since?: number | null;
+  record?: { sends: number; bounced: number; complaints: number };
+  earn_after?: { sends: number; bounce_rate_below: number; complaints: number };
+  lose_on?: { complaints: number };
+  plain: string;
+}
+
+const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
 
 /** Who asked, as a small mark: you, an AI agent, a schedule or a workflow. */
 const ACTORS: Record<string, { icon: LucideIcon; word: string }> = {
@@ -69,6 +83,7 @@ const ACTORS: Record<string, { icon: LucideIcon; word: string }> = {
   agent: { icon: BotIcon, word: "AI agent" },
   schedule: { icon: CalendarClockIcon, word: "Schedule" },
   workflow: { icon: WorkflowIcon, word: "Workflow" },
+  constitution: { icon: ScaleIcon, word: "Constitution" },
 };
 
 const ACTION_WORD: Record<string, string> = {
@@ -78,6 +93,8 @@ const ACTION_WORD: Record<string, string> = {
   tool: "Tool",
   constitution: "Rules",
   erase: "Erased",
+  autonomy: "Autonomy",
+  complaint: "Complaint",
 };
 
 function Chips({ items }: { items: string[] }) {
@@ -141,7 +158,43 @@ function RulesPanel({ s }: { s: Status }) {
         <Chips items={r.replies_mentioning} />
       </RuleRow>,
     );
+  if (s.autonomy) rows.push(<AutonomyRow key="autonomy" a={s.autonomy} />);
   return <Panel title="The rules">{rows.length ? rows : <Quiet>The file sets no limits yet.</Quiet>}</Panel>;
+}
+
+/** Whether unattended first emails still wait for you, and how far the record is from earning it. */
+function AutonomyRow({ a }: { a: Autonomy }) {
+  const rec = a.record;
+  const earn = a.earn_after;
+  const lose = a.lose_on?.complaints ?? 1;
+  if (a.level === "send" || !rec || !earn)
+    return (
+      <RuleRow icon={KeyRoundIcon} title="Sends first emails on its own">
+        {a.since ? `Earned ${ago(a.since)}. ` : ""}Inside the budget and every rule above. {lose === 1 ? "One complaint" : `${lose} complaints`} puts them back in your approval queue.
+      </RuleRow>
+    );
+  const done = earn.sends ? Math.min(100, (rec.sends / earn.sends) * 100) : 100;
+  const rate = rec.sends ? rec.bounced / rec.sends : 0;
+  const bouncy = rate >= earn.bounce_rate_below;
+  const complained = rec.complaints > earn.complaints;
+  return (
+    <RuleRow icon={KeyRoundIcon} title="First emails wait for your approval, until earned">
+      <span className="mt-1.5 block h-1.5 w-full max-w-64 rounded-full bg-border" aria-hidden>
+        <span className="block h-1.5 rounded-full bg-chart-1" style={{ width: `${done}%` }} />
+      </span>
+      <span className="mt-1 block tabular-nums">
+        {rec.sends} of {earn.sends} sends,{" "}
+        <span className={cn(bouncy && "text-warning-foreground")}>
+          {pct(rate)} bounced (under {pct(earn.bounce_rate_below)} needed)
+        </span>
+        ,{" "}
+        <span className={cn(complained && "text-error-foreground")}>
+          {rec.complaints === 0 ? "no complaints" : plural(rec.complaints, "complaint", "complaints")}
+        </span>
+        . Then schedules, workflows and sequences send on their own, inside the budget.
+      </span>
+    </RuleRow>
+  );
 }
 
 function Ledger({ s }: { s: Status }) {

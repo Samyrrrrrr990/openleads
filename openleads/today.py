@@ -108,6 +108,19 @@ def _heads_up(db, now: float) -> list:
         noun = "email was held by your constitution. Its timeline says" if ruled == 1 else \
             "emails were held by your constitution. Their timelines say"
         out.append({"level": "info", "message": f"{ruled} {noun} why."})
+    change = db.query_one("SELECT summary FROM ledger WHERE action='autonomy' AND ts >= ? "
+                          "ORDER BY id DESC LIMIT 1", (round((now - 7 * DAY) * 1000),))
+    if change and law is not None and law.autonomy and not law.error:
+        said = change["summary"]
+        if said.startswith("lost:"):
+            out.append({"level": "warn", "message": "A reply complained, so first emails from "
+                                                    "schedules, workflows and sequences wait for "
+                                                    "your approval again. The ledger has it."})
+        elif said.startswith("earned:"):
+            record = said[len("earned: sends on its own "):].strip("()")
+            out.append({"level": "info", "message": "Autopilot earned sending first emails on "
+                                                    f"its own: {record}. A complaint takes it "
+                                                    "back."})
     asked = int(db.scalar("SELECT COUNT(DISTINCT ref) FROM activity WHERE kind='outreach_hold' "
                           "AND ts >= ?", (now - DAY,), default=0) or 0)
     if asked:

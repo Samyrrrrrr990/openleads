@@ -27,8 +27,15 @@ _NO_MAILBOX = ("no SMTP host", "no mailbox credentials")
 
 
 def approval_on(db) -> bool:
-    """Whether unattended first emails wait for approval in this workspace."""
+    """Whether unattended first emails wait for approval in this workspace.
+
+    A constitution with ``[autonomy]`` decides, except that ``approve_first_emails = on``
+    always holds: the constitution can tighten what you set, never loosen it."""
+    from openleads.autopilot import autonomy
     mode = str(settings.get("approve_first_emails") or "auto").lower()
+    earned = autonomy.level(db)
+    if earned is not None:
+        return earned == "propose" or mode == "on"
     if mode in ("on", "off"):
         return mode == "on"
     return db.kv_get("approval.default", "on") == "on"

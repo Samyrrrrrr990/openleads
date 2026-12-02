@@ -64,6 +64,14 @@ def cmd_constitution(args) -> int:
     print(ui.c("In force", ui.GREEN) + ui.c(f"  {st['file']}", ui.GREY))
     for line in st["plain"]:
         print(f"  · {line}")
+    auto = st.get("autonomy")
+    if auto:
+        color = ui.GREEN if auto["level"] == "send" else ui.AMBER
+        word = "Sending on its own." if auto["level"] == "send" else "Proposing."
+        text = auto["plain"]
+        if text.startswith("Proposing: "):
+            text = text[len("Proposing: "):]
+        print(ui.c(word, color) + " " + text[:1].upper() + text[1:])
     left = st["budget_left_today"]
     if left is not None:
         print(ui.c(f"Today: {st['sent_today']} sent, {left} left.", ui.GREY))

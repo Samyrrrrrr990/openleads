@@ -322,7 +322,14 @@ countries = ["US", "CA", "GB"]
 [what]
 never_say = ["guarantee", "risk-free"]
 [escalate]
-replies_mentioning = ["price", "contract", "legal"]</pre>
+replies_mentioning = ["price", "contract", "legal"]
+[autonomy]
+<span class="c"># first emails wait for you</span>
+<span class="c"># until clean sends earn it;</span>
+<span class="c"># a complaint takes it back</span>
+start = "propose"
+earn_after = { sends = 200 }
+lose_on = { complaints = 1 }</pre>
       <div class="panel">
       <div class="panel__head">What the send path says <span>example run, real messages</span></div>
       <div class="bench-wrap">
@@ -337,7 +344,7 @@ replies_mentioning = ["price", "contract", "legal"]</pre>
       </table>
       </div>
       </div>
-      <p class="section__lead">Every send, hold and agent action goes in a ledger where each entry carries the hash of the one before, like a git history. <code>openleads ledger verify</code> names the first entry anyone changed. A typo in the file stops sending instead of quietly removing a limit. <a href="docs/autopilot.html">How Autopilot works</a>.</p>
+      <p class="section__lead">Every send, hold and agent action goes in a ledger where each entry carries the hash of the one before, like a git history. <code>openleads ledger verify</code> names the first entry anyone changed. A typo in the file stops sending instead of quietly removing a limit. Autonomy is earned: first emails from schedules and workflows wait for your approval until the ledger shows 200 clean sends, and one complaint puts them back. <a href="docs/autopilot.html">How Autopilot works</a>.</p>
     </div>
   </div>
 </section>

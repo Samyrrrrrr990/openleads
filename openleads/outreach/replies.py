@@ -165,6 +165,7 @@ def record(db, email: str, subject: str, body: str, message_id: str, received: f
         _suggest_receipt(db, email, body, data)
     activity.log(db, "contact", email, "reply", data["snippet"] or subject or "", data,
                  ts=float(received))
+    _note_complaint(db, email, subject, body)
     if category == "unsubscribe":
         db.suppress(email, "asked to unsubscribe")
     if category == "erase":
@@ -172,6 +173,27 @@ def record(db, email: str, subject: str, body: str, message_id: str, received: f
     if category != "needs_you":
         _close_reply_task(db, email)        # nothing to answer: no "Reply to <name>" task
     return {"email": email, **data}
+
+
+_COMPLAINT = ("spam", "spamming", "spammer", "spammy", "unsolicited", "report you",
+              "reported you", "reporting you", "reported this", "reporting this",
+              "never signed up", "never subscribed", "never opted in", "did not consent",
+              "didn't consent", "never consented", "harassment", "harassing")
+
+
+def complaint_words(subject: str, body: str) -> list:
+    """Words in the new part of a reply that call the email spam or unsolicited."""
+    from openleads.autopilot.constitution import mentions
+    return mentions(f"{subject}\n{new_text(body)}", _COMPLAINT)
+
+
+def _note_complaint(db, email: str, subject: str, body: str) -> None:
+    """A complaint goes in the ledger, where an erase can blank who but not that."""
+    words = complaint_words(re.sub(r"^\s*(?:re|fwd?)\s*:\s*", "", subject or "", flags=re.I), body)
+    if words:
+        from openleads.autopilot import ledger
+        ledger.append(db, "complaint", "a reply said: " + ", ".join(words),
+                      {"email": email, "words": words})
 
 
 def _escalate(subject: str, body: str, data: dict) -> None:

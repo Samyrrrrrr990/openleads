@@ -10,6 +10,8 @@ for it. A prompt can be talked out of anything; this can't:
 * ``[what] never_say``: whole phrases that hold an email, in any case.
 * ``[escalate] replies_mentioning``: a reply with one of these hands the conversation
   to a person, and nothing more goes to them until the reply is marked handled.
+* ``[autonomy]``: whether unattended first emails wait for approval, earned from the
+  record and lost on a complaint (see :mod:`openleads.autopilot.autonomy`).
 
 No file means no limits beyond the usual ones (warm-up, suppression, outreach.txt).
 A file with a mistake in it holds every email, previews included, until it's fixed,
@@ -33,7 +35,9 @@ SECTIONS = {
     "who": ("fit_grade_at_least", "countries"),
     "what": ("never_say",),
     "escalate": ("replies_mentioning",),
+    "autonomy": ("start", "earn_after", "lose_on"),
 }
+_EARN = {"sends": 200, "bounce_rate_below": 0.02, "complaints": 0}
 
 STARTER = """\
 # constitution.toml: what OpenLeads may send, whoever asks.
@@ -60,6 +64,14 @@ never_say = ["guarantee", "risk-free", "act now"]   # whole phrases, any case
 # A reply that mentions one of these goes to a person: nothing more is sent to them
 # until you mark the reply handled.
 replies_mentioning = ["price", "pricing", "contract", "legal", "lawyer", "complaint"]
+
+[autonomy]
+# First emails from schedules, workflows and sequences wait in Today for your approval
+# until the record below is earned; then they send on their own, inside the budget.
+# A complaint (a reply calling an email spam or unsolicited) takes that back.
+start = "propose"                     # or "send" to trust it from the first day
+earn_after = { sends = 200, bounce_rate_below = 0.02, complaints = 0 }
+lose_on = { complaints = 1 }
 """
 
 _NAMES = {
@@ -108,6 +120,7 @@ class Rules:
     countries: tuple = ()
     never_say: tuple = ()
     escalate: tuple = ()
+    autonomy: dict | None = None     # start, sends, bounce_rate_below, complaints, lose_complaints
     error: str = ""                  # set: the file has a mistake and everything holds
     sha: str = ""
     text: str = ""
@@ -116,7 +129,8 @@ class Rules:
     def as_dict(self) -> dict:
         return {"emails_per_day": self.emails_per_day, "fit_grade_at_least": self.fit_grade,
                 "countries": list(self.countries), "never_say": list(self.never_say),
-                "replies_mentioning": list(self.escalate)}
+                "replies_mentioning": list(self.escalate),
+                **({"autonomy": dict(self.autonomy)} if self.autonomy else {})}
 
     def plain(self) -> list:
         """The rules in plain words, for people and agents."""
@@ -135,6 +149,19 @@ class Rules:
         if self.escalate:
             out.append("A reply that mentions " + _quoted(self.escalate) + " goes to a "
                        "person, and nothing more is sent to them until it's handled.")
+        if self.autonomy:
+            a = self.autonomy
+            lose = f"{a['lose_complaints']} complaint{'' if a['lose_complaints'] == 1 else 's'}"
+            bar = (f"{a['sends']} sends with under {a['bounce_rate_below'] * 100:g}% bounced and "
+                   + ("no complaints" if a["complaints"] == 0
+                      else f"at most {a['complaints']} complaints"))
+            if a["start"] == "propose":
+                out.append("First emails from schedules, workflows and sequences wait for your "
+                           f"approval until {bar} earn sending on their own; {lose} takes "
+                           "that back.")
+            else:
+                out.append("First emails from schedules, workflows and sequences send without "
+                           f"approval until {lose}; then they wait until {bar} earn it back.")
         return out or ["The file sets no limits yet."]
 
     def budget_left(self, db) -> int | None:
@@ -227,7 +254,7 @@ def _rules(data: dict) -> Rules:
             raise ValueError(f"{name} needs to be inside a section like [budget]")
         if name not in SECTIONS:
             raise ValueError(f"[{name}] isn't a section the constitution knows yet; it knows "
-                             "[budget], [who], [what] and [escalate]")
+                             "[budget], [who], [what], [escalate] and [autonomy]")
         for key in value:
             if key not in SECTIONS[name]:
                 raise ValueError(f"[{name}] {key} isn't a rule the constitution knows; "
@@ -266,7 +293,46 @@ def _rules(data: dict) -> Rules:
     if "replies_mentioning" in data.get("escalate", {}):
         r.escalate = _phrases("escalate", "replies_mentioning",
                               data["escalate"]["replies_mentioning"])
+    if "autonomy" in data:
+        r.autonomy = _autonomy(data["autonomy"])
     return r
+
+
+def _whole(key: str, value, least: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"[autonomy] {key} should be a whole number")
+    if value < least:
+        raise ValueError(f"[autonomy] {key} should be {least} or more")
+    return value
+
+
+def _autonomy(sec: dict) -> dict:
+    start = sec.get("start", "propose")
+    if start not in ("propose", "send"):
+        raise ValueError('[autonomy] start should be "propose" or "send"')
+    out = {"start": start, **_EARN, "lose_complaints": 1}
+    earn = sec.get("earn_after", {})
+    if not isinstance(earn, dict):
+        raise ValueError("[autonomy] earn_after should look like { sends = 200, "
+                         "bounce_rate_below = 0.02, complaints = 0 }")
+    for key, value in earn.items():
+        if key not in _EARN:
+            raise ValueError(f"[autonomy] {key} isn't something earn_after knows; earn_after can "
+                             "hold sends, bounce_rate_below and complaints")
+        if key == "bounce_rate_below":
+            if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                    or not 0 < value <= 1:
+                raise ValueError("[autonomy] bounce_rate_below should be a share between 0 and "
+                                 "1, like 0.02 for 2%")
+            out[key] = float(value)
+        else:
+            out[key] = _whole(f"earn_after {key}" if key != "sends" else "sends", value, 0)
+    lose = sec.get("lose_on", {})
+    if not isinstance(lose, dict) or any(k != "complaints" for k in lose):
+        raise ValueError("[autonomy] lose_on can hold complaints, like { complaints = 1 }")
+    if "complaints" in lose:
+        out["lose_complaints"] = _whole("lose_on complaints", lose["complaints"], 1)
+    return out
 
 
 # --- escalation ------------------------------------------------------------------------- #
@@ -326,6 +392,9 @@ def status(db) -> dict:
         return {**out, "rules": {}, "budget_left_today": None,
                 "plain": [("No constitution: the usual limits apply (warm-up, suppression, "
                            "outreach.txt). `openleads constitution init` writes one to edit.")]}
+    from openleads.autopilot import autonomy
+    auto = autonomy.status(db, rules)
     return {**out, "rules": rules.as_dict(), "budget_left_today": rules.budget_left(db),
             "plain": rules.plain(), "sha256": rules.sha,
+            **({"autonomy": auto} if auto else {}),
             **({"error": rules.error} if rules.error else {})}

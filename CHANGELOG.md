@@ -6,6 +6,26 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.14.0] - 2026-12-02
+
+**Autopilot: autonomy is earned, and a complaint takes it back.**
+
+- A new `[autonomy]` section in `constitution.toml`. First emails from schedules,
+  workflows and sequences wait in Today for your approval until every real send since
+  then adds up to `earn_after` (200 sends, under 2% bounced, no complaints by
+  default); then they go out on their own, inside the budget and every other rule.
+  `lose_on` complaints (one by default) put them back in your approval queue, and the
+  record starts again. `start = "send"` trusts it from the first day instead.
+- A complaint is a reply whose new text calls the email spam, unsolicited or
+  harassment, or says the person never signed up. It's written to the ledger, so
+  erasing the person blanks who complained but keeps that someone did.
+- Each change of level is a ledger entry, Today says when it happens, Settings →
+  Autopilot shows how far the record is from earning it, `openleads constitution`
+  prints it, and `get_constitution` (MCP) returns it for agents.
+- `approve_first_emails = on` still holds every first email: the constitution can
+  tighten what you set, never loosen it. A constitution with a mistake proposes.
+- `openleads constitution init` now writes the `[autonomy]` section too.
+
 ## [5.13.0] - 2026-12-02
 
 **Act on a signal the hour it lands.**

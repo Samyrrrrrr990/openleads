@@ -135,7 +135,7 @@ def test_a_good_file_becomes_rules(law):
     ('[who]\nfit_grade_at_least = "E"\n', "A, B, C or D"),
     ('[who]\ncountries = "US"\n', "list"),
     ('[who]\ncountries = ["Atlantis"]\n', "Atlantis"),
-    ('[autonomy]\nstart = "propose"\n', "[autonomy]"),
+    ('[trust]\nlevel = "high"\n', "[trust]"),
     ('emails_per_day = 4\n', "section"),
     ('[what]\nnever_say = [""]\n', "empty"),
     ('[budget\n', "line 1"),
