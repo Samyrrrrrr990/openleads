@@ -18,11 +18,12 @@ from openleads.db import DB
 
 
 def add_parser(sub) -> None:
-    sg = sub.add_parser("signals", help="what changed: stack changes, new places, with evidence",
+    sg = sub.add_parser("signals", help="who just changed: hiring, launches, new sites and repos, with evidence",
                         description="Signals are public, checkable change events: a company "
-                                    "in your workspace changed the tools on its website, or a "
-                                    "business was newly added to the map. Each one carries "
-                                    "the page or record it came from.")
+                                    "in your workspace started hiring, launched on Hacker News, "
+                                    "set up a new site, published a repo or changed the tools "
+                                    "on its website, or a business was newly added to the map. "
+                                    "Each one carries the page or record it came from.")
     sg.add_argument("--json", action="store_true", help="print JSON")
     sg.add_argument("--limit", type=int, default=20, help="how many to show (default 20)")
     acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|new-sites|repos|news|digest|draft>")

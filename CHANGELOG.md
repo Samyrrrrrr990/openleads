@@ -6,6 +6,20 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.23.1] - 2026-12-02
+
+**Fixed**
+
+- `openleads signals` no longer prints a tip saying it "now lives under `openleads
+  workflow`". It's an everyday command again, listed under Find in `openleads --help`
+  with a description that covers hiring, launches, new sites and repos.
+- A Hacker News signal's headline is cut to fit one line, so long Show HN titles don't
+  wrap in the terminal or Today.
+
+**Docs**
+
+- A new README, with a demo GIF recorded from real output (`launch/demo.tape`).
+
 ## [5.23.0] - 2026-12-02
 
 **Signals in Slack or Discord, every morning.**

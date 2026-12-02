@@ -126,7 +126,8 @@ def item(hit: dict) -> str:
 def title(stories: list) -> str:
     """``On Hacker News: Moving our warehouse off DuckDB (188 points)``, ``... and 2 more``."""
     top = stories[0]
-    head = f"On Hacker News: {top['title']} ({top['points']} points)"
+    name = top["title"] if len(top["title"]) <= 54 else top["title"][:53].rsplit(" ", 1)[0] + "..."
+    head = f"On Hacker News: {name} ({top['points']} points)"
     rest = len(stories) - 1
     return head + (f" and {rest} more" if rest else "")
 

@@ -1072,7 +1072,7 @@ class _Registrar:
 # 5.3: about ten commands up front. Everything else still works, listed under
 # `openleads help all`, and points at its new home the first time you use it.
 VISIBLE = (("Start", ("today", "web")),
-           ("Find", ("find", "verify")),
+           ("Find", ("find", "verify", "signals")),
            ("Reach out", ("write", "send")),
            ("Work", ("people", "workflow")),
            ("Setup", ("setup", "mcp")))
@@ -1080,8 +1080,7 @@ RELATED = {"find": ("company", "enrich", "sources", "commons"),
            "send": ("run", "drip", "inbox", "campaign", "outreach-txt", "optout"),
            "people": ("receipt", "erase", "companies", "lists", "seq", "tasks", "deals",
                       "import", "export", "dedupe", "stats", "backup", "crm"),
-           "workflow": ("recipe", "watch", "schedule", "runs", "signals", "constitution",
-                        "ledger"),
+           "workflow": ("recipe", "watch", "schedule", "runs", "constitution", "ledger"),
            "setup": ("init", "config", "doctor", "cache", "bench"),
            "web": ("demo",)}
 HOME_OF = {old: new for new, olds in RELATED.items() for old in olds}
@@ -1134,9 +1133,9 @@ def _full_help(helps: dict) -> str:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="openleads",
-        description="Free, open-source Apollo alternative — one search box fans out across\n"
-                    "public sources (local businesses, startups, companies, devs…), finds the\n"
-                    "people, verifies emails, and automates outreach. Keyless, local, $0.",
+        description="Describe a customer; get the people, and who just changed. One search\n"
+                    "fans out across public sources, labels every email with how it was\n"
+                    "found, and watches your companies for signals. Local, keyless, free.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     p.add_argument("--version", action="version", version=f"openleads {__version__}")
