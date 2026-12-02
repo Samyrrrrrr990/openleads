@@ -43,6 +43,8 @@ VARIABLES = (
     ("day", "Weekday today", "Thursday"),
     ("site_url", "Demo site link (Studio)", "https://demos.youragency.com/northwind/"),
     ("signal", "What just changed (Signal trigger)", "you're hiring for Account Executive"),
+    ("signal_title", "The signal's headline (Signal trigger)", "Set up careers.acme.com, a careers site"),
+    ("signal_link", "Where the signal came from (Signal trigger)", "https://crt.sh/?q=careers.acme.com"),
 )
 VARIABLE_NAMES = tuple(v[0] for v in VARIABLES)
 _ALIASES = {
@@ -83,6 +85,8 @@ def context_for(contact: dict, sender: dict | None = None, now: datetime | None 
         "sender_proof": s.get("sender_proof") or settings.get("sender_proof") or "",
         "day": (now or datetime.now()).strftime("%A"),
         "signal": c.get("signal") or "",
+        "signal_title": c.get("signal_title") or "",
+        "signal_link": c.get("signal_evidence") or "",
     }
 
 

@@ -154,6 +154,37 @@ TEMPLATES = [
                   _e("write", "send"), _e("send", "wait"), _e("wait", "phone"),
                   _e("phone", "call", "true"), _e("phone", "li", "false")],
     },
+    {
+        "key": "hiring-for-sales",
+        "title": "Write when a company starts hiring for sales",
+        "description": "When a company in your workspace posts a sales role, write to the "
+                       "best-fit person you've saved there. The email opens with the posting "
+                       "and always waits for your approval in Today.",
+        "nodes": [
+            _n("trigger", "trigger.signal", 40, 200, kind="hiring", match="sales"),
+            _n("dedupe", "dedupe", 280, 200, skip_contacted=True, within_days=30,
+               per_company=True),
+            _n("write", "write", 520, 200, pitch=""),
+            _n("send", "send", 760, 200, approve="always"),
+        ],
+        "edges": [_e("trigger", "dedupe"), _e("dedupe", "write"), _e("write", "send")],
+    },
+    {
+        "key": "new-site-or-repo",
+        "title": "Look at every new site and repo",
+        "description": "When a company in your workspace sets up a new site or publishes a "
+                       "repo, add a task with the link, so you can decide whether it's a "
+                       "reason to write.",
+        "nodes": [
+            _n("site", "trigger.signal", 40, 120, kind="launch"),
+            _n("repo", "trigger.signal", 40, 300, kind="building"),
+            _n("dedupe", "dedupe", 280, 200, skip_contacted=False, skip_in_sequence=False,
+               per_company=True),
+            _n("task", "create_task", 520, 200, title="{{company}}: {{signal_title}}",
+               kind="todo", due="today", note="{{signal_link}}"),
+        ],
+        "edges": [_e("site", "dedupe"), _e("repo", "dedupe"), _e("dedupe", "task")],
+    },
 ]
 
 

@@ -174,7 +174,11 @@ when a new business opens, add them to list New openings
   Account Executive, so I'll keep this short." or "Noticed Beta just moved off
   Intercom". In your own templates, `{{signal}}` says the same thing ("you're hiring
   for Account Executive"); use a fallback, as in `{{signal|your news}}`, for templates
-  that also run without a signal.
+  that also run without a signal. `{{signal_title}}` is the signal's headline and
+  `{{signal_link}}` its source, handy in a task.
+- Two starters in the workflow gallery: `hiring-for-sales` writes to one person per
+  company when it posts a sales role, and `new-site-or-repo` makes a task for each new
+  site or repo (`openleads workflow new --from hiring-for-sales`).
 - Emails a workflow writes wait for your approval on Today, as always.
 
 ## Where signals show up

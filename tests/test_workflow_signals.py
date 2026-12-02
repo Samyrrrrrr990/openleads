@@ -170,3 +170,26 @@ def test_a_role_starting_with_a_vowel_gets_an():
     from openleads.writing.keyless import article
     assert article("Account Executive") == "an" and article("SDR") == "an"
     assert article("Designer") == "a" and article("Head of Sales") == "a"
+
+
+def test_the_signal_templates_run(db):
+    from openleads.automate.workflow import templates
+    from openleads.workspace import drafts as draftsmod
+    from openleads.workspace import tasks
+    t = NOW.timestamp()
+    _sig(db, "hiring", "acme.com", "Hiring for sales: Account Executive", t - 3600,
+         jobs=[{"title": "Account Executive", "sales": True}], sales=["Account Executive"])
+    _sig(db, "launch", "beta.com", "Set up careers.beta.com, a careers site", t - 3600,
+         names=[{"name": "careers.beta.com", "hint": "a careers site"}])
+    for key, name in (("hiring-for-sales", "hire"), ("new-site-or-repo", "look")):
+        g = {**templates.instantiate(key, name=name), "active": True}
+        store.save(db, g)
+        for trig in [n["id"] for n in g["nodes"] if n["type"] == "trigger.signal"]:
+            executor.run(store.get(db, name), db=db, mode=RUN, services={}, now=NOW,
+                         triggers=[trig])
+    waiting = draftsmod.waiting(db)
+    assert len(waiting) == 1 and waiting[0]["email"].endswith("@acme.com")    # one per company
+    assert "Account Executive" in waiting[0]["body"]
+    [task] = [x for x in tasks.list_tasks(db, bucket="open") if "beta" in (x.get("contact") or "")]
+    assert task["title"] == "Beta: Set up careers.beta.com, a careers site"
+    assert task["note"] == "https://beta.com/evidence"                    # the signal link

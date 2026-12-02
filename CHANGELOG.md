@@ -6,6 +6,18 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.21.0] - 2026-12-02
+
+**Signal starters for workflows.**
+
+- **Write when a company starts hiring for sales** (`hiring-for-sales`): one email to
+  the best-fit person saved at the company, nobody emailed in the last 30 days, opening
+  with the posting. It always waits for your approval in Today.
+- **Look at every new site and repo** (`new-site-or-repo`): a task for today with the
+  signal's headline and link, so you decide whether it's a reason to write.
+- Templates gain `{{signal_title}}` (the signal's headline) and `{{signal_link}}` (its
+  source).
+
 ## [5.20.0] - 2026-12-02
 
 **A Signals page in the app.**

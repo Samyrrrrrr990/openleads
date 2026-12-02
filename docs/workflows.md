@@ -152,6 +152,8 @@ branches*, which marks the run as partial and lets unrelated branches finish.
 | `re-engage-unresponsive` | Weekly: contacts quiet for 30+ days get a check-in; no reply in 5 days becomes a call task. |
 | `enrich-csv-hubspot` | By hand: enrich a CSV, push safe contacts to HubSpot, list the rest for review. |
 | `drip-with-follow-up` | Find, email, wait three business days, then a call or LinkedIn task for anyone who didn't reply. |
+| `hiring-for-sales` | When a company in your workspace posts a sales role, write to the best-fit person saved there (one per company, nobody emailed in the last 30 days). The email opens with the posting and always waits for approval. |
+| `new-site-or-repo` | When a company sets up a new site or publishes a repo, a task for today with the signal's headline and link. |
 
 New workflows from templates start paused and not live.
 
