@@ -3,6 +3,30 @@
 Everything needed to launch OpenLeads publicly. Nothing here is posted automatically:
 each post goes out from your own accounts, and you edit it first.
 
+## Status (2026-12-01)
+
+82 stars, 19 forks. 5.6.2 is on PyPI and GitHub Releases, and the MCP Registry entry
+was republished. It fixes the GitHub Action, which had failed to load on every tag
+since 4.5.0. npm is still on 5.6.1: CI can't pass npm's 2FA (EOTP).
+
+Done today:
+- [x] PR #31 closed with thanks; its pre-send hook shipped in 5.3.0, as the
+      contributor asked.
+- [x] `ROADMAP.md` with five features, and RFC issues #34 to #38 (#34 and #36 pinned).
+- [x] README: current app screenshots, "one tool instead of five subscriptions", the
+      roadmap, and the Glama badge that awesome-mcp-servers now requires.
+- [x] awesome-mcp-servers resubmitted with the badge: punkpeye/awesome-mcp-servers#21418
+      (#16344 was closed for missing the Glama listing).
+- [x] awesome-open-source-alternatives: listed (applied in their commit 4044313).
+
+Waiting on you:
+- [ ] npm 5.6.2: `cd npm && cp ../LICENSE LICENSE && npm publish --access public`
+      (approve with your passkey in the browser).
+- [ ] **Show HN** (never posted for 5.5): text in `queue/2026-12-01.md`.
+- [ ] Reddit and X/Bluesky posts in the same file.
+- [ ] Ship notes are dry runs until the X, Bluesky and dev.to secrets are set (see below).
+- [ ] @xmejl asked on PR #26 whether there's a small paid maintenance task. Your call.
+
 ## Status (2026-11-12)
 
 5.5.0 is out on PyPI, npm and GitHub Releases, and the new site is live. The HN and
