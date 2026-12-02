@@ -22,13 +22,18 @@ import time
 
 from openleads.workspace import activity
 
-CATEGORIES = ("needs_you", "not_interested", "unsubscribe", "out_of_office", "bounce")
+CATEGORIES = ("needs_you", "not_interested", "erase", "unsubscribe", "out_of_office", "bounce")
 
 _OOO_SUBJECT = ("automatic reply", "auto:", "autoreply", "auto-reply", "out of office")
 _OOO_BODY = ("out of office", "out of the office", "on leave", "away until",
              "limited access to email", "currently away", "on vacation")
 _UNSUB = ("unsubscribe", "remove me", "take me off", "stop emailing", "stop contacting",
           "do not contact", "don't contact", "don't email", "do not email")
+_ERASE = ("erase", "delete my data", "delete my information", "delete my details",
+          "delete my info", "delete everything you have", "remove my data",
+          "remove my information", "remove my details", "forget me", "right to erasure",
+          "right to be forgotten")
+_ONE_WORD_STOP = {"stop", "unsubscribe", "remove", "remove me", "stop please", "please stop"}
 _NOT_INTERESTED = ("not interested", "no thanks", "no thank you", "not a fit",
                    "we're all set", "we are all set", "not a good fit")
 _WROTE_RE = re.compile(r"^\s*on .{4,200}wrote:\s*$", re.I)
@@ -65,7 +70,9 @@ def classify(subject: str, body: str, from_header: str = "") -> str:
     text = new_text(body).lower().replace("’", "'")
     if subj.startswith(_OOO_SUBJECT) or any(p in text for p in _OOO_BODY):
         return "out_of_office"
-    if any(p in text for p in _UNSUB):
+    if any(p in text for p in _ERASE):
+        return "erase"
+    if any(p in text for p in _UNSUB) or text.strip(" .!\n") in _ONE_WORD_STOP:
         return "unsubscribe"
     if any(p in text for p in _NOT_INTERESTED):
         return "not_interested"
@@ -151,13 +158,42 @@ def record(db, email: str, subject: str, body: str, message_id: str, received: f
             # ...but never hide one: a model mistake must not drop a hot lead.
             data.update(likely_no=True, suggestion="", sorted_by=sorted_["sorted_by"])
         data["category"] = category
+    if category == "needs_you":
+        _suggest_receipt(db, email, body, data)
     activity.log(db, "contact", email, "reply", data["snippet"] or subject or "", data,
                  ts=float(received))
     if category == "unsubscribe":
         db.suppress(email, "asked to unsubscribe")
+    if category == "erase":
+        _ask_to_erase(db, email)
     if category != "needs_you":
         _close_reply_task(db, email)        # nothing to answer: no "Reply to <name>" task
     return {"email": email, **data}
+
+
+def _suggest_receipt(db, email: str, body: str, data: dict) -> None:
+    """"Where did you get my email?" gets the receipt as a ready reply."""
+    from openleads.outreach import glassbox
+    if not glassbox.answers_how(new_text(body)):
+        return
+    r = glassbox.receipt(db, email)
+    if r:
+        data.update(suggestion=glassbox.receipt_text(r), sorted_by="glass box")
+
+
+def _ask_to_erase(db, email: str) -> None:
+    """Stop all email now; erasing is one click in Today, so a misread reply can't
+    delete someone by itself."""
+    from openleads.workspace import tasks
+    db.suppress(email, "asked to be erased")
+    lead = db.get_lead(email) or {}
+    who = (lead.get("name") or " ".join(
+        x for x in (lead.get("first_name"), lead.get("last_name")) if x) or email).strip()
+    if not db.scalar("SELECT 1 FROM tasks WHERE contact=? AND status='open' AND "
+                     "title LIKE 'Erase %'", (email,)):
+        tasks.create(db, f"Erase {who}'s data (they asked)", contact=email, priority="high",
+                     note="They replied asking you to delete what you have about them. "
+                          "Open them and choose Erase.")
 
 
 def _close_reply_task(db, email: str) -> None:

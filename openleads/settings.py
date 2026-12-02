@@ -152,6 +152,9 @@ SCHEMA: tuple[Setting, ...] = (
             "sending", "Minimum seconds between sends (human-like pacing)."),
     Setting("send_delay_max", (), False, "int", 90,
             "sending", "Maximum seconds between sends."),
+    Setting("glass_box", (), False, "bool", True,
+            "sending", "End every cold email with how you found the address and why, and "
+                       "that \"stop\" or \"erase\" is all it takes (GDPR Article 14)."),
     Setting("include_risky", (), False, "bool", False,
             "sending", "Allow sending to 'risky' (unverified) addresses. Off = safer."),
     Setting("approve_first_emails", (), False, "str", "auto",

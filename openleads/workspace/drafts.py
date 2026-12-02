@@ -74,6 +74,7 @@ def get(db, draft_id) -> dict | None:
 
 
 def waiting(db, limit: int = 50) -> list:
+    from openleads.outreach.sender import footer_for
     rows = db.query("SELECT * FROM drafts WHERE status='waiting' ORDER BY created ASC, id ASC "
                     "LIMIT ?", (int(limit),))
     out = [_row(r) for r in rows]
@@ -83,6 +84,7 @@ def waiting(db, limit: int = 50) -> list:
                            (d.get("email") or "",)) or {}
         d["name"] = who.get("name") or ""
         d["organization"] = who.get("organization") or ""
+        d["footer"] = footer_for(db, d.get("email") or "").strip()
     return out
 
 

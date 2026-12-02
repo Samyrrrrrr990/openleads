@@ -69,6 +69,31 @@ _SITE_PATHS = ("", "/contact", "/about", "/team",
                "/.well-known/security.txt", "/security.txt")
 
 
+def site_pages(domain: str, cache=None, timeout: int = 8) -> dict:
+    """``{address: path}`` for every ``@domain`` address on the company's public pages,
+    with the first page each one was seen on ("" is the home page)."""
+    if not domain:
+        return {}
+
+    def fetch(path: str) -> tuple:
+        return path, get_text(f"https://{domain}{path}", timeout=timeout,
+                              cache=cache, ttl_ns="dataset")
+
+    found: dict = {}
+    pages = ordered_map(fetch, _SITE_PATHS, len(_SITE_PATHS))
+    try:
+        for path, text in pages:
+            if not text:
+                continue
+            for e in extract_emails(text, domain):
+                found.setdefault(e, path)
+    except BudgetExhausted:
+        pass                      # out of time: keep what the finished pages gave
+    finally:
+        pages.close()
+    return found
+
+
 def harvest_from_site(domain: str, cache=None, timeout: int = 8) -> list[str]:
     """Scrape a domain's public pages for ``@domain`` addresses.
 
@@ -76,29 +101,20 @@ def harvest_from_site(domain: str, cache=None, timeout: int = 8) -> list[str]:
     can't stall the engine — this runs by default for every corporate-domain lead
     (it's the free analogue of Hunter's domain search), so it has to be fast.
     """
-    if not domain:
-        return []
+    return list(site_pages(domain, cache=cache, timeout=timeout))
 
-    def fetch(path: str) -> str | None:
-        return get_text(f"https://{domain}{path}", timeout=timeout,
-                        cache=cache, ttl_ns="dataset")
 
-    found: list[str] = []
-    seen: set[str] = set()
-    pages = ordered_map(fetch, _SITE_PATHS, len(_SITE_PATHS))
-    try:
-        for text in pages:
-            if not text:
-                continue
-            for e in extract_emails(text, domain):
-                if e not in seen:
-                    seen.add(e)
-                    found.append(e)
-    except BudgetExhausted:
-        pass                      # out of time: keep what the finished pages gave
-    finally:
-        pages.close()
-    return found
+def page_of(domain: str, email: str, cache=None) -> str:
+    """Where an address is published, for telling its owner: "acme.com/team", or just
+    "acme.com" when the page isn't known. Reads the cached pages, never the network
+    twice: without a cache it doesn't look."""
+    path = ""
+    if cache is not None:
+        try:
+            path = site_pages(domain, cache=cache).get((email or "").lower(), "")
+        except Exception:  # noqa: BLE001 — the place is a nicety; finding is what matters
+            path = ""
+    return domain + path
 
 
 def harvest_from_github(login: str, cache=None, timeout: int = 15) -> list[str]:

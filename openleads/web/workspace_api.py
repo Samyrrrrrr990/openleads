@@ -294,6 +294,26 @@ def people_update(db, p):
     return {"ok": True, "contact": people.get(db, row["email"])}
 
 
+@route(GET, "/api/people/receipt")
+def people_receipt(db, p):
+    """Everything kept about one person, and the same as a reply you can send them."""
+    from openleads.outreach import glassbox
+    r = glassbox.receipt(db, p.get("email") or "")
+    if r is None:
+        raise ValueError("no such contact")
+    return {"receipt": r, "text": glassbox.receipt_text(r)}
+
+
+@route(POST, "/api/people/erase")
+def people_erase(db, p):
+    """Delete everything about one person and never add them again."""
+    from openleads.outreach import glassbox
+    email = str(p.get("email") or "").strip().lower()
+    if "@" not in email:
+        raise ValueError("an email address is required")
+    return {"ok": True, **glassbox.erase(db, email)}
+
+
 @route(POST, "/api/people/tags")
 def people_tags(db, p):
     from openleads.workspace import tags

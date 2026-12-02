@@ -1033,7 +1033,7 @@ QUICK_START = (
 )
 COMMAND_GROUPS = (
     ("Find", ("find", "company", "verify", "enrich", "sources")),
-    ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt")),
+    ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt", "receipt", "erase")),
     ("Automate", ("workflow", "recipe", "watch", "schedule", "runs", "assistant")),
     ("Workspace", ("today", "people", "companies", "lists", "seq", "tasks", "deals", "import",
                    "export", "dedupe", "stats", "backup", "demo")),
@@ -1075,8 +1075,8 @@ VISIBLE = (("Start", ("today", "web")),
            ("Setup", ("setup", "mcp")))
 RELATED = {"find": ("company", "enrich", "sources"),
            "send": ("run", "drip", "inbox", "campaign", "outreach-txt"),
-           "people": ("companies", "lists", "seq", "tasks", "deals", "import", "export",
-                      "dedupe", "stats", "backup", "crm"),
+           "people": ("receipt", "erase", "companies", "lists", "seq", "tasks", "deals",
+                      "import", "export", "dedupe", "stats", "backup", "crm"),
            "workflow": ("recipe", "watch", "schedule", "runs"),
            "setup": ("init", "config", "doctor", "cache", "bench"),
            "web": ("demo",)}
@@ -1197,6 +1197,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     from openleads import cli_outreach_txt
     cli_outreach_txt.add_parser(sub)
+    from openleads import cli_glassbox
+    cli_glassbox.add_parser(sub)
 
     mc = sub.add_parser("mcp", help="run as an MCP server (Claude Desktop, Cursor, Claude Code)")
     mc.set_defaults(func=cmd_mcp)

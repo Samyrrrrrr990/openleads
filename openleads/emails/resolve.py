@@ -129,6 +129,7 @@ def find_email(full_name: str, domain: str, cache=None, db=None,
                 "disposable": False,
                 "free_provider": is_free_provider(domain),
                 "groundtruth_exact": True,
+                "found_on": "source",
                 "role_account": is_role_account(known),
                 "common_pattern": is_common_pattern(known, full_name) if full_name else False,
                 "mx_provider": mxmod.classify_provider(ghosts),
@@ -166,9 +167,10 @@ def find_email(full_name: str, domain: str, cache=None, db=None,
 
     # --- source-provided real email = instant ground truth ------------------ #
     gt_exact = None
+    found_on = ""
     known = (known_email or "").lower().strip()
     if known and "@" in known and known.endswith("@" + domain):
-        gt_exact = known
+        gt_exact, found_on = known, "source"
         patterns.learn_from_email(db, gt_exact, full_name)
 
     # --- ground-truth harvest (default-on): real addresses beat any guess --- #
@@ -188,6 +190,8 @@ def find_email(full_name: str, domain: str, cache=None, db=None,
         site_match = [e for e in site if e in ordered]
         for e in person_on_domain + site_match:
             gt_exact = e
+            found_on = ("github" if e in person_on_domain
+                        else groundtruth.page_of(domain, e, cache))
             break
         # Even a non-matching on-domain address teaches the domain's pattern, so
         # every *other* person at this domain is built from an observed shape. We
@@ -203,6 +207,8 @@ def find_email(full_name: str, domain: str, cache=None, db=None,
     if gt_exact:
         best = gt_exact
         signals["groundtruth_exact"] = True
+        if found_on:
+            signals["found_on"] = found_on
         signals["common_pattern"] = is_common_pattern(best, full_name)
         signals["role_account"] = is_role_account(best)
         return _emit(best, signals)

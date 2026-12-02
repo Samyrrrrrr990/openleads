@@ -50,6 +50,11 @@ TOOLS = [
      "description": ("Everything about one contact: profile, company, tags, lists, notes, open "
                      "tasks, deals, sequences they're in, and recent activity."),
      "inputSchema": _obj({"email": _S}, ["email"])},
+    {"name": "contact_receipt", "annotations": {**_RO, "title": "Contact receipt"},
+     "description": ("What you keep about one person and how you got it: where the address "
+                     "came from, why they fit, every field, email and note. `text` is ready to "
+                     "send when someone asks \"where did you get my email?\"."),
+     "inputSchema": _obj({"email": _S}, ["email"])},
     {"name": "search_companies", "annotations": {**_RO, "title": "Search companies"},
      "description": ("Search companies in the workspace by text, technology they use (e.g. "
                      "HubSpot, Shopify), industry or stage. Returns people counts and tech stack."),
@@ -172,6 +177,14 @@ def get_contact(db, args: dict) -> dict:
     }
 
 
+def contact_receipt(db, args: dict) -> dict:
+    from openleads.outreach import glassbox
+    r = glassbox.receipt(db, str(args.get("email") or ""))
+    if r is None:
+        raise ValueError(f"{args.get('email')} is not in the workspace")
+    return {**r, "text": glassbox.receipt_text(r)}
+
+
 def search_companies(db, args: dict) -> dict:
     from openleads.workspace import companies
     f: dict = {}
@@ -281,6 +294,7 @@ def draft_email(db, args: dict) -> dict:
 
 
 HANDLERS = {
+    "contact_receipt": contact_receipt,
     "search_contacts": search_contacts, "get_contact": get_contact,
     "search_companies": search_companies, "get_company": get_company,
     "list_tasks": list_tasks, "pipeline": pipeline, "list_sequences": list_sequences,

@@ -196,6 +196,9 @@ def import_rows(db, rows, mapping: dict | None = None, list_name: str = "", tags
         if not _EMAIL_RE.match(email):
             skipped.append({"row": i + 1, "email": email, "reason": "not a valid email"})
             continue
+        if db.is_erased(email):
+            skipped.append({"row": i + 1, "email": email, "reason": "erased at their request"})
+            continue
         existing = db.get_lead(email)
         if existing and not update_existing:
             skipped.append({"row": i + 1, "email": email, "reason": "already in CRM"})

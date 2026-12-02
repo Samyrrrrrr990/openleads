@@ -81,6 +81,7 @@ the steps, which then run on their own schedule inside your warmup cap.
 |---|---|
 | `search_contacts` | Search saved people by text, stage, email status, seniority, department, tag, list, minimum fit score, or never contacted. |
 | `get_contact` | One person's full record: profile, company, notes, open tasks, deals, sequences and recent activity. |
+| `contact_receipt` | What you keep about one person and how you got it, with a reply ready to send when they ask where you got their email. |
 | `search_companies` · `get_company` | Companies by text, technology (e.g. HubSpot), industry or stage; one company with its people and deals. |
 | `list_tasks` | The follow-up queue (open, overdue, today, upcoming, done). |
 | `pipeline` | Deals by stage with open, weighted, won and win-rate totals. |

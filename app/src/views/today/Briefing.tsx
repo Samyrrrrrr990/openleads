@@ -65,7 +65,7 @@ function ReplyRow({ r, onChanged }: { r: Reply; onChanged: () => void }) {
                 <CopyIcon className="size-3" /> Copy
               </button>
             </div>
-            <p className="text-[13px] leading-5">{r.suggestion}</p>
+            <p className="text-[13px] leading-5 whitespace-pre-line">{r.suggestion}</p>
           </div>
         )}
       </div>
@@ -181,6 +181,12 @@ export function DraftRow({ d, onChanged }: { d: Draft; onChanged: () => void }) 
         <div className="flex w-full flex-col gap-2 ps-10">
           <Input value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Subject" />
           <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={9} aria-label="Email body" className="font-sans leading-6" />
+          {d.footer && (
+            <div className="rounded-lg border border-dashed border-border px-3 py-2 text-[13px] leading-5 whitespace-pre-line text-muted-foreground">
+              <span className="mb-0.5 block text-xs font-medium">Added at the end</span>
+              {d.footer.replace(/^--\s*\n/, "")}
+            </div>
+          )}
           <p className="text-xs text-muted-foreground">Approve sends what you see here.</p>
         </div>
       )}

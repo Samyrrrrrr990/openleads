@@ -19,6 +19,7 @@ All methods are safe to call repeatedly; tables are created on first use.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import threading
@@ -43,6 +44,12 @@ SUPPRESSED_STATUSES = {STATUS_BOUNCED, STATUS_UNSUB, STATUS_DNC}
 def db_path() -> Path:
     return home() / "openleads.db"
 
+
+
+def tombstone(email: str) -> str:
+    """How an erased address is remembered: ``erased:`` and its SHA-256, never the address.
+    It's enough to refuse the address if a later search finds it again."""
+    return "erased:" + hashlib.sha256((email or "").lower().strip().encode()).hexdigest()
 
 class DB:
     """Durable user state. Open one per process; ``close()`` when done."""
@@ -176,10 +183,18 @@ class DB:
         self._conn.commit()
 
     def is_suppressed(self, email: str) -> str | None:
+        email = (email or "").lower().strip()
         row = self._conn.execute(
-            "SELECT reason FROM suppression WHERE email=?", ((email or "").lower().strip(),)
+            "SELECT reason FROM suppression WHERE email IN (?, ?) ORDER BY email LIMIT 1",
+            (email, tombstone(email)),
         ).fetchone()
         return row["reason"] if row else None
+
+    def is_erased(self, email: str) -> bool:
+        """True when this person asked to be erased. Only a hash of the address is kept."""
+        email = (email or "").lower().strip()
+        return bool(email) and self._conn.execute(
+            "SELECT 1 FROM suppression WHERE email=?", (tombstone(email),)).fetchone() is not None
 
     def list_suppressed(self) -> list[dict]:
         rows = self._conn.execute(
@@ -197,7 +212,7 @@ class DB:
         from openleads.schema import contact_fields
         from openleads.workspace.stages import STATUS_TO_STAGE
         email = (lead.get("email") or "").lower().strip()
-        if not email:
+        if not email or self.is_erased(email):
             return False
         now = time.time()
         existing = self._conn.execute(

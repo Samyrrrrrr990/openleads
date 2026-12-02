@@ -22,6 +22,7 @@ export interface Draft {
   created: number;
   name?: string;
   organization?: string;
+  footer?: string;
 }
 
 export interface Task {

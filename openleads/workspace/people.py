@@ -360,8 +360,19 @@ def detail(db, email: str) -> dict | None:
             "SELECT e.*, s.name AS sequence_name FROM enrollments e JOIN sequences s "
             "ON s.id = e.sequence_id WHERE e.email=? ORDER BY e.enrolled DESC", (email,)),
         "suppressed": db.is_suppressed(email),
+        "footer": _footer(db, email),
         "timeline": activity.timeline(db, "contact", email, limit=100),
     }
+
+
+def _footer(db, email: str) -> str:
+    """How the next email to them ends: the Glass Box notice when it's a cold one."""
+    from openleads.outreach.sender import footer_for
+    text = footer_for(db, email).strip()
+    for lead in ("-- \n", "--\n", "P.S. "):
+        if text.startswith(lead):
+            text = text[len(lead):]
+    return text
 
 
 def create(db, contact: dict) -> dict:
@@ -371,6 +382,8 @@ def create(db, contact: dict) -> dict:
         raise ValueError("a contact needs a valid email address")
     if db.get_lead(email):
         raise ValueError(f"{email} is already in your CRM")
+    if db.is_erased(email):
+        raise ValueError(f"{email} asked to be erased, so OpenLeads won't add them again")
     lead = {k: contact.get(k, "") for k in ("first_name", "last_name", "title", "organization",
                                              "phone", "linkedin_url", "website", "city",
                                              "state", "country", "industry")}

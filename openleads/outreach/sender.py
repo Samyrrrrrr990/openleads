@@ -12,6 +12,8 @@ Built to protect your domain reputation and stay out of spam:
 * **Human-paced.** Randomized delays between real sends.
 * **Correct headers.** Real ``Message-ID``/``Date``, a one-click ``List-Unsubscribe``
   (mailto) header, and a polite opt-out footer. Plain text, no tracking pixels.
+* **Glass Box.** A cold email ends with how the address was found and why, and that
+  "stop" or "erase" is all it takes (:mod:`openleads.outreach.glassbox`).
 
 Every attempt is logged to :class:`openleads.db.DB` so campaigns are resumable and
 reportable.
@@ -35,7 +37,18 @@ def _noop(_):
     pass
 
 
-def build_message(draft: Draft, cfg: dict, add_footer: bool = True) -> EmailMessage:
+def footer_for(db, email: str) -> str:
+    """What ends an email to ``email``: the Glass Box notice for a cold email (how the
+    address was found, and that "stop" or "erase" works), the plain P.S. otherwise."""
+    from openleads.outreach import glassbox
+    lead = db.get_lead(email) if db is not None else None
+    if lead and glassbox.enabled() and outreach_txt.is_cold(lead):
+        return glassbox.notice(lead)
+    return OPT_OUT_FOOTER
+
+
+def build_message(draft: Draft, cfg: dict, add_footer: bool = True,
+                  footer: str | None = None) -> EmailMessage:
     """Build a deliverability-friendly plain-text message for one recipient."""
     sender_name = settings.get("sender_name") or cfg.get("user", "")
     from_addr = cfg["user"]
@@ -48,7 +61,7 @@ def build_message(draft: Draft, cfg: dict, add_footer: bool = True) -> EmailMess
     # One-click unsubscribe via mailto (RFC 8058-friendly, no web server needed).
     msg["List-Unsubscribe"] = f"<mailto:{from_addr}?subject=unsubscribe>"
     msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
-    body = draft.body + (OPT_OUT_FOOTER if add_footer else "")
+    body = draft.body + ((OPT_OUT_FOOTER if footer is None else footer) if add_footer else "")
     msg.set_content(body)
     return msg
 
@@ -146,7 +159,7 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
                 if last_real_index >= 0:
                     time.sleep(random.uniform(delay_min, delay_max))
                 try:
-                    msg = build_message(d, cfg)
+                    msg = build_message(d, cfg, footer=footer_for(db, email))
                     server.send_message(msg)
                     res = SendResult(email, "sent", message_id=msg["Message-ID"])
                     sent_count += 1
