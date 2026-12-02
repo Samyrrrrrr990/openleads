@@ -80,6 +80,7 @@ export const SECTIONS: Section[] = [
     pages: [
       { key: "connections", label: "Connections" },
       { key: "doctor", label: "Health" },
+      { key: "autopilot", label: "Autopilot" },
       { key: "all", label: "All settings", classic: "settings" },
     ],
   },

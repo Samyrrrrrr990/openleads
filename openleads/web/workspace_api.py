@@ -347,6 +347,25 @@ def signals_stack(db, p):
     return {"ok": True, **stack.check(db, domains=p.get("domains") or None)}
 
 
+@route(GET, "/api/autopilot")
+def autopilot_status(db, p):
+    """The constitution in force, today's budget, and the ledger with its chain check."""
+    from openleads.autopilot import constitution, ledger
+    return {**constitution.status(db),
+            "entries": ledger.recent(db, limit=int(p.get("limit") or 25))}
+
+
+@route(POST, "/api/autopilot/init")
+def autopilot_init(db, p):
+    """Write the starter constitution.toml; an existing file is never replaced."""
+    from openleads.autopilot import constitution
+    path = constitution.path()
+    if path.exists():
+        raise ValueError(f"{path} already exists; edit it there")
+    path.write_text(constitution.STARTER, encoding="utf-8")
+    return {"ok": True, **constitution.status(db)}
+
+
 @route(GET, "/api/commons")
 def commons_status(db, p):
     """How many Commons formats this workspace holds, and what it could share."""

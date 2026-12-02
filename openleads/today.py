@@ -96,6 +96,18 @@ def _heads_up(db, now: float) -> list:
     if held:
         noun = "email was" if held == 1 else "emails were"
         out.append({"level": "info", "message": f"{held} {noun} held by your pre-send hook."})
+    from openleads.autopilot import constitution
+    law = constitution.load()
+    if law is not None and law.error:
+        out.append({"level": "warn", "message": "Sending is stopped: constitution.toml has a "
+                                                f"mistake ({law.error}). Fix it, then check "
+                                                "with `openleads constitution`."})
+    ruled = int(db.scalar("SELECT COUNT(*) FROM activity WHERE kind='constitution_hold' "
+                          "AND ts >= ?", (now - DAY,), default=0) or 0)
+    if ruled:
+        noun = "email was held by your constitution. Its timeline says" if ruled == 1 else \
+            "emails were held by your constitution. Their timelines say"
+        out.append({"level": "info", "message": f"{ruled} {noun} why."})
     asked = int(db.scalar("SELECT COUNT(DISTINCT ref) FROM activity WHERE kind='outreach_hold' "
                           "AND ts >= ?", (now - DAY,), default=0) or 0)
     if asked:

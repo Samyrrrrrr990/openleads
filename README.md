@@ -141,6 +141,21 @@ openleads signals openings "dentists in Austin"   # places new on the map this w
 openleads signals stack                           # your companies' websites, re-checked
 ```
 
+## Let an agent send, within limits it can't talk its way around
+
+Agents can find leads, write emails and read replies; almost nobody lets them send,
+because the limits live in a prompt. [Autopilot](./docs/autopilot.md) puts them in a
+`constitution.toml` that the engine checks under every send, whoever asked: a daily
+budget, who a first email may go to, phrases that hold an email, and reply words that
+hand a conversation back to you. Every send, hold and agent action goes in a
+hash-chained ledger, so nothing in it can be edited or removed without
+`openleads ledger verify` saying where.
+
+```sh
+openleads constitution init     # a starter file to edit
+openleads ledger verify         # "Ledger intact: 1,204 entries."
+```
+
 ## Every email says how you found them
 
 Every cold email ends with where the address came from and why the person is getting
@@ -299,7 +314,7 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.10.0
+- uses: Samyrrrrrr990/openleads@v5.11.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -320,7 +335,7 @@ Five things no open-source tool does yet, in the order we plan to build them. Th
 4. **Signals** (first two shipped in 5.10.0). The public internet's changelog as free
    intent data: stack changes and new places on the map today; hiring, filings and
    new domains next.
-5. **Autopilot with a constitution.** A sales department an AI agent can run, inside
+5. **Autopilot with a constitution** (first step shipped in 5.11.0). A sales department an AI agent can run, inside
    limits the engine enforces and a tamper-evident ledger proves.
 
 If you want to see these land, star or watch the repo. That's also how other people

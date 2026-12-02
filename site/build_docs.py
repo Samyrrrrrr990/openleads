@@ -45,6 +45,7 @@ NAV = [
         ("outreach-txt", "outreach.txt", "The file where a company says how it wants to be contacted, and how OpenLeads follows it."),
         ("glass-box", "Glass Box", "How every cold email says how the address was found, the receipt, erase, and One Unsubscribe."),
         ("one-unsubscribe", "One Unsubscribe format", "The static-file format for a shared opt-out list that never learns who's being checked."),
+        ("autopilot", "Autopilot", "constitution.toml: limits an AI agent can't talk its way around, checked under every send, and a hash-chained ledger of what happened."),
         ("signals", "Signals", "Stack changes at your companies and places new on the map, each with the page or record it came from."),
         ("commons", "The Commons", "The open dataset of company email formats: what's in it, the rules that keep it anonymous, and how to use it."),
         ("deliverability", "Deliverability", "The seven-signal engine that decides what is safe to send."),

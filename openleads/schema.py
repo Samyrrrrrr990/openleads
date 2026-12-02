@@ -433,3 +433,15 @@ def _m9_signals(conn):
         );
         CREATE INDEX IF NOT EXISTS idx_signals_ts ON signals (ts);
     """)
+
+
+@register(10, "the ledger: a hash-chained record of what was sent, held and done")
+def _m10_ledger(conn):
+    conn.executescript("""
+        CREATE TABLE IF NOT EXISTS ledger (
+            id INTEGER PRIMARY KEY,
+            ts INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
+            summary TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '{}',
+            detail_hash TEXT NOT NULL, prev TEXT NOT NULL, hash TEXT NOT NULL
+        );
+    """)

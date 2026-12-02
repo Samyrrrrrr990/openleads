@@ -16,7 +16,7 @@ project that has no database to protect and nothing to gain from more email.
 | 2 | [Glass Box](#2-glass-box-receipts-and-one-unsubscribe) **(shipped in 5.8.0)** | Every email says how you were found, "erase" means erase, and a shared opt-out list never learns who you checked. | evidence labels, `workspace/scoring.explain`, `sites.py` publishing, List-Unsubscribe |
 | 3 | [The Commons](#3-the-commons-an-open-data-layer-for-sales) (formats shipped in 5.9.0) | An open, community-owned dataset of company email formats and real cold-email outcomes. | `emails/patterns.py`, the `patterns` table, the nightly benchmark |
 | 4 | [Signals](#4-signals-the-public-internets-changelog) (first two shipped in 5.10.0) | The public internet's changelog as free intent data: new sites, stack changes, hires, filings. | sources, `watch`, workflow triggers, `insights/techstack.py` |
-| 5 | [Autopilot with a constitution](#5-autopilot-with-a-constitution) | A sales department an AI agent can run, inside limits the engine enforces and a ledger proves. | the approval queue, warm-up health gates, the facts check, MCP |
+| 5 | [Autopilot with a constitution](#5-autopilot-with-a-constitution) (first step shipped in 5.11.0) | A sales department an AI agent can run, inside limits the engine enforces and a ledger proves. | the approval queue, warm-up health gates, the facts check, MCP |
 
 Each one ships on its own, and each one makes the others stronger. They're numbered in
 the order we plan to build them. Discussion for each lives in its
@@ -281,6 +281,16 @@ can quietly rewrite.
 
 **First step:** the constitution file with budgets, `who` and `escalate`, enforced in
 the send path, plus the hash-chained ledger.
+
+**Status: the first step shipped in 5.11.0.** `constitution.toml` with `[budget]
+emails_per_day`, `[who] fit_grade_at_least` and `countries`, `[what] never_say` (exact
+phrases, in place of claim categories for now) and `[escalate] replies_mentioning`,
+checked in the send path under every caller; a file with a mistake holds everything.
+The ledger chains every real send, hold, agent tool call, erase and constitution
+change, and `openleads ledger verify` names the first entry that was changed. Agents
+read their limits with the `get_constitution` MCP tool; people see them in Settings →
+Autopilot ([docs](docs/autopilot.md)). Earned autonomy, scoped MCP tokens and a model
+spend budget are next.
 
 ---
 

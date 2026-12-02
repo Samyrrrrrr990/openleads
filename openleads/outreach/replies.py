@@ -158,6 +158,9 @@ def record(db, email: str, subject: str, body: str, message_id: str, received: f
             # ...but never hide one: a model mistake must not drop a hot lead.
             data.update(likely_no=True, suggestion="", sorted_by=sorted_["sorted_by"])
         data["category"] = category
+    if category in ("needs_you", "not_interested"):
+        _escalate(subject, body, data)
+        category = data["category"]
     if category == "needs_you":
         _suggest_receipt(db, email, body, data)
     activity.log(db, "contact", email, "reply", data["snippet"] or subject or "", data,
@@ -169,6 +172,15 @@ def record(db, email: str, subject: str, body: str, message_id: str, received: f
     if category != "needs_you":
         _close_reply_task(db, email)        # nothing to answer: no "Reply to <name>" task
     return {"email": email, **data}
+
+
+def _escalate(subject: str, body: str, data: dict) -> None:
+    """A reply that mentions a constitution escalation word goes to a person: it's raised
+    to needs_you (never hidden) and the sender holds this contact until it's handled."""
+    from openleads.autopilot import constitution
+    words = constitution.escalations(subject, new_text(body))
+    if words:
+        data.update(escalated=words, category="needs_you")
 
 
 def _suggest_receipt(db, email: str, body: str, data: dict) -> None:

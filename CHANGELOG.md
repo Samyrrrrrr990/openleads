@@ -6,6 +6,40 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.11.0] - 2026-12-02
+
+**Autopilot: limits an AI agent can't talk its way around, and a record it can't rewrite.**
+
+### The constitution
+- `~/.openleads/constitution.toml` holds limits the engine checks in the send path,
+  before every email, whoever asked: you, a schedule, a workflow or an AI agent over
+  MCP. `[budget] emails_per_day` counts every real send together (on top of warm-up),
+  `[who] fit_grade_at_least` and `countries` limit who a first email may go to,
+  `[what] never_say` holds any email with one of its phrases, and
+  `[escalate] replies_mentioning` hands a conversation to a person: the reply shows on
+  Today as needing you and nothing more goes to that contact until it's handled.
+- A file with a mistake in it holds every email, previews included, and Today says so.
+  A typo can't quietly remove a limit.
+- `openleads constitution` shows what's in force and today's budget;
+  `openleads constitution init` writes a starter file. Agents read the same with the
+  new `get_constitution` MCP tool.
+
+### The ledger
+- Every real send, hold and failure, every MCP tool call that changes something, every
+  Glass Box erase and every change to the constitution is appended to a hash-chained
+  ledger with who asked (`you`, `agent`, `schedule`, `workflow`).
+  `openleads ledger verify` names the first entry that was edited, removed or
+  reordered, and prints the head to note elsewhere.
+- Erasing a person blanks their details in the ledger and keeps the entries, so the
+  chain still checks. Email bodies are kept only as a SHA-256.
+
+### In the app
+- **Settings → Autopilot**: the rules in plain words with today's budget, and the
+  ledger with who asked, what happened and whether the chain is intact. A broken entry
+  is marked.
+
+[Autopilot](docs/autopilot.md).
+
 ## [5.10.0] - 2026-12-02
 
 **Signals: who just changed, with the evidence.**

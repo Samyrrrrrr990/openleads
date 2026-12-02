@@ -100,8 +100,11 @@ def _send_drafts(drafts, dry_run=True, db=None, campaign="default", on_progress=
         email=d.get("email", ""), subject=d.get("subject", ""), body=d.get("body", ""),
         first_name=d.get("first_name", ""), organization=d.get("organization", ""),
         lint=d.get("lint") or {}, model=d.get("model", "")) for d in drafts]
-    return sender.send_drafts(objs, dry_run=dry_run, db=db, campaign=campaign,
-                              on_progress=on_progress or (lambda _r: None))
+    from openleads.autopilot import ledger
+    who = ledger.actor()
+    with ledger.acting_as("workflow" if who == "you" else f"{who} (workflow)"):
+        return sender.send_drafts(objs, dry_run=dry_run, db=db, campaign=campaign,
+                                  on_progress=on_progress or (lambda _r: None))
 
 
 def _export(leads, sink="csv", target=None):

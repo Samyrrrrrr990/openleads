@@ -16,6 +16,9 @@ Built to protect your domain reputation and stay out of spam:
   prefix before every email (:mod:`openleads.outreach.optout`).
 * **Glass Box.** A cold email ends with how the address was found and why, and that
   "stop" or "erase" is all it takes (:mod:`openleads.outreach.glassbox`).
+* **The constitution.** ``constitution.toml`` limits are checked here, under whoever
+  asked (:mod:`openleads.autopilot.constitution`), and every real attempt is written to
+  the hash-chained ledger (:mod:`openleads.autopilot.ledger`).
 
 Every attempt is logged to :class:`openleads.db.DB` so campaigns are resumable and
 reportable.
@@ -29,6 +32,7 @@ from email.utils import formatdate, make_msgid
 
 from openleads import db as dbmod
 from openleads import settings
+from openleads.autopilot import constitution, ledger
 from openleads.models import Draft, SendResult
 from openleads.outreach import optout, outreach_txt, presend, providers
 
@@ -115,6 +119,11 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
     # Warmup budget (real sends only).
     from openleads.outreach.deliverability import warmup_status
     remaining = warmup_status(db)["remaining"] if not dry_run else len(drafts)
+    # The constitution: read once per batch; its budget counts every real send today.
+    law = constitution.load()
+    law_left = law.budget_left(db) if law is not None and not dry_run else None
+    if not dry_run:
+        constitution.note_version(db, law)
 
     server = None
     results: list[SendResult] = []
@@ -138,6 +147,11 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
                                                  already=batch.get(domain, 0))
                 if ruling.action == "hold":
                     hold, hold_kind = ruling.reason, "outreach_hold"
+            if email and not reason and not hold and law is not None:
+                why = law.hold_reason(db, email, d.subject or "", d.body or "",
+                                      db.get_lead(email))
+                if why:
+                    hold, hold_kind = why, "constitution_hold"
             if email and not reason and not hold and d.subject and d.body and not dry_run:
                 action, why = presend.check(d, db.get_lead(email), first=step <= 1)
                 if action == "hold":
@@ -157,6 +171,9 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
                         data.update(rule=ruling.rule, suggest=ruling.suggest,
                                     temporary=ruling.temporary)
                     activity.log(db, "contact", email, hold_kind, hold, data)
+            elif not dry_run and law_left is not None and sent_count >= law_left:
+                res = SendResult(email, "skipped", detail=(
+                    f"the constitution's budget of {law.emails_per_day} emails a day is used up"))
             elif not dry_run and sent_count >= remaining:
                 res = SendResult(email, "skipped", detail="daily warmup cap reached")
             elif dry_run:
@@ -179,6 +196,8 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
 
             db.record_touch(email, res.status, subject=d.subject, campaign=campaign,
                             step=step, message_id=res.message_id, error=res.error)
+            if not dry_run:
+                ledger.note_send(db, res, d, campaign=campaign, step=step)
             if res.status == "preview" and outreach_txt.is_cold(db.get_lead(email)):
                 batch[domain] = batch.get(domain, 0) + 1     # a real send is in touches
             if res.status == "sent":

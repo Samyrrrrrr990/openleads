@@ -210,7 +210,8 @@ def erase(db, email: str, reason: str = "erased at their request") -> dict:
 
     Every row that names the person goes: the contact, tags, list memberships, notes,
     timeline, tasks, drafts, sequence enrollments and the send log. Deals keep their
-    numbers but lose the contact. What stays is a SHA-256 of the address in the
+    numbers but lose the contact; ledger entries keep their place in the chain but lose
+    their details. What stays is a SHA-256 of the address in the
     suppression list, which is enough to say no if a search finds them again.
     """
     from openleads.db import tombstone
@@ -243,6 +244,12 @@ def erase(db, email: str, reason: str = "erased at their request") -> dict:
         db.execute("DELETE FROM pattern_seen WHERE domain=? AND who=?", (at, seen_id(local)))
     db.execute("INSERT OR REPLACE INTO suppression (email, reason, ts) VALUES (?,?,?)",
                (tombstone(email), reason, time.time()))
+    # The ledger keeps its entries (the chain must still check) but not their details.
+    from openleads.autopilot import ledger
+    removed["ledger"] = ledger.redact(db, email)
+    with contextlib.suppress(Exception):
+        ledger.append(db, "erase", "Erased a contact at their request",
+                      {"ledger_entries_blanked": removed["ledger"]})
     if domain:
         activity.log(db, "account", domain, "erased", "Erased a contact at their request", {})
     return {"erased": True, "removed": removed}

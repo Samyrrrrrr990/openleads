@@ -175,8 +175,32 @@ def _save_found(db, leads, list_name: str) -> dict:
     return {"list": lst["name"], "saved": len(emails), "new": new}
 
 
+def _changes_things(name: str) -> bool:
+    for t in all_tools():
+        if t["name"] == name:
+            return not (t.get("annotations") or {}).get("readOnlyHint", False)
+    return False
+
+
 def call_tool(name: str, args: dict) -> dict:
-    """Run one tool and return a JSON-ready result (raises on bad input)."""
+    """Run one tool as the agent and return a JSON-ready result (raises on bad input).
+
+    Everything it sends is recorded in the ledger as asked for by ``agent``, and a tool
+    that changes something is ledgered itself, failed or not."""
+    from openleads.autopilot import ledger
+    with ledger.acting_as("agent"):
+        try:
+            out = _call_tool(name, args)
+        except Exception as e:
+            if _changes_things(name):
+                ledger.note_tool(name, args or {}, error=str(e) or type(e).__name__)
+            raise
+        if _changes_things(name):
+            ledger.note_tool(name, args or {})
+        return out
+
+
+def _call_tool(name: str, args: dict) -> dict:
     from openleads.cache.store import Cache
     from openleads.db import DB
     args = args or {}

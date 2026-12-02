@@ -19,6 +19,7 @@ All methods are safe to call repeatedly; tables are created on first use.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import sqlite3
@@ -100,6 +101,22 @@ class DB:
             cur = self._conn.execute(sql, params)
             self._conn.commit()
         return cur
+
+    @contextlib.contextmanager
+    def atomic(self):
+        """A write transaction that takes the write lock up front (BEGIN IMMEDIATE), for
+        read-then-write steps another process mustn't slip between. Yields the raw
+        connection; commits on success, rolls back on any error."""
+        with self._lock:
+            if self._conn.in_transaction:
+                self._conn.commit()
+            self._conn.execute("BEGIN IMMEDIATE")
+            try:
+                yield self._conn
+            except BaseException:
+                self._conn.rollback()
+                raise
+            self._conn.commit()
 
     def executemany(self, sql: str, seq) -> int:
         with self._lock:

@@ -361,3 +361,21 @@ def test_commons_status_and_pull(base, monkeypatch):
     monkeypatch.setattr(commons, "_fetch", down)
     status, err = post(base, "/api/commons/pull", {})
     assert status == 400 and "couldn't reach the Commons" in err["error"]
+
+
+def test_autopilot_status_and_init(base, tmp_path):
+    _, s = get(base, "/api/autopilot")
+    assert s["in_force"] is False and s["ledger"]["ok"] and s["entries"] == []
+    _, r = post(base, "/api/autopilot/init", {})
+    assert r["in_force"] and r["rules"]["emails_per_day"] == 40
+    assert (tmp_path / "constitution.toml").exists()
+    status, err = post(base, "/api/autopilot/init", {})
+    assert status == 400 and "already exists" in err["error"]
+    from openleads.autopilot import ledger
+    db = DB()
+    try:
+        ledger.append(db, "note", "hello", {"email": "jane@acme.example"})
+    finally:
+        db.close()
+    _, s = get(base, "/api/autopilot")
+    assert s["ledger"]["entries"] == 1 and s["entries"][0]["summary"] == "hello"

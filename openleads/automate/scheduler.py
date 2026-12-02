@@ -321,6 +321,15 @@ def due_campaigns(db, now=None) -> list[dict]:
 # --- the tick ------------------------------------------------------------------ #
 def tick(db=None, dry_run: bool = True, campaign: str = "default", on_progress=None,
          now=None) -> dict:
+    """One scheduled cycle; everything it sends is ledgered as asked for by ``schedule``."""
+    from openleads.autopilot import ledger
+    with ledger.acting_as("schedule"):
+        return _tick(db=db, dry_run=dry_run, campaign=campaign, on_progress=on_progress,
+                     now=now)
+
+
+def _tick(db=None, dry_run: bool = True, campaign: str = "default", on_progress=None,
+          now=None) -> dict:
     """One automation cycle, in order:
 
     1. **inbox sync** — mark replies/bounces (so sequences self-stop) if IMAP is set.

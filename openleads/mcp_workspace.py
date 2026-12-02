@@ -56,6 +56,15 @@ TOOLS = [
                      "an `evidence` link to the page or record it came from."),
      "inputSchema": _obj({"limit": {"type": "integer"},
                           "kind": {"type": "string", "enum": ["stack", "opening"]}})},
+    {"name": "get_constitution", "annotations": {**_RO, "title": "Constitution"},
+     "description": ("What OpenLeads will and won't send, whoever asks, from the user's "
+                     "constitution.toml: the daily email budget and what's left today, who a "
+                     "first email may go to (fit grade, countries), phrases that hold an email, "
+                     "and reply words that hand a conversation to a person. The engine enforces "
+                     "these under every send, including approve_draft. Read it before proposing "
+                     "sends. `plain` says it in words; `ledger` says whether the record of every "
+                     "send and tool call still checks."),
+     "inputSchema": _obj({})},
     {"name": "contact_receipt", "annotations": {**_RO, "title": "Contact receipt"},
      "description": ("What you keep about one person and how you got it: where the address "
                      "came from, why they fit, every field, email and note. `text` is ready to "
@@ -189,6 +198,11 @@ def list_signals(db, args: dict) -> dict:
     return {"signals": rows, "unseen": signals.unseen(db)}
 
 
+def get_constitution(db, args: dict) -> dict:
+    from openleads.autopilot import constitution
+    return constitution.status(db)
+
+
 def contact_receipt(db, args: dict) -> dict:
     from openleads.outreach import glassbox
     r = glassbox.receipt(db, str(args.get("email") or ""))
@@ -307,6 +321,7 @@ def draft_email(db, args: dict) -> dict:
 
 HANDLERS = {
     "list_signals": list_signals,
+    "get_constitution": get_constitution,
     "contact_receipt": contact_receipt,
     "search_contacts": search_contacts, "get_contact": get_contact,
     "search_companies": search_companies, "get_company": get_company,

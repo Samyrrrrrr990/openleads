@@ -21,6 +21,7 @@ import { Activity, Deals, Tasks } from "~/views/pipeline/Pipeline";
 import { Ask } from "~/views/ask/Ask";
 import { Analytics } from "~/views/pipeline/Analytics";
 import { Connections } from "~/views/settings/Connections";
+import { Autopilot } from "~/views/settings/Autopilot";
 import { Doctor } from "~/views/settings/Settings";
 import { Embedded } from "~/views/Embedded";
 import { Today } from "~/views/today/Today";
@@ -70,6 +71,8 @@ function Screen() {
       return <Connections focus="model" />;
     case "settings/doctor":
       return <Doctor />;
+    case "settings/autopilot":
+      return <Autopilot />;
     default: {
       const p = section.pages.find((x) => x.key === page) ?? section.pages[0];
       return <Embedded section={section} page={p?.key} path={p?.classic ?? section.key} label={p?.label ?? section.label} />;
