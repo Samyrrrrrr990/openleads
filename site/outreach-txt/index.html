@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>outreach.txt: tell salespeople how to reach you</title>
+<meta name="description" content="outreach.txt is one text file at /.well-known/outreach.txt that says whether your company takes cold email, where it should go, what you're shopping for and what you're not. Write yours in a minute." />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+<link rel="canonical" href="https://samyrrrrrr990.github.io/openleads/outreach-txt/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://samyrrrrrr990.github.io/openleads/outreach-txt/" />
+<meta property="og:title" content="outreach.txt: robots.txt for sales" />
+<meta property="og:description" content="One text file that tells every salesperson whether you take cold email, where it should go, and what you're shopping for. Write yours in a minute." />
+<meta property="og:image" content="https://samyrrrrrr990.github.io/openleads/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../styles.css?v=13" />
+<link rel="stylesheet" href="ot.css?v=4" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol></svg>
+
+<header class="nav" id="nav">
+  <a class="brand" href="../index.html" aria-label="OpenLeads home"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#write">Write yours</a>
+    <a href="#check">Check a file</a>
+    <a href="#rules">The rules</a>
+    <a href="../docs/outreach-txt.html">Spec</a>
+  </nav>
+  <div class="nav__cta">
+    <a class="gh-btn" href="https://github.com/Samyrrrrrr990/openleads/issues/34" rel="noopener">
+      <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg><span>Discuss the RFC</span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="ot-hero">
+  <div class="container ot-hero__grid">
+    <div>
+      <p class="ot-kicker"><span class="ot-dot" aria-hidden="true"></span>A proposed standard · Draft 1</p>
+      <h1>Tell salespeople how to reach you.</h1>
+      <p class="ot-hero__sub">Your website can tell crawlers what to skip and tell security researchers where to write. <b>outreach.txt</b> does the same for the people who want to sell to you: one text file that says whether you take cold email, where it should go, and what you're shopping for.</p>
+      <div class="ot-hero__cta">
+        <a class="ot-btn ot-btn--ink" href="#write">Write yours</a>
+        <a class="ot-btn" href="../docs/outreach-txt.html">Read the spec</a>
+      </div>
+    </div>
+    <figure class="ot-file" aria-label="An example outreach.txt">
+      <div class="ot-file__head"><span class="ot-file__path">example.com<b>/.well-known/outreach.txt</b></span></div>
+      <ol class="ot-file__lines">
+        <li><code><span class="k">Policy:</span> ask-first</code><span class="ot-note">Ask before you pitch.</span></li>
+        <li><code><span class="k">Contact:</span> mailto:vendors@example.com</code><span class="ot-note">Write here, not to our people.</span></li>
+        <li><code><span class="k">Wanted:</span> payroll software, SOC 2 auditors</code><span class="ot-note">What we're shopping for.</span></li>
+        <li><code><span class="k">Unwanted:</span> SEO, lead generation</code><span class="ot-note">Don't send us these.</span></li>
+        <li><code><span class="k">Frequency:</span> 1/quarter</code><span class="ot-note">Once a quarter, at most.</span></li>
+        <li><code><span class="k">Expires:</span> 2027-12-31</code><span class="ot-note">True until the end of 2027.</span></li>
+      </ol>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="write">
+  <div class="container">
+    <div class="ot-head">
+      <h2>Write yours.</h2>
+      <p class="section__lead">Answer what you want to. Everything is optional except where cold email should stand. Nothing you type leaves this page.</p>
+    </div>
+    <div class="ot-maker">
+      <form class="ot-form" id="ot-form" autocomplete="off" novalidate>
+        <label class="ot-field">
+          <span class="ot-label">Your domain</span>
+          <input name="domain" type="text" inputmode="url" placeholder="acme.com" spellcheck="false" />
+        </label>
+
+        <fieldset class="ot-field">
+          <legend class="ot-label">Cold email</legend>
+          <div class="ot-seg" role="radiogroup">
+            <label><input type="radio" name="policy" value="open" checked /><span><b>Welcome</b><small>Pitch us</small></span></label>
+            <label><input type="radio" name="policy" value="ask-first" /><span><b>Ask first</b><small>One email, no follow-ups</small></span></label>
+            <label><input type="radio" name="policy" value="no-cold-email" /><span><b>No thanks</b><small>Don't email us</small></span></label>
+          </div>
+        </fieldset>
+
+        <label class="ot-field" data-when-open>
+          <span class="ot-label">Where it should go</span>
+          <input name="contact" type="text" placeholder="vendors@acme.com or https://acme.com/partners" spellcheck="false" />
+          <span class="ot-hint">An address or a page. Leave it empty to let senders write to anyone.</span>
+        </label>
+
+        <label class="ot-field" data-when-open>
+          <span class="ot-label">What you're looking for</span>
+          <input name="wanted" type="text" placeholder="payroll software, SOC 2 auditors" />
+          <span class="ot-hint">Comma-separated. Short, plain topics match best.</span>
+        </label>
+
+        <label class="ot-field">
+          <span class="ot-label">What nobody should pitch you</span>
+          <input name="unwanted" type="text" placeholder="SEO, lead generation, offshore development" />
+        </label>
+
+        <div class="ot-row" data-when-open>
+          <label class="ot-field">
+            <span class="ot-label">At most</span>
+            <span class="ot-inline">
+              <input name="freq_n" type="number" min="1" max="999" placeholder="1" />
+              <span>per</span>
+              <select name="freq_period">
+                <option value="week">week</option>
+                <option value="month">month</option>
+                <option value="quarter" selected>quarter</option>
+                <option value="year">year</option>
+              </select>
+            </span>
+            <span class="ot-hint">Emails from one sender, across your whole company.</span>
+          </label>
+          <label class="ot-field">
+            <span class="ot-label">Valid until</span>
+            <input name="expires" type="date" />
+            <span class="ot-hint">After this, it can still say no but can't say yes.</span>
+          </label>
+        </div>
+      </form>
+
+      <div class="ot-out">
+        <div class="ot-preview">
+          <div class="ot-preview__head">
+            <span class="ot-file__path" id="ot-path">your-domain.com<b>/.well-known/outreach.txt</b></span>
+            <span class="ot-actions">
+              <button class="ot-btn ot-btn--sm" type="button" id="ot-copy">Copy</button>
+              <button class="ot-btn ot-btn--sm ot-btn--ink" type="button" id="ot-download">Download</button>
+            </span>
+          </div>
+          <pre class="ot-preview__body" id="ot-text" aria-live="polite"></pre>
+        </div>
+        <div class="ot-reads">
+          <h3>What a sender reads</h3>
+          <ul id="ot-explain"></ul>
+          <p class="ot-error" id="ot-error" hidden></p>
+        </div>
+        <p class="ot-publish">Upload it so it opens at <code id="ot-url">https://your-domain.com/.well-known/outreach.txt</code> as plain text. Most hosts serve a file in a <code>.well-known</code> folder as it is.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="check">
+  <div class="container">
+    <div class="ot-head">
+      <h2>Check a file.</h2>
+      <p class="section__lead">Paste one to see what senders will make of it. To check a live site from your terminal: <code>openleads outreach-txt check acme.com</code></p>
+    </div>
+    <div class="ot-check">
+      <textarea id="ot-paste" spellcheck="false" rows="9" aria-label="An outreach.txt to check" placeholder="Policy: ask-first&#10;Contact: mailto:vendors@acme.com&#10;Wanted: payroll software&#10;Expires: 2027-12-31"></textarea>
+      <div class="ot-result" id="ot-result" aria-live="polite">
+        <p class="ot-quiet">Paste a file to see what senders will do with it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="rules">
+  <div class="container section__grid">
+    <h2>What a sender must do.</h2>
+    <div class="section__body">
+      <p class="section__lead">For cold email only: a first message to someone who hasn't written to you and isn't a customer. Once a person replies, the conversation is theirs.</p>
+      <ol class="ot-rules">
+        <li><span><b>No cold email</b> means none, to any address at the domain.</span></li>
+        <li><span><b>Contact</b> addresses get all cold email. If every contact is a web page, use the page.</span></li>
+        <li><span><b>Unwanted</b> topics aren't pitched, in the subject, the body, or the sender's own description of what they sell.</span></li>
+        <li><span><b>Ask first</b> means one short email per person, asking whether you may say more, and no follow-ups until they reply.</span></li>
+        <li><span><b>Frequency</b> counts every address at the domain, in a rolling period.</span></li>
+        <li><span>After <b>Expires</b>, the file can still say no, but its <b>Wanted</b> list no longer counts.</span></li>
+      </ol>
+      <p class="section__lead">A sender that can't fetch the file sends as if there's none and tries again next time. Any tool can implement this: <a href="../docs/outreach-txt.html">the spec</a> is short, and the format is free to use.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="who">
+  <div class="container section__grid">
+    <h2>Who honors it.</h2>
+    <div class="section__body">
+      <p class="section__lead"><a href="../index.html">OpenLeads</a> reads the file for every company it finds and follows it for every email it sends, previews included. There's no setting to turn that off. A held email says why, on the contact's timeline: <code>held: example.com's outreach.txt asks for cold email to go to vendors@example.com</code>.</p>
+      <p class="section__lead">When your <b>Wanted</b> list matches what a sender sells, OpenLeads ranks you higher for them and tells their writer it may mention it. You get fewer pitches, and the ones you get are about what you asked for.</p>
+      <p class="section__lead">Building a sales tool? <a href="https://github.com/Samyrrrrrr990/openleads/issues/34">Say so in the RFC</a> and we'll list you here.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="../index.html"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
+        <p>outreach.txt is proposed by the OpenLeads project. The format is free for anyone to implement.</p>
+      </div>
+      <div class="footer__cols">
+        <div><h4>outreach.txt</h4><a href="#write">Write yours</a><a href="#check">Check a file</a><a href="../docs/outreach-txt.html">Spec</a><a href="https://github.com/Samyrrrrrr990/openleads/issues/34">RFC #34</a></div>
+        <div><h4>OpenLeads</h4><a href="../index.html">Home</a><a href="../docs/quickstart.html">Quickstart</a><a href="https://github.com/Samyrrrrrr990/openleads">GitHub</a></div>
+      </div>
+    </div>
+    <div class="footer__legal">
+      <span>© 2026 Samyar Shafiee. Open source under AGPL-3.0.</span>
+    </div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="ot.js?v=3" defer></script>
+</body>
+</html>

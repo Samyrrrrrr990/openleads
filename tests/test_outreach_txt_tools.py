@@ -63,7 +63,7 @@ def test_check_an_unreachable_domain_says_so(site, capsys):
     site["down"].add("slow.example")
     assert cli.main(["outreach-txt", "check", "slow.example"], _tips=False) == 1
     err = capsys.readouterr().err
-    assert "couldn't reach slow.example" in err and "timed out" in err
+    assert "couldn't reach slow.example: timed out" in err
 
 
 def test_check_a_local_file_reports_errors(tmp_path, capsys):
@@ -191,6 +191,7 @@ def test_checking_from_the_app_keeps_the_reading(site, base, set_setting):
     o = d["outreach"]
     assert o["policy"] == "ask-first" and o["wanted_match"] == ["payroll software"]
     assert o["decision"]["action"] == "hold" and "vendors@acme.example" in o["decision"]["reason"]
+    assert o["suggest_known"] is False
     assert "outreach" not in d["account"]                           # not sent twice
     assert d["contact"]["fit_score"] >= 15
     # The company takes the file down: checking again clears it everywhere.

@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
 VERSION = "draft-1"
+SPEC_URL = "samyrrrrrr990.github.io/openleads/outreach-txt"
 PATHS = ("/.well-known/outreach.txt", "/outreach.txt")
 MAX_BYTES = 32 * 1024
 POLICIES = ("open", "ask-first", "no-cold-email")
@@ -446,10 +447,19 @@ def lookup(domain: str, cache=None, timeout: float = TIMEOUT,
 
 
 def _why(e: Exception) -> str:
+    """A network failure in a few plain words."""
+    import socket
+    import ssl
     if isinstance(e, urllib.error.HTTPError):
-        return f"HTTP {e.code}"
-    reason = getattr(e, "reason", None)
-    text = str(reason or e) or type(e).__name__
+        return f"the server answered {e.code}"
+    reason = getattr(e, "reason", None) or e
+    if isinstance(reason, socket.gaierror):
+        return "the domain doesn't resolve"
+    if isinstance(reason, ssl.SSLError):
+        return "its HTTPS certificate didn't check out"
+    if isinstance(reason, ConnectionRefusedError):
+        return "the connection was refused"
+    text = str(reason) or type(reason).__name__
     return "timed out" if "timed out" in text.lower() else text
 
 
@@ -564,8 +574,7 @@ def render(fields: dict, now: float | None = None) -> str:
     domain = (fields.get("domain") or "").strip().lower()
     if domain:
         lines.append(f"# https://{domain}/.well-known/outreach.txt")
-    lines.append(f"# outreach.txt {VERSION}: https://github.com/Samyrrrrrr990/openleads/"
-                 "blob/main/docs/outreach-txt.md")
+    lines.append(f"# Spec: {SPEC_URL}")
     policy = (fields.get("policy") or "").strip().lower()
     if policy:
         if policy not in POLICIES:

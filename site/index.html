@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://samyrrrrrr990.github.io/openleads/og.png" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="preload" href="fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="styles.css?v=12" />
+<link rel="stylesheet" href="styles.css?v=13" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"OpenLeads","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Linux, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.gnu.org/licenses/agpl-3.0.html","url":"https://samyrrrrrr990.github.io/openleads/","downloadUrl":"https://pypi.org/project/openleads/"}
 </script>
@@ -145,6 +145,25 @@
       </div>
       </div>
       <p class="bench__sum" id="bench-sum">Run of <b data-bench="date">1 Nov 2026</b> on version <span data-bench="version">5.1.1</span>: <b data-bench="ok">13</b> of <span data-bench="queries">13</span> searches returned leads, <b data-bench="fill">78%</b> of the requested leads came back, and <b data-bench="evidence">68%</b> of the emails were found or built from a seen pattern. <a href="https://github.com/Samyrrrrrr990/openleads/blob/main/BENCHMARK.md">Every night's results</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="outreach-txt">
+  <div class="container section__grid">
+    <h2>Companies can say no. OpenLeads listens.</h2>
+    <div class="section__body">
+      <p class="section__lead">A company can publish an <b>outreach.txt</b>: one text file that says whether it takes cold email, where cold email should go, and what it's shopping for. OpenLeads reads it for every company it finds and follows it for every email it sends. There's no setting to turn that off.</p>
+<pre class="code"><span class="c"># acme.com/.well-known/outreach.txt</span>
+Policy: ask-first
+Contact: mailto:vendors@acme.com
+Wanted: payroll software
+Unwanted: SEO
+
+<span class="c"># what OpenLeads does when it sends to both</span>
+jane@acme.com      held, it asks for vendors@acme.com
+vendors@acme.com   sent</pre>
+      <p class="section__lead">When a company's <b>Wanted</b> list matches what you sell, it ranks higher and your draft may say so. It's a proposed open standard any tool can follow. <a href="outreach-txt/">Write one for your company</a> or <a href="docs/outreach-txt.html">read the spec</a>.</p>
     </div>
   </div>
 </section>
@@ -335,7 +354,7 @@ leads.write("gyms.csv")</pre></div>
         <p>Lead finding and a sales workspace that run on your own machine.</p>
       </div>
       <div class="footer__cols">
-        <div><h4>Product</h4><a href="#labels">How it labels</a><a href="#benchmark">Benchmark</a><a href="#workspace">Workspace</a><a href="https://github.com/Samyrrrrrr990/openleads/blob/main/CHANGELOG.md">Changelog</a></div>
+        <div><h4>Product</h4><a href="#labels">How it labels</a><a href="#benchmark">Benchmark</a><a href="#workspace">Workspace</a><a href="outreach-txt/">outreach.txt</a><a href="https://github.com/Samyrrrrrr990/openleads/blob/main/CHANGELOG.md">Changelog</a></div>
         <div><h4>Docs</h4><a href="docs/quickstart.html">Quickstart</a><a href="docs/finding.html">Finding leads</a><a href="docs/mcp.html">MCP server</a><a href="docs/web.html">Dashboard</a></div>
         <div><h4>Project</h4><a href="https://github.com/Samyrrrrrr990/openleads">GitHub</a><a href="https://pypi.org/project/openleads/">PyPI</a><a href="https://www.npmjs.com/package/openleads">npm</a><a href="docs/responsible-use.html">Responsible use</a></div>
       </div>

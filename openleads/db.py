@@ -215,6 +215,12 @@ class DB:
         name = (f"{lead.get('first_name','')} {lead.get('last_name','')}").strip() \
             or lead.get("name", "")
         domain = lead.get("domain") or (email.split("@", 1)[1] if "@" in email else "")
+        if domain and not lead.get("outreach"):
+            # The company's outreach.txt is per domain: a contact added by hand, imported,
+            # or refound without a lookup still carries the last reading.
+            known = self._account_outreach(domain)
+            if known:
+                lead = {**lead, "outreach": known}
         status = lead.get("status") or (existing["status"] if existing else STATUS_NEW)
         base = {
             "name": name, "organization": lead.get("organization", ""),
@@ -242,6 +248,20 @@ class DB:
                            {"source": src, "tier": lead.get("tier", "")})
             self._conn.commit()
         return True
+
+    def _account_outreach(self, domain: str) -> dict | None:
+        try:
+            row = self._conn.execute("SELECT outreach FROM accounts WHERE domain=?",
+                                     (domain.lower(),)).fetchone()
+        except sqlite3.OperationalError:          # a workspace from before migration 7
+            return None
+        if not row or not row[0]:
+            return None
+        try:
+            val = json.loads(row[0])
+        except ValueError:
+            return None
+        return val if isinstance(val, dict) else None
 
     def get_lead(self, email: str) -> dict | None:
         row = self._conn.execute(

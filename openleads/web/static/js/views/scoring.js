@@ -54,7 +54,8 @@ function reach() {
       ${cell("email.safe", "Email verified safe", m.email.safe)}${cell("email.risky", "Email risky", m.email.risky)}
       ${cell("evidence.found", "Email found published", m.evidence.found)}${cell("evidence.pattern", "Email from company pattern", m.evidence.pattern)}
       ${cell("evidence.guessed", "Email guessed", m.evidence.guessed)}
-      ${cell("has_phone", "Has a phone", m.has_phone)}${cell("has_linkedin", "Has LinkedIn", m.has_linkedin)}</div></div>`;
+      ${cell("has_phone", "Has a phone", m.has_phone)}${cell("has_linkedin", "Has LinkedIn", m.has_linkedin)}
+      ${cell("outreach_wanted", "Their outreach.txt wants what you sell", m.outreach_wanted)}</div></div>`;
 }
 
 function sidePanel() {
@@ -109,7 +110,7 @@ function setPath(path, value) {
   }
   const last = parts[parts.length - 1];
   const v = Math.max(-100, Math.min(100, Math.round(Number(value) || 0)));
-  if (typeof o === "object" && !Array.isArray(o) && v === 0 && !["has_phone", "has_linkedin", "points"].includes(last)
+  if (typeof o === "object" && !Array.isArray(o) && v === 0 && !["has_phone", "has_linkedin", "outreach_wanted", "points"].includes(last)
     && parts[0] !== "email" && parts[0] !== "evidence") delete o[last];
   else o[last] = v;
 }

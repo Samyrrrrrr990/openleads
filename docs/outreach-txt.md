@@ -13,6 +13,9 @@ quarter". So everyone guesses, and the inbox fills with guesses.
 for every company it finds and follows it before anything is sent. Any other tool can
 do the same: the format is below, and it's free to implement.
 
+**Write one for your company** in your browser, and check an existing one, at
+[samyrrrrrr990.github.io/openleads/outreach-txt](https://samyrrrrrr990.github.io/openleads/outreach-txt/).
+
 ## An example
 
 ```text

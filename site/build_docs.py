@@ -42,6 +42,7 @@ NAV = [
         ("sites", "Sites", "Pick a lead: the template, their details and the words are done for you. Preview it, then send the link."),
         ("ai", "Your model", "Use your Claude or ChatGPT subscription, an API key, or a free model to read requests, write and sort replies."),
         ("writing", "Writing emails", "How drafts are written from what OpenLeads knows, scored, and rewritten."),
+        ("outreach-txt", "outreach.txt", "The file where a company says how it wants to be contacted, and how OpenLeads follows it."),
         ("deliverability", "Deliverability", "The seven-signal engine that decides what is safe to send."),
         ("sending", "Sending", "Connect a mailbox, warm up with seed inboxes, and send without burning your domain."),
         ("timed-runs", "Timed runs", "Cron and weekday schedules for searches and campaigns."),

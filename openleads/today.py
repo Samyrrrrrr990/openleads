@@ -99,11 +99,10 @@ def _heads_up(db, now: float) -> list:
     asked = int(db.scalar("SELECT COUNT(DISTINCT ref) FROM activity WHERE kind='outreach_hold' "
                           "AND ts >= ?", (now - DAY,), default=0) or 0)
     if asked:
-        who = "1 person" if asked == 1 else f"{asked} people"
+        who, whose = ("1 person", "Their timeline says") if asked == 1 else \
+            (f"{asked} people", "Their timelines say")
         out.append({"level": "info",
-                    "message": f"Emails to {who} were held because their company's outreach.txt "
-                               "asks senders not to, or to write somewhere else. Each one's "
-                               "timeline says why."})
+                    "message": f"outreach.txt held email to {who} in the last day. {whose} why."})
     return out
 
 

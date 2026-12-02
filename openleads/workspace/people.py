@@ -18,6 +18,8 @@ found, every row you imported. :func:`search` takes a filter dict (all optional)
     created_within  days
     sequence        "any" | "none" | a sequence id (active enrollment)
     owner           exact owner
+    outreach        the company's outreach.txt: "any" | "none" | "wanted" (its Wanted
+                    list matches your pitch) | "open" | "ask-first" | "no-cold-email"
     emails          an explicit selection
 
 and returns ``{rows, total, page, per_page}``. :func:`facets` returns the counts
@@ -195,12 +197,38 @@ def build_where(filters: dict | None, skip: str | None = None) -> tuple:
     if emails:
         where.append(f"l.email IN ({','.join('?' for _ in emails)})")
         params += emails
+    rule = str(f.get("outreach") or "").lower()
+    with_file = "SELECT domain FROM accounts WHERE COALESCE(outreach, '') != ''"
+    if rule == "any":
+        where.append(f"l.domain IN ({with_file})")
+    elif rule == "none":
+        where.append(f"COALESCE(l.domain, '') NOT IN ({with_file})")
+    elif rule in ("open", "ask-first", "no-cold-email"):
+        where.append("l.domain IN (SELECT domain FROM accounts WHERE outreach LIKE ?)")
+        params.append(f'%"policy": "{rule}"%')
+    elif rule == "wanted":
+        wanted = [d for d in (f.get("_wanted") or []) if d]
+        if wanted:
+            where.append(f"l.domain IN ({','.join('?' for _ in wanted)})")
+            params += wanted
+        else:
+            where.append("0=1")
     return "WHERE " + " AND ".join(where), params
+
+
+def _prepare(db, filters: dict | None) -> dict | None:
+    """Resolve filters that need more than SQL: ``outreach: wanted`` compares each
+    company's outreach.txt with your pitch."""
+    if not filters or str(filters.get("outreach") or "").lower() != "wanted":
+        return filters
+    from openleads.workspace import scoring
+    return {**filters, "_wanted": sorted(scoring.account_context(db)[1])}
 
 
 def search(db, filters: dict | None = None, sort: str = "updated", direction: str = "desc",
            page: int = 1, per_page: int = 50, enrich: bool = True) -> dict:
     """One page of contacts matching ``filters``."""
+    filters = _prepare(db, filters)
     where, params = build_where(filters)
     order = SORTS.get(sort, SORTS["updated"])
     direction = "ASC" if str(direction).lower() == "asc" else "DESC"
@@ -239,6 +267,7 @@ def decorate(db, rows: list) -> list:
 
 def matching_emails(db, filters: dict | None, limit: int = 50000) -> list:
     """Every email matching ``filters`` (for 'select all N results' bulk actions)."""
+    filters = _prepare(db, filters)
     where, params = build_where(filters)
     return [r["email"] for r in db.query(f"SELECT l.email FROM leads l {where} LIMIT ?",
                                          (*params, limit))]
@@ -246,6 +275,7 @@ def matching_emails(db, filters: dict | None, limit: int = 50000) -> list:
 
 def facets(db, filters: dict | None = None, top: int = 40) -> dict:
     """Counts per value for each sidebar facet, honoring every *other* filter."""
+    filters = _prepare(db, filters)
     out: dict = {}
     for col in FACETS:
         where, params = build_where(filters, skip=col)
@@ -288,6 +318,9 @@ def _outreach(db, email: str, raw: str) -> dict | None:
     pitch = scoring.pitch_text()
     out = ot.report(f, f.domain, db=db, to=email, message=pitch)
     out["wanted_match"] = ot.wanted_matches(f, pitch)
+    sug = (out.get("decision") or {}).get("suggest") or ""
+    if "@" in sug:
+        out["suggest_known"] = db.get_lead(sug) is not None
     return out
 
 

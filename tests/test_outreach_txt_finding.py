@@ -173,3 +173,33 @@ def test_a_workspace_row_with_outreach_json_works(db):
     db.upsert_lead(_lead("vendors@acme.example", RULES))
     b = build_brief(db.get_lead("vendors@acme.example"), SENDER)
     assert b.wanted == ["payroll software"]
+
+
+def test_a_contact_added_later_inherits_the_reading(db):
+    db.upsert_lead(_lead("jane@acme.example", RULES))
+    db.upsert_lead({"email": "vendors@acme.example", "organization": "Acme"})
+    data = json.loads(db.get_lead("vendors@acme.example")["data"])
+    assert data["outreach"]["policy"] == "ask-first"
+    b = build_brief(db.get_lead("vendors@acme.example"), SENDER)
+    assert b.wanted == ["payroll software"]
+
+
+def test_people_can_be_filtered_by_outreach_txt(db, set_setting):
+    from openleads.workspace import people
+    db.upsert_lead(_lead("jane@acme.example", RULES))
+    db.upsert_lead(_lead("ann@beta.example", dict(RULES, policy="no-cold-email",
+                                                   wanted=["catering"]), first_name="Ann"))
+    db.upsert_lead(_lead("bob@gamma.example", first_name="Bob"))
+    set_setting("sender_context", "Payroll software for small teams.")
+
+    def emails(**f):
+        return sorted(r["email"] for r in people.search(db, f)["rows"])
+    assert emails(outreach="any") == ["ann@beta.example", "jane@acme.example"]
+    assert emails(outreach="none") == ["bob@gamma.example"]
+    assert emails(outreach="no-cold-email") == ["ann@beta.example"]
+    assert emails(outreach="ask-first") == ["jane@acme.example"]
+    assert emails(outreach="wanted") == ["jane@acme.example"]
+    assert people.matching_emails(db, {"outreach": "wanted"}) == ["jane@acme.example"]
+    assert people.facets(db, {"outreach": "wanted"})["total"] == 1
+    set_setting("sender_context", "Catering for office lunches.")
+    assert emails(outreach="wanted") == ["ann@beta.example"]

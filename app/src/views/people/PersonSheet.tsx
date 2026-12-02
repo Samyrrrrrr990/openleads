@@ -15,6 +15,8 @@ import type { Activity, Person, Task } from "~/lib/types";
 import { useApi } from "~/lib/use-api";
 import { cn } from "~/lib/utils";
 
+import { OutreachTxt, type OutreachView } from "./OutreachTxt";
+
 interface Detail {
   contact: Person;
   reasons?: { label: string; points: number }[];
@@ -24,6 +26,7 @@ interface Detail {
   enrollments: { sequence_name?: string; status: string; step?: number }[];
   suppressed: boolean | null | Record<string, unknown>;
   timeline: Activity[];
+  outreach?: OutreachView | null;
 }
 
 function Fact({ icon: Icon, children }: { icon: typeof PhoneIcon; children: React.ReactNode }) {
@@ -127,6 +130,18 @@ function Content({ email, onChanged }: { email: string; onChanged: () => void })
           </Fact>
         )}
       </div>
+
+      <OutreachTxt
+        outreach={detail.data.outreach}
+        email={c.email}
+        name={(c.name || "").split(" ")[0]}
+        domain={c.domain || c.email.split("@")[1] || ""}
+        organization={c.organization}
+        onChanged={async () => {
+          await detail.reload();
+          onChanged();
+        }}
+      />
 
       {(enrollments.length > 0 || deals.length > 0 || tasks.length > 0) && (
         <div className="border-b border-border px-5 py-4">

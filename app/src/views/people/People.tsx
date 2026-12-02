@@ -32,6 +32,16 @@ const TIERS = [
   { key: "risky", label: "Risky" },
 ];
 
+const OUTREACH = [
+  { key: "", label: "Any outreach.txt" },
+  { key: "wanted", label: "Wants what you sell" },
+  { key: "any", label: "Has an outreach.txt" },
+  { key: "open", label: "Open to cold email" },
+  { key: "ask-first", label: "Ask first" },
+  { key: "no-cold-email", label: "No cold email" },
+  { key: "none", label: "No outreach.txt" },
+];
+
 const SORTS = [
   { key: "updated", label: "Recently updated" },
   { key: "created", label: "Newest" },
@@ -56,11 +66,12 @@ export function People({ open, listId, listName }: { open?: string; listId?: num
   const [q, setQ] = useState("");
   const [stage, setStage] = useState("");
   const [tier, setTier] = useState("");
+  const [rule, setRule] = useState("");
   const [sort, setSort] = useState("updated");
   const [page, setPage] = useState(1);
   const dq = useDebounced(q);
 
-  useEffect(() => setPage(1), [dq, stage, tier, sort, listId]);
+  useEffect(() => setPage(1), [dq, stage, tier, rule, sort, listId]);
 
   const body = useMemo(
     () => ({
@@ -68,6 +79,7 @@ export function People({ open, listId, listName }: { open?: string; listId?: num
         ...(dq.trim() ? { q: dq.trim() } : {}),
         ...(stage ? { stage: [stage] } : {}),
         ...(tier ? { tier: [tier] } : {}),
+        ...(rule ? { outreach: rule } : {}),
         ...(listId ? { list_id: listId } : {}),
       },
       sort,
@@ -75,7 +87,7 @@ export function People({ open, listId, listName }: { open?: string; listId?: num
       page,
       per_page: 50,
     }),
-    [dq, stage, tier, sort, page, listId],
+    [dq, stage, tier, rule, sort, page, listId],
   );
   const people = useApi<Page<Person>>("/api/people/search", body);
   const stages = meta?.contact_stages ?? [];
@@ -103,6 +115,7 @@ export function People({ open, listId, listName }: { open?: string; listId?: num
           </div>
           <Pick label="Stage" value={stage} onChange={setStage} options={[{ key: "", label: "Any stage" }, ...stages]} />
           <Pick label="Email" value={tier} onChange={setTier} options={TIERS} />
+          <Pick label="outreach.txt" value={rule} onChange={setRule} options={OUTREACH} />
           <Pick label="Sort" value={sort} onChange={setSort} options={SORTS} />
           {listName && (
             <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-xs">
@@ -121,7 +134,7 @@ export function People({ open, listId, listName }: { open?: string; listId?: num
             <LoadingRows rows={8} />
           ) : data && data.rows.length === 0 ? (
             <Quiet>
-              {dq || stage || tier ? "No one matches those filters." : "No people yet. Ask for some, or use Find people."}
+              {dq || stage || tier || rule ? "No one matches those filters." : "No people yet. Ask for some, or use Find people."}
             </Quiet>
           ) : (
             data && (

@@ -216,5 +216,5 @@ def test_today_says_how_many_people_were_held(db, smtp):
     from openleads import today
     _send(db, [_d("ada@nocold.co"), _d("bob@nocold.co")], dry_run=False)
     msgs = [n["message"] for n in today.briefing(db)["heads_up"]]
-    assert any(m.startswith("Emails to 2 people were held because their company's outreach.txt")
-               for m in msgs), msgs
+    assert "outreach.txt held email to 2 people in the last day. Their timelines say why." \
+        in msgs, msgs
