@@ -105,6 +105,9 @@ def test_the_query_asks_for_changes_since_the_date_with_versions():
     ql = openings.build_query([("amenity", "dentist")], "(30.1,-97.9,30.5,-97.5)",
                               "2026-11-25T00:00:00Z")
     assert '(newer:"2026-11-25T00:00:00Z")' in ql and "out meta" in ql
+    # Only new places count toward the output limit: in a city, edits to old places
+    # far outnumber new ones and would fill it first.
+    assert "(if: version() == 1)" in ql
     assert 'nwr["amenity"="dentist"](30.1,-97.9,30.5,-97.5)' in ql
 
 

@@ -28,7 +28,9 @@ def build_query(selectors, bbox_clause: str, since_iso: str, limit: int = LIMIT,
     parts = []
     for key, value in selectors:
         tag = f'["{key}"]' if value == "*" else f'["{key}"="{value}"]'
-        parts.append(f'  nwr{tag}{bbox_clause}(newer:"{since_iso}");')
+        # version 1 = created in the window. Filtering on the server keeps the output
+        # limit for new places; edits to old ones would otherwise fill it first.
+        parts.append(f'  nwr{tag}{bbox_clause}(newer:"{since_iso}")(if: version() == 1);')
     body = "\n".join(parts)
     return f"[out:json][timeout:{int(timeout)}];\n(\n{body}\n);\nout meta center {int(limit)};"
 
