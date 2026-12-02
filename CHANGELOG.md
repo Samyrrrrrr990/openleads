@@ -8,6 +8,8 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 - A company's page (People > Companies, or the company link on any signal) lists its
   signals with when they happened and a Source link each.
+- People > Companies gains a Latest signal column: each company's newest signal, its
+  kind and how long ago, so the companies worth a look stand out without opening each.
 
 ## [5.21.0] - 2026-12-02
 

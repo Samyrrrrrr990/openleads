@@ -6,7 +6,7 @@ import { PageHeader } from "~/components/shell/PageHeader";
 import { sectionOf } from "~/components/shell/sections";
 import { Input } from "~/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
-import { num } from "~/lib/format";
+import { ago, num } from "~/lib/format";
 import { classic } from "~/lib/router";
 import type { Page } from "~/lib/types";
 import { useApi } from "~/lib/use-api";
@@ -24,6 +24,7 @@ interface Company {
   people: number;
   safe: number;
   contacted: number;
+  signal?: { kind: string; label: string; title: string; ts: number } | null;
 }
 
 export function Companies() {
@@ -63,6 +64,7 @@ export function Companies() {
                     <TableHead>Size</TableHead>
                     <TableHead>Where</TableHead>
                     <TableHead>Uses</TableHead>
+                    <TableHead className="max-lg:hidden">Latest signal</TableHead>
                     <TableHead className="text-end">People</TableHead>
                     <TableHead className="text-end">Contacted</TableHead>
                   </TableRow>
@@ -78,6 +80,15 @@ export function Companies() {
                       <TableCell className="text-muted-foreground">{c.company_size}</TableCell>
                       <TableCell className="text-muted-foreground">{[c.city, c.state || c.country].filter(Boolean).join(", ")}</TableCell>
                       <TableCell className="max-w-56 truncate text-muted-foreground">{(c.technologies || []).slice(0, 3).join(", ")}</TableCell>
+                      <TableCell className="max-w-64 max-lg:hidden">
+                        {c.signal && (
+                          <span className="flex min-w-0 items-center gap-1.5 text-xs" title={c.signal.title}>
+                            <span className="shrink-0 rounded-sm border border-border px-1 py-px text-[11px] text-muted-foreground">{c.signal.label}</span>
+                            <span className="truncate">{c.signal.title}</span>
+                            <span className="shrink-0 text-muted-foreground">{ago(c.signal.ts)}</span>
+                          </span>
+                        )}
+                      </TableCell>
                       <TableCell className="text-end tabular-nums">{c.people}</TableCell>
                       <TableCell className="text-end tabular-nums text-muted-foreground">{c.contacted}</TableCell>
                     </TableRow>

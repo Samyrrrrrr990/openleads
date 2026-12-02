@@ -138,3 +138,11 @@ def test_a_company_page_lists_its_signals(db):
     d = companies.detail(db, "acme.com")
     assert [s["domain"] for s in d["signals"]] == ["acme.com"]
     assert d["signals"][0]["label"] == "Hiring"
+
+
+def test_the_company_list_shows_each_company_latest_signal(db):
+    from openleads.workspace import companies
+    sig(db)
+    rows = {r["domain"]: r for r in companies.search(db, {})["rows"]}
+    assert rows["acme.com"]["signal"]["label"] == "Hiring"
+    assert rows["beta.com"]["signal"] is None
