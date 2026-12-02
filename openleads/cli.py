@@ -1032,7 +1032,7 @@ QUICK_START = (
     ("openleads", "chat: just type what you want"),
 )
 COMMAND_GROUPS = (
-    ("Find", ("find", "company", "verify", "enrich", "sources", "commons")),
+    ("Find", ("find", "company", "verify", "enrich", "sources", "commons", "signals")),
     ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt", "receipt", "erase",
                   "optout")),
     ("Automate", ("workflow", "recipe", "watch", "schedule", "runs", "assistant")),
@@ -1078,7 +1078,7 @@ RELATED = {"find": ("company", "enrich", "sources", "commons"),
            "send": ("run", "drip", "inbox", "campaign", "outreach-txt", "optout"),
            "people": ("receipt", "erase", "companies", "lists", "seq", "tasks", "deals",
                       "import", "export", "dedupe", "stats", "backup", "crm"),
-           "workflow": ("recipe", "watch", "schedule", "runs"),
+           "workflow": ("recipe", "watch", "schedule", "runs", "signals"),
            "setup": ("init", "config", "doctor", "cache", "bench"),
            "web": ("demo",)}
 HOME_OF = {old: new for new, olds in RELATED.items() for old in olds}
@@ -1202,6 +1202,8 @@ def build_parser() -> argparse.ArgumentParser:
     cli_glassbox.add_parser(sub)
     from openleads import cli_commons
     cli_commons.add_parser(sub)
+    from openleads import cli_signals
+    cli_signals.add_parser(sub)
 
     mc = sub.add_parser("mcp", help="run as an MCP server (Claude Desktop, Cursor, Claude Code)")
     mc.set_defaults(func=cmd_mcp)

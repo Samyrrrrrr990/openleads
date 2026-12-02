@@ -419,3 +419,17 @@ def _m8_commons(conn):
             PRIMARY KEY (domain, pattern)
         );
     """)
+
+
+@register(9, "signals: public change events with their evidence")
+def _m9_signals(conn):
+    conn.executescript("""
+        CREATE TABLE IF NOT EXISTS signals (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind TEXT NOT NULL, key TEXT NOT NULL UNIQUE,
+            domain TEXT DEFAULT '', name TEXT DEFAULT '', title TEXT NOT NULL,
+            detail TEXT DEFAULT '{}', evidence TEXT DEFAULT '',
+            ts REAL NOT NULL, seen INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE INDEX IF NOT EXISTS idx_signals_ts ON signals (ts);
+    """)

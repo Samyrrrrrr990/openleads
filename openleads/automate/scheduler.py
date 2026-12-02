@@ -252,6 +252,23 @@ def save_scheduled_campaign(name: str, spec: dict, db=None) -> None:
             db.close()
 
 
+SIGNALS_RAN = "signals_stack_ran"
+SIGNALS_EVERY = 7 * 86400
+
+
+def signals_step(db, now=None) -> dict | None:
+    """Once a week, re-check the workspace's company websites for tool changes
+    (``signals_stack``). None when it isn't due or is turned off."""
+    from openleads.signals import stack as sigstack
+    if not settings.get("signals_stack"):
+        return None
+    ts = _as_datetime(now).timestamp()
+    if ts - float(db.kv_get(SIGNALS_RAN, 0) or 0) < SIGNALS_EVERY:
+        return None
+    db.kv_set(SIGNALS_RAN, ts)
+    return sigstack.check(db)
+
+
 def _as_datetime(now) -> datetime:
     if now is None:
         return datetime.now()
@@ -396,6 +413,16 @@ def tick(db=None, dry_run: bool = True, campaign: str = "default", on_progress=N
         summary["workflows"] = wf
         summary["workflows_run"] = wf.get("run", 0)
         summary["failed"] += wf.get("failed", 0)
+
+        # 3c) signals: company websites re-checked for tool changes, weekly.
+        if not dry_run:
+            try:
+                sig = signals_step(db, now=now)
+            except Exception as e:  # noqa: BLE001 (never break the drip)
+                sig = None
+                history.record("signals", "stack", False, 0, error=f"{type(e).__name__}: {e}")
+            if sig is not None:
+                summary["signals"] = sig
 
         # 4) sequence follow-ups
         def followups():

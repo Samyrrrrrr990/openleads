@@ -314,6 +314,39 @@ def people_erase(db, p):
     return {"ok": True, **glassbox.erase(db, email)}
 
 
+@route(GET, "/api/signals")
+def signals_recent(db, p):
+    """Recent signals with their evidence."""
+    from openleads import signals
+    return {"signals": signals.recent(db, limit=int(p.get("limit") or 30),
+                                      kind=str(p.get("kind") or "")),
+            "unseen": signals.unseen(db)}
+
+
+@route(POST, "/api/signals/seen")
+def signals_seen(db, p):
+    from openleads import signals
+    return {"ok": True, "marked": signals.mark_seen(db)}
+
+
+@route(POST, "/api/signals/openings")
+def signals_openings(db, p):
+    """Places newly added to the map, e.g. {"search": "gyms in Austin", "days": 7}."""
+    from openleads.signals import openings
+    try:
+        out = openings.check(db, str(p.get("search") or ""), days=int(p.get("days") or 7))
+    except OSError as e:
+        raise ValueError(str(e)) from None
+    return {"ok": True, **out}
+
+
+@route(POST, "/api/signals/stack")
+def signals_stack(db, p):
+    """Re-check the companies' websites for tool changes."""
+    from openleads.signals import stack
+    return {"ok": True, **stack.check(db, domains=p.get("domains") or None)}
+
+
 @route(GET, "/api/commons")
 def commons_status(db, p):
     """How many Commons formats this workspace holds, and what it could share."""

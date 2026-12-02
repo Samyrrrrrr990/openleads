@@ -1,0 +1,74 @@
+import { ArrowUpRightIcon, LayersIcon, MapPinIcon } from "lucide-react";
+import { useEffect } from "react";
+
+import { Panel, Row } from "~/components/app/bits";
+import { api } from "~/lib/api";
+import { ago } from "~/lib/format";
+import { classic } from "~/lib/router";
+import { useApi } from "~/lib/use-api";
+
+interface Signal {
+  id: number;
+  kind: "stack" | "opening" | string;
+  domain: string;
+  name: string;
+  title: string;
+  evidence: string;
+  ts: number;
+  seen: boolean;
+  label: string;
+  detail: { address?: string; added?: string };
+}
+
+/** What changed lately (a company's tools, a place new on the map), each with its source. */
+export function Signals() {
+  const res = useApi<{ signals: Signal[]; unseen: number }>("/api/signals?limit=5");
+  const rows = res.data?.signals ?? [];
+  const unseen = res.data?.unseen ?? 0;
+  // The count shows what's new since the last visit, like "Added since your last visit".
+  useEffect(() => {
+    if (unseen) void api.post("/api/signals/seen").catch(() => {});
+  }, [unseen]);
+  if (!rows.length) return null;
+  return (
+    <Panel title="Signals" count={unseen || undefined}>
+      {rows.map((s) => {
+        const Icon = s.kind === "opening" ? MapPinIcon : LayersIcon;
+        const who = s.kind === "opening" ? s.detail.address || s.label : s.name;
+        return (
+          <Row key={s.id} className="items-start">
+            <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-muted-foreground">
+              <Icon className="size-3.5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] leading-5 font-medium">{s.title}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {s.kind === "stack" && s.domain ? (
+                  <a className="hover:text-foreground hover:underline" href={classic("people", `companies/${encodeURIComponent(s.domain)}`)}>
+                    {who}
+                  </a>
+                ) : (
+                  who
+                )}
+                {" · "}
+                {ago(s.ts)}
+              </p>
+            </div>
+            {s.evidence && (
+              <a
+                className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground"
+                href={s.evidence}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={`Where this came from: ${s.evidence}`}
+              >
+                Source
+                <ArrowUpRightIcon className="size-3" />
+              </a>
+            )}
+          </Row>
+        );
+      })}
+    </Panel>
+  );
+}

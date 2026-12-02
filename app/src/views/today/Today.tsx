@@ -19,6 +19,7 @@ import type { Briefing as BriefingData } from "~/lib/types";
 import { useApi } from "~/lib/use-api";
 
 import { HeadsUpList, Queue } from "./Briefing";
+import { Signals } from "./Signals";
 import { onRan } from "./useAsk";
 
 interface Home {
@@ -278,6 +279,8 @@ export function Today() {
                 )}
               </Panel>
             )}
+
+            <Signals />
 
             {b && b.new_leads.count > 0 && (
               <Panel

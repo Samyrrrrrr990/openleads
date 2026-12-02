@@ -6,6 +6,25 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.10.0] - 2026-12-02
+
+**Signals: who just changed, with the evidence.**
+
+### Signals
+- **Stack changes.** `openleads signals stack` fetches the homepage of every company in
+  your workspace and compares the tools on it with last time: "Added Crisp, removed
+  Intercom". The first look only records a baseline, and a page that doesn't answer
+  or shows no tools at all (a bot wall) is never read as "removed everything". Each
+  change lands on the company's timeline. During scheduled runs the check happens
+  once a week (`signals_stack` turns it off).
+- **New on the map.** `openleads signals openings "dentists in Austin" --days 7` lists
+  places of that kind added to OpenStreetMap in that window (version 1 since the
+  date), with the address and a link to the place's record and history. New on the
+  map often means just opened; the history shows when it doesn't.
+- Every signal is recorded once and carries its evidence link. They show up in a
+  Signals panel on Today, in `openleads signals` (`--json`), as the `list_signals` MCP
+  tool and at `GET /api/signals`. [Signals](docs/signals.md).
+
 ## [5.9.0] - 2026-12-02
 
 **The Commons: an open dataset of company email formats. And two older accuracy bugs

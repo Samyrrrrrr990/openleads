@@ -1,0 +1,101 @@
+"""
+``openleads signals``: what changed, with the evidence for each.
+
+    openleads signals                              recent signals, newest first
+    openleads signals stack                        re-check your companies' websites
+    openleads signals openings "gyms in Austin"    places new on the map this week
+"""
+from __future__ import annotations
+
+import json
+import sys
+
+from openleads import signals, ui
+from openleads.db import DB
+
+
+def add_parser(sub) -> None:
+    sg = sub.add_parser("signals", help="what changed: stack changes, new places, with evidence",
+                        description="Signals are public, checkable change events: a company "
+                                    "in your workspace changed the tools on its website, or a "
+                                    "business was newly added to the map. Each one carries "
+                                    "the page or record it came from.")
+    sg.add_argument("--json", action="store_true", help="print JSON")
+    sg.add_argument("--limit", type=int, default=20, help="how many to show (default 20)")
+    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings>")
+    st = acts.add_parser("stack", help="re-check your companies' websites for tool changes",
+                         description="Fetch each company's homepage in your workspace and "
+                                     "compare the tools on it with last time. The first "
+                                     "check only records what's there.")
+    st.add_argument("domains", nargs="*", help="only these domains (default: every company)")
+    op = acts.add_parser("openings", help="places newly added to the map in a city",
+                         description="Places of a kind added to OpenStreetMap recently, "
+                                     "e.g. \"dentists in Austin\". New on the map often means "
+                                     "just opened; the link shows the place's history.")
+    op.add_argument("search", help='a kind of place and a place, e.g. "gyms in Austin"')
+    op.add_argument("--days", type=int, default=7, help="how far back (default 7)")
+    sg.set_defaults(func=cmd_signals, sg_action=None)
+
+
+def cmd_signals(args) -> int:
+    db = DB()
+    try:
+        if args.sg_action == "stack":
+            return _stack(db, args.domains)
+        if args.sg_action == "openings":
+            return _openings(db, args.search, args.days)
+        return _list(db, args.limit, args.json)
+    finally:
+        db.close()
+
+
+def _list(db, limit: int, as_json: bool) -> int:
+    rows = signals.recent(db, limit=limit)
+    if as_json:
+        print(json.dumps({"signals": rows, "unseen": signals.unseen(db)}, indent=2))
+        return 0
+    if not rows:
+        print("No signals yet. Try: openleads signals openings \"gyms in Austin\", or "
+              "openleads signals stack")
+        return 0
+    for r in rows:
+        mark = ui.c("●", ui.GREEN) if not r["seen"] else ui.c("·", ui.FAINT)
+        print(f"{mark} {ui.c(r['label'], ui.GREY):<24} {r['title']}")
+        print(ui.c(f"    {r['evidence']}", ui.FAINT))
+    signals.mark_seen(db)
+    return 0
+
+
+def _stack(db, domains) -> int:
+    from openleads.signals import stack
+    out = stack.check(db, domains=domains or None)
+    if not out["checked"]:
+        print("No companies in your workspace yet. Find some first: openleads find ...")
+        return 0
+    print(ui.c(f"Checked {out['checked']} websites", ui.GREEN)
+          + ui.c(f": {out['signals']} changed"
+                 + (f", {out['unreachable']} didn't answer" if out["unreachable"] else "")
+                 + ".", ui.GREY))
+    for r in signals.recent(db, limit=out["signals"], kind="stack") if out["signals"] else []:
+        print(f"  {r['name']:<28} {r['title']}")
+    return 0
+
+
+def _openings(db, search: str, days: int) -> int:
+    from openleads.signals import openings
+    try:
+        out = openings.check(db, search, days=days)
+    except (ValueError, OSError) as e:
+        print(f"[!] {e}", file=sys.stderr)
+        return 1
+    n = out["new"]
+    print(ui.c(f"{n} {'place' if n == 1 else 'places'} new on the map", ui.GREEN)
+          + ui.c(f" ({out['category']} in {out['place']}, since {out['since']})"
+                 + (f" ({out['found'] - out['new']} you'd already seen)"
+                    if out["found"] > out["new"] else "") + ".", ui.GREY))
+    for p in out["places"]:
+        print(f"  {p['name']}" + ui.c(f"  {p['address'] or p['category']}", ui.GREY))
+        print(ui.c(f"    added {p['added']} · {p['evidence']}", ui.FAINT))
+        if p["domain"]:
+            print(ui.c(f"    people: openleads find -s domains {p['domain']}", ui.FAINT))
+    return 0

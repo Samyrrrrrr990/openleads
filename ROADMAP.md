@@ -15,7 +15,7 @@ project that has no database to protect and nothing to gain from more email.
 | 1 | [`outreach.txt`](#1-outreachtxt-robotstxt-for-cold-email) **(shipped in 5.7.0)** | Companies say how they want to be contacted, and what they're looking for. Senders listen. | `emails/groundtruth.py` (already reads `security.txt`), suppression, the pre-send hook |
 | 2 | [Glass Box](#2-glass-box-receipts-and-one-unsubscribe) **(shipped in 5.8.0)** | Every email says how you were found, "erase" means erase, and a shared opt-out list never learns who you checked. | evidence labels, `workspace/scoring.explain`, `sites.py` publishing, List-Unsubscribe |
 | 3 | [The Commons](#3-the-commons-an-open-data-layer-for-sales) (formats shipped in 5.9.0) | An open, community-owned dataset of company email formats and real cold-email outcomes. | `emails/patterns.py`, the `patterns` table, the nightly benchmark |
-| 4 | [Signals](#4-signals-the-public-internets-changelog) | The public internet's changelog as free intent data: new sites, stack changes, hires, filings. | sources, `watch`, workflow triggers, `insights/techstack.py` |
+| 4 | [Signals](#4-signals-the-public-internets-changelog) (first two shipped in 5.10.0) | The public internet's changelog as free intent data: new sites, stack changes, hires, filings. | sources, `watch`, workflow triggers, `insights/techstack.py` |
 | 5 | [Autopilot with a constitution](#5-autopilot-with-a-constitution) | A sales department an AI agent can run, inside limits the engine enforces and a ledger proves. | the approval queue, warm-up health gates, the facts check, MCP |
 
 Each one ships on its own, and each one makes the others stronger. They're numbered in
@@ -217,6 +217,13 @@ away, because it's their product.
 
 **First step:** stack-change and new-business signals, wired to the existing `watch`
 command and the workflow "new leads" trigger.
+
+**Status: the first two shipped in 5.10.0.** Stack changes (your companies' homepages,
+re-checked weekly during scheduled runs) and new places on the map (OpenStreetMap
+places at version 1 since a date, in place of the noisier certificate logs for now),
+each with its evidence link, on Today, in `openleads signals`, and as the
+`list_signals` MCP tool ([docs](docs/signals.md)). Workflow triggers, hiring, filings
+and Certificate Transparency are next.
 
 ---
 

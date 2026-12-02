@@ -94,6 +94,9 @@ SCHEMA: tuple[Setting, ...] = (
     # Discovery
     Setting("github_token", ("GITHUB_TOKEN",), True, "str", "",
             "discover", "GitHub token — raises API rate limits & enables commit-email ground truth."),
+    Setting("signals_stack", (), False, "bool", True,
+            "discover", "During scheduled runs, re-check your companies' websites once a week "
+                        "and add a signal when one adds or removes a tool."),
     Setting("commons_auto", (), False, "bool", True,
             "discover", "Refresh the Commons (open company email formats) once a week when a "
                         "search starts. It downloads the whole file, so it reveals nothing about "
