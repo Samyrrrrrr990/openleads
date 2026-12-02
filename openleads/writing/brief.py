@@ -378,6 +378,9 @@ def _signals(d: dict, title_raw: str) -> list:
     elif fired == "opening":
         out.insert(0, {"kind": "opening", "text": "just opened", "detail": "",
                        "source": "OpenStreetMap"})
+    elif fired == "launch" and _s(d.get("signal_site")):
+        out.insert(0, {"kind": "launch", "text": _s(d.get("signal_site")), "detail": "",
+                       "source": "certificate logs"})
     batch = get("yc_batch", "batch")
     if src == "yc" or batch:
         out.append({"kind": "yc", "text": "is a Y Combinator company",
@@ -486,7 +489,7 @@ def _facts(b: Brief) -> list:
         label = {"hiring": "Hiring", "yc": "Y Combinator", "hn_post": "HN post",
                  "github": "GitHub", "paper": "Paper", "producthunt": "Product Hunt",
                  "huggingface": "Hugging Face", "stack": "Changed their website's tools",
-                 "opening": "Just opened"}.get(s["kind"], s["kind"])
+                 "opening": "Just opened", "launch": "Set up a new site"}.get(s["kind"], s["kind"])
         value = s["text"] + (f" ({s['detail']})" if s.get("detail") else "")
         f.append(Fact(f"signal.{s['kind']}", label, value, 3, s.get("source", "")))
     if b.wanted:

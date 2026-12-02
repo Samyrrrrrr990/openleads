@@ -23,7 +23,7 @@ def add_parser(sub) -> None:
                                     "the page or record it came from.")
     sg.add_argument("--json", action="store_true", help="print JSON")
     sg.add_argument("--limit", type=int, default=20, help="how many to show (default 20)")
-    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|draft>")
+    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|new-sites|draft>")
     st = acts.add_parser("stack", help="re-check your companies' websites for tool changes",
                          description="Fetch each company's homepage in your workspace and "
                                      "compare the tools on it with last time. The first "
@@ -41,6 +41,13 @@ def add_parser(sub) -> None:
                                      "postings with last time. The first look only records "
                                      "what's there.")
     hi.add_argument("domains", nargs="*", help="only these domains (default: every company)")
+    ns = acts.add_parser("new-sites", help="new sites on your companies' own domains",
+                         description="Look up each company's domain in the public certificate "
+                                     "logs (Cert Spotter, free, about ten lookups an hour) for "
+                                     "names set up since last time, like careers.acme.com. The "
+                                     "first look only records what's there.")
+    ns.add_argument("domains", nargs="*",
+                    help="only these domains (default: the companies due a look)")
     dr = acts.add_parser("draft", help="email the people saved at a signal's company",
                          description="Write emails to the people you've saved at the company "
                                      "behind a signal, each opening with what changed, and "
@@ -61,6 +68,8 @@ def cmd_signals(args) -> int:
             return _openings(db, args.search, args.days)
         if args.sg_action == "hiring":
             return _hiring(db, args.domains)
+        if args.sg_action == "new-sites":
+            return _new_sites(db, args.domains)
         if args.sg_action == "draft":
             return _draft(db, args.id, args.max_emails)
         return _list(db, args.limit, args.json)
@@ -83,6 +92,32 @@ def _list(db, limit: int, as_json: bool) -> int:
         print(ui.c(f"    {r['evidence']}", ui.FAINT))
     signals.mark_seen(db)
     print(ui.c("\nEmail the people at one: openleads signals draft <#>", ui.GREY))
+    return 0
+
+
+def _new_sites(db, domains) -> int:
+    from openleads.signals import certs
+    if not db.scalar("SELECT COUNT(*) FROM accounts WHERE domain != ''"):
+        print("No companies in your workspace yet. Find some first: openleads find ...")
+        return 0
+    out = certs.check(db, domains=domains or None)
+    if not (out["checked"] or out["limited"] or out["unreachable"]):
+        print(ui.c("Every company was looked at in the last week. Name one to look again: "
+                   "openleads signals new-sites acme.com", ui.GREY))
+        return 0
+    parts = [f"{out['baseline']} looked at for the first time"] if out["baseline"] else []
+    if out["unreachable"]:
+        parts.append(f"{out['unreachable']} didn't answer")
+    if out["limited"] or out["waiting"]:
+        parts.append("the free lookup limit was reached, so the rest wait for the next run")
+    n = out["signals"]
+    print(ui.c(f"Checked {out['checked']} {'company' if out['checked'] == 1 else 'companies'}",
+               ui.GREEN)
+          + ui.c((": " + ", ".join(parts) if parts else "")
+                 + f"; {n} set up new {'site' if n == 1 else 'sites'}.", ui.GREY))
+    for r in signals.recent(db, limit=n, kind="launch") if n else []:
+        print(f"  {r['name']:<28} {r['title']}")
+        print(ui.c(f"    {r['evidence']}", ui.FAINT))
     return 0
 
 

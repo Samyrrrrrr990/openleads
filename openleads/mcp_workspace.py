@@ -53,10 +53,13 @@ TOOLS = [
     {"name": "list_signals", "annotations": {**_RO, "title": "Signals"},
      "description": ("Recent signals, newest first: a company in the workspace changed the "
                      "tools on its website, posted new roles on its job board (sales roles "
-                     "first, in `detail.sales`), or a business was newly added to the map. Each "
-                     "has an `evidence` link to the page, posting or record it came from."),
+                     "first, in `detail.sales`), set up a new site on its own domain (`launch`, "
+                     "from the public certificate logs, in `detail.names`), or a business was "
+                     "newly added to the map. Each has an `evidence` link to the page, posting "
+                     "or record it came from."),
      "inputSchema": _obj({"limit": {"type": "integer"},
-                          "kind": {"type": "string", "enum": ["stack", "opening", "hiring"]}})},
+                          "kind": {"type": "string",
+                                   "enum": ["stack", "opening", "hiring", "launch"]}})},
     {"name": "get_constitution", "annotations": {**_RO, "title": "Constitution"},
      "description": ("What OpenLeads will and won't send, whoever asks, from the user's "
                      "constitution.toml: the daily email budget and what's left today, who a "

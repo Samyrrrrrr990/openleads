@@ -1,7 +1,7 @@
 # Signals
 
 A list tells you who exists. A signal tells you who just changed: a company that
-switched tools, or a business that just opened. Vendors sell that as "intent data"
+switched tools, started hiring or set up a new site, or a business that just opened. Vendors sell that as "intent data"
 and don't show how it's made. OpenLeads builds it from public records, and every
 signal carries the page or record it came from, so you can check it before you act.
 
@@ -9,6 +9,7 @@ signal carries the page or record it came from, so you can check it before you a
 openleads signals                              # recent signals, newest first
 openleads signals stack                        # re-check your companies' websites
 openleads signals hiring                       # new postings on their job boards
+openleads signals new-sites                    # new names on their own domains
 openleads signals openings "gyms in Austin"    # places new on the map this week
 ```
 
@@ -65,6 +66,34 @@ Checked 42 companies: 18 have a public job board, 1 posted in Hacker News' Who i
 - What was found is remembered for a month, so a weekly check costs one request per
   company with a board. With scheduled runs on, it happens once a week; turn that off
   with `openleads config set signals_hiring false`.
+
+## New sites
+
+Every HTTPS certificate goes into public Certificate Transparency logs, so when a
+company sets up `careers.acme.com`, `shop.acme.com` or `eu.acme.com`, it shows there
+within hours, often before anything links to it. `openleads signals new-sites` looks
+up each workspace company's domain through SSLMate's Cert Spotter (free, no key):
+
+```text
+Checked 6 companies: 1 set up new site.
+  Acme                         Set up careers.acme.com, a careers site
+    https://crt.sh/?q=careers.acme.com
+```
+
+- Only names under the company's own domain count, from certificates under a month
+  old. Infrastructure is left out: www, mail, staging, internal, CDN and random
+  preview names like `pr-1234`.
+- The first look at a company only records the names it already has. After that, each
+  look fetches only the certificates issued since the last one, so a renewal is never
+  news and a look costs one request.
+- A name with a usual meaning gets it in words: careers and jobs read "a careers site",
+  shop "a shop", eu "an EU site", status "a status page". Others are shown as they are.
+- Cert Spotter allows about ten free lookups an hour. With scheduled runs on, a run
+  looks at a few companies an hour, least recently checked first, so each comes up
+  about once a week; a first look that didn't finish carries on in the next run. Turn
+  it off with `openleads config set signals_launch false`. Looking a domain up tells
+  SSLMate which domain you asked about, and nothing else.
+- Each signal links to the name's crt.sh page, where you can see the certificate.
 
 ## New on the map
 
@@ -126,13 +155,13 @@ when a new business opens, add them to list New openings
 - **Today**, in a Signals panel with a Source link and a Draft emails button on each.
 - `openleads signals` in the terminal (`--json` for scripts).
 - The `list_signals` tool for Claude, Cursor and other MCP clients.
-- Workflows with a Signal trigger (above).
+- Workflows with a Signal trigger (above): "when a company sets up a new site for
+  careers, create a task".
 - `GET /api/signals` on the local web server.
 - A company's timeline, for stack changes and hiring.
 
 ## Coming next
 
 The [roadmap](../ROADMAP.md#4-signals-the-public-internets-changelog) has the rest:
-filings (SEC EDGAR, Companies House) and new domains from Certificate Transparency
-logs.
+filings (SEC EDGAR, Companies House).
 Discussion: [RFC #37](https://github.com/Samyrrrrrr990/openleads/issues/37).

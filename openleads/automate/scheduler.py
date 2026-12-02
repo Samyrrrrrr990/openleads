@@ -285,6 +285,24 @@ def hiring_step(db, now=None) -> dict | None:
     return hiring.check(db)
 
 
+CERTS_RAN = "signals_launch_ran"
+CERTS_EVERY = 3600
+
+
+def certs_step(db, now=None) -> dict | None:
+    """At most once an hour, look at the certificate logs for a few workspace companies
+    (``signals_launch``); each company comes up about once a week. None when it isn't
+    due or is turned off."""
+    from openleads.signals import certs
+    if not settings.get("signals_launch"):
+        return None
+    ts = _as_datetime(now).timestamp()
+    if ts - float(db.kv_get(CERTS_RAN, 0) or 0) < CERTS_EVERY:
+        return None
+    db.kv_set(CERTS_RAN, ts)
+    return certs.check(db, now=ts)
+
+
 def _as_datetime(now) -> datetime:
     if now is None:
         return datetime.now()
@@ -455,6 +473,13 @@ def _tick(db=None, dry_run: bool = True, campaign: str = "default", on_progress=
                 history.record("signals", "hiring", False, 0, error=f"{type(e).__name__}: {e}")
             if hired is not None:
                 summary["hiring"] = hired
+            try:
+                launched = certs_step(db, now=now)
+            except Exception as e:  # noqa: BLE001 (never break the drip)
+                launched = None
+                history.record("signals", "launch", False, 0, error=f"{type(e).__name__}: {e}")
+            if launched is not None:
+                summary["launch"] = launched
 
         # 4) sequence follow-ups
         def followups():

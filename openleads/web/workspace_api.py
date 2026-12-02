@@ -365,6 +365,13 @@ def signals_hiring(db, p):
     return {"ok": True, **hiring.check(db, domains=p.get("domains") or None)}
 
 
+@route(POST, "/api/signals/new-sites")
+def signals_new_sites(db, p):
+    """Look up the companies' domains in the certificate logs for new sites."""
+    from openleads.signals import certs
+    return {"ok": True, **certs.check(db, domains=p.get("domains") or None)}
+
+
 @route(GET, "/api/autopilot")
 def autopilot_status(db, p):
     """The constitution in force, today's budget, and the ledger with its chain check."""

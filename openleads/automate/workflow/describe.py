@@ -35,6 +35,10 @@ _HIRING_RE = re.compile(_COMPANY + r"(?:starts?\s+hiring|(?:is|are)\s+hiring|hir
 _STACK_RE = re.compile(_COMPANY + r"(?P<verb>adds|starts\s+using|switches\s+to|installs|drops|removes|"
                        r"stops\s+using|moves\s+off)\s+(?P<tool>[A-Z0-9][\w.+-]*(?:\s+[A-Z0-9][\w.+-]*)?)",
                        re.I)
+_LAUNCH_RE = re.compile(_COMPANY + r"(?:sets?\s+up|launch(?:es)?|adds|registers|spins?\s+up)\s+"
+                        r"(?:a\s+)?new\s+(?:site|website|subdomain|domain)"
+                        r"(?:\s+(?:for|like|called)\s+(?P<word>careers|jobs|shop|store|docs|status|"
+                        r"a\s+shop|a\s+store|a\s+careers\s+site))?", re.I)
 _OPENING_RE = re.compile(r"\bwhen(?:ever)?\s+(?:a\s+)?new\s+[a-z ]{2,30}?\s+opens\b", re.I)
 _ANY_SIGNAL_RE = re.compile(r"\b(?:on|for|when(?:ever)?\s+there(?:'s|\s+is)?)\s+(?:a|any|every|each)\s+"
                             r"(?:new\s+)?signal", re.I)
@@ -97,6 +101,12 @@ def _signal_trigger(text: str):
         verb = " ".join(m.group("verb").lower().split())
         return ({"type": "trigger.signal", "params": {"kind": "stack", "match": tool}},
                 f"when a company {verb} {tool}")
+    m = _LAUNCH_RE.search(text)
+    if m:
+        word = (m.group("word") or "").lower().replace("a ", "").replace(" site", "")
+        params = {"kind": "launch", **({"match": word} if word else {})}
+        return {"type": "trigger.signal", "params": params}, \
+            f"when a company sets up a new {word + ' ' if word else ''}site"
     if _OPENING_RE.search(text):
         return {"type": "trigger.signal", "params": {"kind": "opening"}}, "when a place opens"
     if _ANY_SIGNAL_RE.search(text):

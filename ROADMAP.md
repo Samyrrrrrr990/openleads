@@ -227,7 +227,10 @@ postings on each company's public job board (Greenhouse, Lever, Ashby, Workable,
 from links on its own site), sales roles first. 5.13.0 made signals workflow triggers:
 "when a company starts hiring for sales, write an email" builds a workflow whose drafts
 open with the signal itself. 5.16.0 added Hacker News "Who is hiring" posts that link
-a workspace company's own site. Filings and Certificate Transparency are next.
+a workspace company's own site. 5.17.0 put a Draft emails button on each signal, and
+5.18.0 read the Certificate Transparency logs for new sites on a workspace company's
+own domain (careers.acme.com), rather than every new domain on the internet, which is
+the noisy version. Filings are next.
 
 ---
 

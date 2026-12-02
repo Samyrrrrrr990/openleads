@@ -100,6 +100,10 @@ SCHEMA: tuple[Setting, ...] = (
     Setting("signals_hiring", (), False, "bool", True,
             "discover", "During scheduled runs, look at your companies' public job boards once a "
                         "week and add a signal when they post new roles."),
+    Setting("signals_launch", (), False, "bool", True,
+            "discover", "During scheduled runs, look up your companies' domains in the public "
+                        "certificate logs (Cert Spotter) and add a signal when one sets up a new "
+                        "site, like careers.acme.com. A few companies an hour, each about weekly."),
     Setting("commons_auto", (), False, "bool", True,
             "discover", "Refresh the Commons (open company email formats) once a week when a "
                         "search starts. It downloads the whole file, so it reveals nothing about "

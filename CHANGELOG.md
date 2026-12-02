@@ -6,6 +6,27 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.18.0] - 2026-12-02
+
+**Signals: new sites, from the public certificate logs.**
+
+- `openleads signals new-sites` looks up each workspace company's domain in the
+  Certificate Transparency logs (through SSLMate's Cert Spotter, free, no key) and adds
+  a signal when it sets up a new name: "Set up careers.acme.com, a careers site",
+  linked to the name's crt.sh page.
+- Only names under the company's own domain count, from certificates under a month
+  old; www, mail, staging, internal, CDN and preview names are left out. The first
+  look records what's there; later looks fetch only certificates issued since, so a
+  renewal is never news.
+- Scheduled runs look at a few companies an hour, inside Cert Spotter's free limit,
+  so each comes up about weekly. Off with `openleads config set signals_launch false`.
+- New sites work everywhere signals do: Today (with Draft emails, whose first line
+  becomes "Noticed Acme just set up careers.acme.com"), the Signal trigger ("when a
+  company sets up a new site for careers"), `list_signals` for agents, and
+  `POST /api/signals/new-sites`.
+- Tested live: Hugging Face's first look recorded 17 meaningful names (autotrain,
+  datasets-server, discuss, endpoints...) and the run stopped cleanly at the free limit.
+
 ## [5.17.0] - 2026-12-02
 
 **Signals: draft emails from a signal in one click.**
