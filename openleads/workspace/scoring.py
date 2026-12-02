@@ -15,6 +15,8 @@ dashboard:
 * ``email``          points per tier ("safe": 25)
 * ``evidence``       points per email evidence ("found": 10)
 * ``has_phone`` / ``has_linkedin``   flat points
+* ``outreach_wanted``  flat points when the company's outreach.txt lists, under
+  ``Wanted``, something your pitch offers
 
 Scores are capped to 0–100. Unconfigured sections score nothing, so the default
 model ranks by seniority and reachability until you describe your ICP.
@@ -38,6 +40,7 @@ DEFAULT_MODEL = {
     "evidence": {"found": 10, "pattern": 6, "guessed": 0},
     "has_phone": 5,
     "has_linkedin": 5,
+    "outreach_wanted": 15,
 }
 _MAPS = ("seniority", "departments", "industries", "company_sizes", "technologies", "email",
          "evidence")
@@ -70,7 +73,7 @@ def normalize_model(model: dict | None) -> dict:
         if isinstance(m.get(key), list):
             out[key] = [{field: str(r.get(field, "")).strip(), "points": _pts(r.get("points", 0))}
                         for r in m[key] if isinstance(r, dict) and str(r.get(field, "")).strip()]
-    for key in ("has_phone", "has_linkedin"):
+    for key in ("has_phone", "has_linkedin", "outreach_wanted"):
         if key in m:
             out[key] = _pts(m[key])
     return out
@@ -86,8 +89,10 @@ def save_model(db, model: dict) -> dict:
     return clean
 
 
-def explain(contact: dict, model: dict | None = None, technologies=None) -> tuple:
-    """``(score, [(reason, points), ...])`` for one contact (pure)."""
+def explain(contact: dict, model: dict | None = None, technologies=None,
+            wanted=None) -> tuple:
+    """``(score, [(reason, points), ...])`` for one contact (pure). ``wanted`` is
+    what the company's outreach.txt asks for that your pitch offers."""
     m = normalize_model(model) if model is not None else copy.deepcopy(DEFAULT_MODEL)
     c = contact or {}
     parts: list = []
@@ -126,12 +131,53 @@ def explain(contact: dict, model: dict | None = None, technologies=None) -> tupl
         add("has a phone", m["has_phone"])
     if c.get("linkedin_url"):
         add("has LinkedIn", m["has_linkedin"])
+    if wanted:
+        add(f"outreach.txt wants {', '.join(wanted)}", m["outreach_wanted"])
     score = max(0, min(100, sum(p for _, p in parts)))
     return score, parts
 
 
-def score(contact: dict, model: dict | None = None, technologies=None) -> int:
-    return explain(contact, model, technologies)[0]
+def score(contact: dict, model: dict | None = None, technologies=None, wanted=None) -> int:
+    return explain(contact, model, technologies, wanted)[0]
+
+
+def pitch_text() -> str:
+    """What you sell, as the outreach.txt Wanted match reads it."""
+    from openleads import settings
+    return " ".join(str(settings.get(k) or "") for k in ("sender_context", "sender_offer"))
+
+
+def account_context(db, domains=None) -> tuple:
+    """``(technologies, wanted)`` per domain, from the accounts table: what each
+    company's site runs, and what its outreach.txt wants that your pitch offers."""
+    import json
+
+    from openleads.outreach.outreach_txt import OutreachTxt, wanted_matches
+    techs: dict = {}
+    wanted: dict = {}
+    pitch = pitch_text()
+    sql = ("SELECT domain, technologies, outreach FROM accounts WHERE "
+           "(COALESCE(technologies, '') != '' OR COALESCE(outreach, '') != '')")
+    args: list = []
+    if domains is not None:
+        domains = sorted({d for d in domains if d})
+        if not domains:
+            return techs, wanted
+        sql += f" AND domain IN ({','.join('?' for _ in domains)})"
+        args = domains
+    for r in db.query(sql, args):
+        t = [x for x in (r["technologies"] or "").split("|") if x]
+        if t:
+            techs[r["domain"]] = t
+        if r["outreach"] and pitch.strip():
+            try:
+                f = OutreachTxt.from_dict(json.loads(r["outreach"]))
+            except (ValueError, TypeError, AttributeError):
+                continue
+            hits = wanted_matches(f, pitch)
+            if hits:
+                wanted[r["domain"]] = hits
+    return techs, wanted
 
 
 _FIELDS = ("email", "seniority", "department", "title", "industry", "city", "state", "country",
@@ -151,12 +197,10 @@ def rescore(db, emails=None) -> int:
             marks = ",".join("?" for _ in chunk)
             rows += db.query(f"SELECT {', '.join(_FIELDS)} FROM leads WHERE email IN ({marks})",
                              chunk)
-    techs = {r["domain"]: [t for t in (r["technologies"] or "").split("|") if t]
-             for r in db.query("SELECT domain, technologies FROM accounts "
-                               "WHERE COALESCE(technologies, '') != ''")}
+    techs, wanted = account_context(db)
     updates = []
     for r in rows:
-        s = score(r, model, techs.get(r["domain"]))
+        s = score(r, model, techs.get(r["domain"]), wanted.get(r["domain"]))
         if s != (r["fit_score"] or 0):
             updates.append((s, r["email"]))
     if updates:
@@ -168,14 +212,12 @@ def simulate(db, model: dict, top: int = 8) -> dict:
     """Score everyone with a draft ``model`` without saving it: the grade
     distribution, how many grades would change, and the best matches."""
     m = normalize_model(model)
-    techs = {r["domain"]: [t for t in (r["technologies"] or "").split("|") if t]
-             for r in db.query("SELECT domain, technologies FROM accounts "
-                               "WHERE COALESCE(technologies, '') != ''")}
+    techs, wanted = account_context(db)
     dist = {g: 0 for _, g in GRADES}
     moved = 0
     scored = []
     for r in db.query(f"SELECT {', '.join(_FIELDS)}, name, organization FROM leads"):
-        s = score(r, m, techs.get(r["domain"]))
+        s = score(r, m, techs.get(r["domain"]), wanted.get(r["domain"]))
         g = grade(s)
         dist[g] += 1
         moved += g != grade(r["fit_score"] or 0)

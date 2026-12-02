@@ -120,6 +120,8 @@ class Lead:
     description: str = ""                   # company one-liner from its homepage
     # v5.1: "person" (a named human) or "company" (a business / role address).
     contact_type: str = ""
+    # v5.7: what the company's /.well-known/outreach.txt says (empty when it has none).
+    outreach: dict = field(default_factory=dict)
 
     @property
     def kind(self) -> str:
@@ -207,6 +209,7 @@ class Lead:
             "socials": dict(self.socials or {}),
             "description": self.description,
             "contact_type": self.kind,
+            **({"outreach": dict(self.outreach)} if self.outreach else {}),
         }
 
 

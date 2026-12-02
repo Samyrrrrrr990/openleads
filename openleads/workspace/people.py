@@ -275,6 +275,22 @@ def get(db, email: str) -> dict | None:
     return rows[0]
 
 
+def _outreach(db, email: str, raw: str) -> dict | None:
+    """The company's outreach.txt as last read, and what it means for this person."""
+    if not raw:
+        return None
+    from openleads.outreach import outreach_txt as ot
+    from openleads.workspace import scoring
+    try:
+        f = ot.OutreachTxt.from_dict(json.loads(raw))
+    except (ValueError, TypeError, AttributeError):
+        return None
+    pitch = scoring.pitch_text()
+    out = ot.report(f, f.domain, db=db, to=email, message=pitch)
+    out["wanted_match"] = ot.wanted_matches(f, pitch)
+    return out
+
+
 def detail(db, email: str) -> dict | None:
     """The full contact record: profile, company, tags, lists, notes, tasks, deals,
     sequences, signals, and the timeline."""
@@ -290,12 +306,15 @@ def detail(db, email: str) -> dict | None:
         data = {}
     account = db.query_one("SELECT * FROM accounts WHERE domain=?", (row["domain"],)) \
         if row["domain"] else None
+    outreach = None
     if account:
         account["technologies"] = [t for t in (account.get("technologies") or "").split("|") if t]
         account["people"] = db.scalar("SELECT COUNT(*) FROM leads WHERE domain=?",
                                       (row["domain"],), default=0)
+        outreach = _outreach(db, email, account.pop("outreach", "") or "")
     return {
         "contact": row,
+        "outreach": outreach,
         "reasons": data.get("reasons") or [],
         "signals": data.get("signals") or {},
         "socials": data.get("socials") or {},

@@ -27,6 +27,10 @@ REWRITES = ("shorter", "warmer", "more direct", "more casual")
 # (id, requires, template, why)
 OPENERS = {
     "mutual-signal": (
+        ("outreach-wanted", ("company.wanted",),
+         "Your outreach.txt lists {wanted} as something {company} is looking for, so I "
+         "thought this might be useful.",
+         "they asked for it: their outreach.txt lists it under Wanted"),
         ("hiring-short", ("signal.hiring",),
          "Saw {company} is hiring{hiring_detail}, so I'll keep this short.",
          "a real signal: they're hiring ({hiring_source})"),

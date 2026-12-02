@@ -18,6 +18,7 @@ import time
 
 from openleads import settings
 from openleads.models import Draft
+from openleads.outreach.outreach_txt import held_kind
 
 SOURCES = ("sequence", "workflow", "ask", "site")
 _GONE = ("replied", "bounced")
@@ -163,7 +164,8 @@ def approve(db, draft_id, subject: str | None = None, body: str | None = None,
         status, detail = "error", f"{type(e).__name__}: {e}"[:300]
     if any(k in detail for k in _NO_MAILBOX):
         detail = "Connect your mailbox in Settings, Connections. The draft is still waiting."
-    if status == "error" or (status == "skipped" and "warmup" in detail):
+    if status == "error" or (status == "skipped" and ("warmup" in detail
+                                                      or held_kind(detail) == "temporary")):
         # Nothing went out and it may work later (cap resets tomorrow, SMTP recovers):
         # keep the draft, with any edits, in the queue.
         db.execute("UPDATE drafts SET status='waiting', detail=?, subject=?, body=? WHERE id=?",

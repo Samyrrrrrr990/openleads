@@ -171,6 +171,8 @@ class Brief:
     confidence_pct: int = 0
     sender: dict = field(default_factory=dict)
     topic: str = ""                 # what the sender's pitch is about (bookings, hiring, …)
+    outreach: dict = field(default_factory=dict)           # their outreach.txt, if any
+    wanted: list = field(default_factory=list)             # its Wanted topics your pitch offers
     facts: list = field(default_factory=list)              # [Fact]
     gaps: list = field(default_factory=list)               # what's missing, in plain words
 
@@ -235,7 +237,7 @@ def _as_dict(lead) -> dict:
     elif isinstance(raw, dict):
         d = {**raw, **{k: v for k, v in d.items() if v not in (None, "", [], {})}}
     d.pop("data", None)
-    for key in ("technologies", "socials", "signals", "extra"):
+    for key in ("technologies", "socials", "signals", "extra", "outreach"):
         val = d.get(key)
         if isinstance(val, str) and val.strip()[:1] in "[{":
             try:
@@ -448,6 +450,12 @@ def build_brief(lead, sender: dict | None = None) -> Brief:
                 "examples": str(sender.get("examples") or "").strip()},
         topic=pitch_topic(f"{pitch} {sender.get('offer') or ''}"),
     )
+    rules = d.get("outreach") if isinstance(d.get("outreach"), dict) else {}
+    if rules:
+        from openleads.outreach.outreach_txt import OutreachTxt, wanted_matches
+        b.outreach = rules
+        f = OutreachTxt.from_dict(rules)
+        b.wanted = wanted_matches(f, f"{pitch} {sender.get('offer') or ''}")
     b.facts = _facts(b)
     b.gaps = _gaps(b)
     return b
@@ -469,6 +477,10 @@ def _facts(b: Brief) -> list:
                  "huggingface": "Hugging Face"}.get(s["kind"], s["kind"])
         value = s["text"] + (f" ({s['detail']})" if s.get("detail") else "")
         f.append(Fact(f"signal.{s['kind']}", label, value, 3, s.get("source", "")))
+    if b.wanted:
+        # The company asked for this in public: the strongest reason to write there is.
+        f.append(Fact("company.wanted", "Looking for (their outreach.txt)", ", ".join(b.wanted),
+                      4, "outreach.txt"))
     if b.description:
         f.append(Fact("company.description", "What they do", b.description, 2, "homepage"))
     if b.tech_highlights:
@@ -498,6 +510,7 @@ def _gaps(b: Brief) -> list:
         g.append("Nothing specific known about this lead beyond name, title and company.")
     if b.evidence in ("guessed", "none"):
         g.append("The address is a guess: it may bounce.")
+    g.extend(_outreach_gaps(b))
     return g
 
 
@@ -525,3 +538,30 @@ def sender_profile(overrides: dict | None = None) -> dict:
     }
     base.update({k: v for k, v in o.items() if k in base and v not in (None, "")})
     return base
+
+
+def _outreach_gaps(b: Brief) -> list:
+    """What the company's outreach.txt means for this draft, before it's sent."""
+    o = b.outreach or {}
+    if not o:
+        return []
+    from openleads.outreach.outreach_txt import OutreachTxt, topics_in
+    f = OutreachTxt.from_dict(o)
+    out = []
+    if f.policy == "no-cold-email":
+        out.append("Their outreach.txt says no cold email: OpenLeads won't send this one.")
+        return out
+    mails = f.mailto_contacts
+    if mails and b.email not in mails:
+        out.append(f"Their outreach.txt asks for cold email to go to {mails[0]}.")
+    elif f.contacts and not mails:
+        out.append(f"Their outreach.txt asks vendors to use {f.web_contacts[0]} instead.")
+    pitch = f"{b.sender.get('pitch', '')} {b.sender.get('offer', '')}"
+    bad = topics_in(f.unwanted, pitch)
+    if bad:
+        out.append(f"Their outreach.txt lists {', '.join(bad)} as unwanted, and your pitch "
+                   "mentions it: this email will be held.")
+    if f.policy == "ask-first":
+        out.append("Their outreach.txt asks first: one short email that asks if you may say "
+                   "more, and no follow-ups until they reply.")
+    return out

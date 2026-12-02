@@ -96,6 +96,14 @@ def _heads_up(db, now: float) -> list:
     if held:
         noun = "email was" if held == 1 else "emails were"
         out.append({"level": "info", "message": f"{held} {noun} held by your pre-send hook."})
+    asked = int(db.scalar("SELECT COUNT(DISTINCT ref) FROM activity WHERE kind='outreach_hold' "
+                          "AND ts >= ?", (now - DAY,), default=0) or 0)
+    if asked:
+        who = "1 person" if asked == 1 else f"{asked} people"
+        out.append({"level": "info",
+                    "message": f"Emails to {who} were held because their company's outreach.txt "
+                               "asks senders not to, or to write somewhere else. Each one's "
+                               "timeline says why."})
     return out
 
 

@@ -25,6 +25,7 @@ import json
 import time
 from datetime import datetime, timedelta
 
+from openleads.outreach.outreach_txt import held_kind
 from openleads.workspace import activity
 from openleads.workspace import tasks as taskmod
 from openleads.workspace import templates as tplmod
@@ -574,11 +575,15 @@ def process(db, now: float | None = None, dry_run: bool = True, send_window_ok: 
                              {"sequence_id": sid, "step": idx, "variant": variant,
                               "subject": draft.subject})
                 _advance(db, enr, seq, now, thread_subject=draft.subject)
-            elif res.status == "skipped" and "warmup" in (res.detail or ""):
+            elif res.status == "skipped" and ("warmup" in (res.detail or "")
+                                               or held_kind(res.detail) == "temporary"):
                 out["capped"] += 1               # stays due; tries again next run
             elif res.status == "skipped" and (res.detail or "").startswith("suppressed"):
                 out["skipped"] += 1
                 _finish(db, enr, seq, "unsubscribed", now, res.detail)
+            elif res.status == "skipped" and held_kind(res.detail) == "lasting":
+                out["skipped"] += 1              # the company asked not to be emailed this way
+                _finish(db, enr, seq, "removed", now, res.detail[len("held: "):])
             else:
                 out["errors"] += 1
                 errors = int(enr.get("errors") or 0) + 1

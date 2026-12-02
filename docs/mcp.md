@@ -48,6 +48,7 @@ No Python on the PATH? Use the npm wrapper instead:
 | `find_email` | A name plus a company domain gives the most likely address, with evidence. |
 | `verify_email` | Checks one address: `safe`, `risky` or `bad`, and why. |
 | `list_sources` | Lists what OpenLeads can search. |
+| `check_outreach_txt` | Reads a company's [`outreach.txt`](outreach-txt.md): whether it takes cold email, where it should go, what it wants and doesn't. With `to` (and `message`), says whether that email would be sent or held, and why. |
 
 ### `find_leads` in detail
 

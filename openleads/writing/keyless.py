@@ -117,6 +117,7 @@ def values(b: Brief) -> dict:
         "city": b.city, "sender_org": b.sender.get("org", ""),
         "sender_name": b.sender.get("name", ""), "offer": offer,
         "proof": _sentence(b.sender.get("proof", "")),
+        "wanted": _join(b.wanted[:2]),
         "pain1": pains[0].format(who=who) if len(pains) > 0 else "",
         "pain2": pains[1].format(who=who) if len(pains) > 1 else "",
         "pitch": pitch_lines(b.sender.get("pitch", "")),
@@ -165,7 +166,8 @@ _REQ_FACT = {"signal.hiring": "signal.hiring", "signal.yc": "signal.yc",
              "company.description": "company.description", "tech2": "company.tech",
              "tech_topic": "company.tech", "tech_overlap": "company.tech",
              "employees": "company.size", "company": "company.name",
-             "person.title": "person.title", "person.bio": "person.bio"}
+             "person.title": "person.title", "person.bio": "person.bio",
+             "company.wanted": "company.wanted"}
 
 
 def facts_of(req) -> list:

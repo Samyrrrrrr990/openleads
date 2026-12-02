@@ -99,6 +99,27 @@ TOOLS = [
         "description": "List the public data sources OpenLeads can search.",
         "inputSchema": {"type": "object", "properties": {}},
     },
+    {
+        "name": "check_outreach_txt",
+        "description": "Read a company's /.well-known/outreach.txt: whether it accepts cold "
+                       "email, where cold email should go, what it's looking for and what it "
+                       "doesn't want. Give `to` (and what you'd say in `message`) to learn "
+                       "whether an email there would be sent or held, and why.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "domain": {"type": "string", "description": "Company domain, e.g. 'acme.com'."},
+                "to": {"type": "string", "description": "The address you'd email (optional)."},
+                "message": {"type": "string",
+                            "description": "What the email is about: subject, body or pitch "
+                                           "(optional; checked against Unwanted)."},
+                "follow_up": {"type": "boolean",
+                              "description": "True if this would be a follow-up, not a first "
+                                             "email (optional)."},
+            },
+            "required": ["domain"],
+        },
+    },
 ]
 for _t in TOOLS:
     _t.setdefault("annotations", {"readOnlyHint": True, "openWorldHint": True})
@@ -200,6 +221,15 @@ def call_tool(name: str, args: dict) -> dict:
             if not nm or not dom:
                 raise ValueError("name and domain are required")
             return _email_dict(find_email(nm, dom, cache=cache, db=db))
+        if name == "check_outreach_txt":
+            from openleads.outreach import outreach_txt as ot
+            to = str(args.get("to") or "").strip().lower()
+            dom = str(args.get("domain") or "").strip().lower() or ot.domain_of(to)
+            if not dom:
+                raise ValueError("domain is required")
+            return ot.report(ot.lookup(dom, cache=cache), dom, db=db, to=to,
+                             message=str(args.get("message") or ""),
+                             step=2 if args.get("follow_up") else 1)
         if name == "verify_email":
             from openleads.emails.resolve import verify_address
             return _email_dict(verify_address(str(args.get("email") or ""), cache=cache, db=db),

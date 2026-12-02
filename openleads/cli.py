@@ -1033,7 +1033,7 @@ QUICK_START = (
 )
 COMMAND_GROUPS = (
     ("Find", ("find", "company", "verify", "enrich", "sources")),
-    ("Outreach", ("write", "run", "inbox", "drip")),
+    ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt")),
     ("Automate", ("workflow", "recipe", "watch", "schedule", "runs", "assistant")),
     ("Workspace", ("today", "people", "companies", "lists", "seq", "tasks", "deals", "import",
                    "export", "dedupe", "stats", "backup", "demo")),
@@ -1074,7 +1074,7 @@ VISIBLE = (("Start", ("today", "web")),
            ("Work", ("people", "workflow")),
            ("Setup", ("setup", "mcp")))
 RELATED = {"find": ("company", "enrich", "sources"),
-           "send": ("run", "drip", "inbox", "campaign"),
+           "send": ("run", "drip", "inbox", "campaign", "outreach-txt"),
            "people": ("companies", "lists", "seq", "tasks", "deals", "import", "export",
                       "dedupe", "stats", "backup", "crm"),
            "workflow": ("recipe", "watch", "schedule", "runs"),
@@ -1110,6 +1110,7 @@ def _full_help(helps: dict) -> str:
     lines = ["quick start:"]
     lines += [f"  {cmd:<{width}}  {what}" for cmd, what in QUICK_START]
     listed = set()
+    col = max([10] + [len(n) for n in helps])
     for title, names in COMMAND_GROUPS:
         lines += ["", f"{title.lower()}:"]
         for name in names:
@@ -1118,10 +1119,10 @@ def _full_help(helps: dict) -> str:
             note = _LEGACY_NOTES.get(name)
             if note:
                 text = f"{text} ({note})" if text else note
-            lines.append(f"  {name:<10} {text}")
+            lines.append(f"  {name:<{col}} {text}")
     extra = [n for n in helps if n not in listed]
     if extra:                                  # anything registered later still shows
-        lines += ["", "more:"] + [f"  {n:<10} {helps[n]}" for n in extra]
+        lines += ["", "more:"] + [f"  {n:<{col}} {helps[n]}" for n in extra]
     lines += ["", "Run `openleads <command> --help` for a command's options."]
     return "\n".join(lines)
 
@@ -1193,6 +1194,9 @@ def build_parser() -> argparse.ArgumentParser:
     co.add_argument("--no-people", action="store_true", help="skip the team-page crawl")
     co.add_argument("--no-cache", action="store_true", help="refetch instead of using the cache")
     co.set_defaults(func=cmd_company)
+
+    from openleads import cli_outreach_txt
+    cli_outreach_txt.add_parser(sub)
 
     mc = sub.add_parser("mcp", help="run as an MCP server (Claude Desktop, Cursor, Claude Code)")
     mc.set_defaults(func=cmd_mcp)

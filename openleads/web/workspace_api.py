@@ -924,11 +924,47 @@ def scoring_explain(db, p):
     lead = db.get_lead(p.get("email") or "")
     if not lead:
         raise ValueError("no such contact")
-    acc = db.query_one("SELECT technologies FROM accounts WHERE domain=?", (lead["domain"],))
-    techs = [t for t in ((acc or {}).get("technologies") or "").split("|") if t]
-    score, parts = scoring.explain(lead, scoring.get_model(db), techs)
+    techs, wanted = scoring.account_context(db, [lead["domain"]])
+    score, parts = scoring.explain(lead, scoring.get_model(db), techs.get(lead["domain"]),
+                                   wanted.get(lead["domain"]))
     return {"score": score, "grade": scoring.grade(score),
             "reasons": [{"reason": r, "points": pts} for r, pts in parts]}
+
+
+@route(POST, "/api/outreach-txt/check")
+def outreach_txt_check(db, p):
+    """Fetch a domain's outreach.txt now, keep the reading, and explain it. With
+    ``email``, also what would happen to a cold email to that person."""
+    from openleads.cache.store import Cache
+    from openleads.outreach import outreach_txt as ot
+    from openleads.workspace import scoring
+    email = str(p.get("email") or "").strip().lower()
+    domain = str(p.get("domain") or "").strip().lower() or ot.domain_of(email)
+    if not domain:
+        raise ValueError("domain is required")
+    cache = Cache()
+    try:
+        try:
+            f = ot.lookup(domain, cache=cache, refresh=p.get("refresh", True) is not False,
+                          strict=True)
+        except ot.Unreachable as e:
+            return {"domain": domain, "found": False, "unreachable": str(e),
+                    "explain": [f"Couldn't reach {domain} ({e}). Cold email goes ahead as if "
+                                "there's no file, and OpenLeads checks again next time."]}
+    finally:
+        cache.close()
+    ot.remember(db, domain, f)
+    return ot.report(f, domain, db=db, to=email, message=scoring.pitch_text())
+
+
+@route(POST, "/api/outreach-txt/render")
+def outreach_txt_render(db, p):
+    """Write an outreach.txt from a form: {policy, contacts, wanted, unwanted, ...}."""
+    from openleads.outreach import outreach_txt as ot
+    fields = p.get("fields") or p
+    text = ot.render(fields)
+    f = ot.parse(text, domain=str(fields.get("domain") or ""))
+    return {"text": text, "explain": ot.explain(f) if f else []}
 
 
 @route(POST, "/api/import/preview")

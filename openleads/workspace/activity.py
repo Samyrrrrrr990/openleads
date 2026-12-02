@@ -39,6 +39,7 @@ KINDS = {
     "you_replied": ("You replied", "send"),
     "reply_done": ("Reply handled", "check"),
     "presend_hold": ("Held before sending", "x"),
+    "outreach_hold": ("Held by their outreach.txt", "x"),
     "bounced": ("Bounced", "x"),
     "merged": ("Merged duplicate", "merge"),
     "enriched": ("Enriched", "spark"),

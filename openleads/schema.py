@@ -271,6 +271,7 @@ def account_fields(lead: dict) -> dict:
         "instagram_url": socials.get("instagram", "") or "",
         "technologies": tech_column(lead.get("technologies")),
         "source": lead.get("source", "") or "",
+        "outreach": json.dumps(lead["outreach"], sort_keys=True) if lead.get("outreach") else "",
     }
 
 
@@ -281,9 +282,15 @@ def sync_account(conn, domain: str, lead: dict, now: float) -> None:
     if not domain or is_free_provider(domain):
         return
     vals = account_fields(lead)
+    if "outreach" not in column_names(conn, "accounts"):
+        vals.pop("outreach", None)                 # mid-upgrade: migration 7 adds it
     cols = list(vals)
-    fills = ", ".join(f"{c} = CASE WHEN COALESCE({c}, '') = '' THEN excluded.{c} ELSE {c} END"
-                      for c in cols)
+    # Blank fields fill in; outreach.txt is the company's current word, so a newer
+    # reading replaces an older one.
+    fills = ", ".join(
+        f"{c} = CASE WHEN excluded.{c} != '' THEN excluded.{c} ELSE {c} END" if c == "outreach"
+        else f"{c} = CASE WHEN COALESCE({c}, '') = '' THEN excluded.{c} ELSE {c} END"
+        for c in cols)
     conn.execute(
         f"INSERT INTO accounts (domain, {', '.join(cols)}, created, updated) "
         f"VALUES (?, {', '.join('?' for _ in cols)}, ?, ?) "
@@ -389,3 +396,11 @@ def _m6_warmup_and_sites(conn):
             published_url TEXT, created REAL, updated REAL
         )""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_sites_lead ON sites (lead_email)")
+
+
+# --------------------------------------------------------------------------- #
+# v7: what each company's /.well-known/outreach.txt says (JSON), per account   #
+# --------------------------------------------------------------------------- #
+@register(7, "outreach.txt per account")
+def _m7_outreach_txt(conn):
+    add_columns(conn, "accounts", [("outreach", "TEXT DEFAULT ''")])

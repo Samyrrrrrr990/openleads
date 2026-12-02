@@ -6,6 +6,8 @@ Built to protect your domain reputation and stay out of spam:
 * **Dry-run by default.** Nothing leaves your machine unless ``dry_run=False``.
 * **Suppression-aware.** Never emails anyone bounced/unsubscribed/do-not-contact,
   and never the same person twice (the DB tracks every touch).
+* **outreach.txt-aware.** A company's ``/.well-known/outreach.txt`` is followed for
+  every cold email, previews included (:mod:`openleads.outreach.outreach_txt`).
 * **Warmup-capped.** Honors the daily ramp from :mod:`outreach.deliverability`.
 * **Human-paced.** Randomized delays between real sends.
 * **Correct headers.** Real ``Message-ID``/``Date``, a one-click ``List-Unsubscribe``
@@ -24,7 +26,7 @@ from email.utils import formatdate, make_msgid
 from openleads import db as dbmod
 from openleads import settings
 from openleads.models import Draft, SendResult
-from openleads.outreach import presend, providers
+from openleads.outreach import outreach_txt, presend, providers
 
 OPT_OUT_FOOTER = "\n\nP.S. If this isn't relevant, just reply and I'll leave you be."
 
@@ -51,18 +53,40 @@ def build_message(draft: Draft, cfg: dict, add_footer: bool = True) -> EmailMess
     return msg
 
 
+def _logged_today(db, email: str, kind: str, summary: str) -> bool:
+    """True when the same hold is already on this person's timeline from the last day.
+    A frequency hold is retried on every scheduler run; it's logged once a day."""
+    if kind != "outreach_hold":
+        return False
+    import time as _time
+    return bool(db.scalar("SELECT 1 FROM activity WHERE ref_type='contact' AND ref=? AND "
+                          "kind=? AND ts >= ? AND substr(summary, 1, 40) = substr(?, 1, 40) "
+                          "LIMIT 1", (email, kind, _time.time() - 86400, summary), default=0))
+
+
 def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
                 campaign: str = "default", overrides: dict | None = None,
-                step: int = 1, on_progress=_noop) -> list[SendResult]:
+                step: int = 1, on_progress=_noop, cache=None) -> list[SendResult]:
     """Send (or preview) a list of drafts. Returns one :class:`SendResult` each.
 
-    Owns the DB lifecycle only if it opens one. Respects suppression + warmup caps;
-    real sends are throttled with randomized human-like delays.
+    Owns the DB lifecycle only if it opens one. Respects suppression, each company's
+    outreach.txt and warmup caps; real sends are throttled with randomized human-like
+    delays.
     """
     own_db = False
     if db is None:
         db = dbmod.DB()
         own_db = True
+    own_cache = cache is None
+    if own_cache:
+        from openleads.cache.store import Cache
+        try:
+            cache = Cache()
+        except Exception:  # noqa: BLE001 — no cache file: look files up without one
+            cache = None
+    outreach_txt.prefetch([outreach_txt.domain_of(d.email) for d in drafts], cache=cache)
+    pitch = str(settings.get("sender_context") or "")
+    batch: dict = {}          # domain -> emails this batch has sent (or would send)
 
     cfg = providers.smtp_config(overrides)
     delay_min = int(settings.get("send_delay_min"))
@@ -87,8 +111,14 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
         for i, d in enumerate(drafts):
             email = (d.email or "").lower().strip()
             reason = db.is_suppressed(email)
-            hold = ""
-            if email and not reason and d.subject and d.body and not dry_run:
+            hold, hold_kind, ruling = "", "presend_hold", None
+            domain = outreach_txt.domain_of(email)
+            if email and not reason and d.subject and d.body:
+                ruling = outreach_txt.check_send(db, d, step=step, cache=cache, pitch=pitch,
+                                                 already=batch.get(domain, 0))
+                if ruling.action == "hold":
+                    hold, hold_kind = ruling.reason, "outreach_hold"
+            if email and not reason and not hold and d.subject and d.body and not dry_run:
                 action, why = presend.check(d, db.get_lead(email), first=step <= 1)
                 if action == "hold":
                     hold = why or "held by the pre-send hook"
@@ -100,9 +130,13 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
                 res = SendResult(email, "skipped", detail="empty draft")
             elif hold:
                 res = SendResult(email, "skipped", detail=f"held: {hold}")
-                from openleads.workspace import activity
-                activity.log(db, "contact", email, "presend_hold", hold,
-                             {"subject": d.subject, "campaign": campaign, "step": step})
+                if not dry_run and not _logged_today(db, email, hold_kind, hold):
+                    from openleads.workspace import activity
+                    data = {"subject": d.subject, "campaign": campaign, "step": step}
+                    if hold_kind == "outreach_hold" and ruling is not None:
+                        data.update(rule=ruling.rule, suggest=ruling.suggest,
+                                    temporary=ruling.temporary)
+                    activity.log(db, "contact", email, hold_kind, hold, data)
             elif not dry_run and sent_count >= remaining:
                 res = SendResult(email, "skipped", detail="daily warmup cap reached")
             elif dry_run:
@@ -125,6 +159,8 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
 
             db.record_touch(email, res.status, subject=d.subject, campaign=campaign,
                             step=step, message_id=res.message_id, error=res.error)
+            if res.status == "preview" and outreach_txt.is_cold(db.get_lead(email)):
+                batch[domain] = batch.get(domain, 0) + 1     # a real send is in touches
             if res.status == "sent":
                 db.set_status(email, dbmod.STATUS_SENT)
             results.append(res)
@@ -137,4 +173,6 @@ def send_drafts(drafts: list[Draft], dry_run: bool = True, db=None,
                 pass
         if own_db:
             db.close()
+        if own_cache and cache is not None:
+            cache.close()
     return results
