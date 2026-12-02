@@ -476,3 +476,14 @@ pre.code.code--prose { white-space: pre-wrap; overflow-wrap: anywhere; }
 #signals .panel + pre.code { margin-top: 24px; }
 @media (max-width: 720px) { .bench.signals td:nth-child(4), .bench.signals th:nth-child(4) { display: table-cell; } }
 @media (max-width: 560px) { .bench.signals th:nth-child(2), .bench.signals td:nth-child(2) { display: none; } }
+
+/* Autopilot: the send path's answers. Reasons wrap; held ones read in the warning tone. */
+#autopilot pre.code { margin-bottom: 24px; }
+#autopilot .panel + .section__lead { margin-top: 24px; }
+.bench.autopilot td { white-space: normal; }
+.bench.autopilot td.q { width: 1%; white-space: nowrap; color: var(--muted); }
+.bench.autopilot td { color: var(--muted); }
+.bench.autopilot b { font-weight: 600; margin-right: 4px; }
+.bench.autopilot b.w { color: var(--warn); }
+.bench.autopilot b.g { color: var(--good); }
+@media (max-width: 720px) { .bench.autopilot td:nth-child(2), .bench.autopilot th:nth-child(2) { display: table-cell; } }

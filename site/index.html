@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://samyrrrrrr990.github.io/openleads/og.png" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="preload" href="fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="styles.css?v=15" />
+<link rel="stylesheet" href="styles.css?v=16" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"OpenLeads","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Linux, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.gnu.org/licenses/agpl-3.0.html","url":"https://samyrrrrrr990.github.io/openleads/","downloadUrl":"https://pypi.org/project/openleads/"}
 </script>
@@ -305,6 +305,40 @@ Why you're getting this: you're VP of Finance at Acme, and your address is publi
       </svg>
     </div>
     <p class="shot-cap">An illustration of a workflow run. Build your own in the dashboard, or start from a template with <code>openleads workflow new</code>.</p>
+  </div>
+</section>
+
+<section class="section" id="autopilot">
+  <div class="container section__grid">
+    <h2>Let an agent send. Within limits it can't argue with.</h2>
+    <div class="section__body">
+      <p class="section__lead">Agents can find leads, write emails and read replies. Almost nobody lets them send, because the limits live in a prompt, and a prompt can be talked out of anything. OpenLeads checks a <code>constitution.toml</code> under every send, whoever asked: you, a schedule, a workflow or an AI agent over MCP.</p>
+<pre class="code"><span class="c"># ~/.openleads/constitution.toml</span>
+[budget]
+emails_per_day = 40
+[who]
+fit_grade_at_least = "B"
+countries = ["US", "CA", "GB"]
+[what]
+never_say = ["guarantee", "risk-free"]
+[escalate]
+replies_mentioning = ["price", "contract", "legal"]</pre>
+      <div class="panel">
+      <div class="panel__head">What the send path says <span>example run, real messages</span></div>
+      <div class="bench-wrap">
+      <table class="bench autopilot">
+        <thead><tr><th>Asked by</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td class="q">AI agent</td><td><b class="g">Sent</b></td></tr>
+          <tr><td class="q">AI agent</td><td class="held"><b class="w">Held</b> says "guarantee", which is on the constitution's never_say list</td></tr>
+          <tr><td class="q">Schedule</td><td class="held"><b class="w">Held</b> fit grade C, and the constitution sends first emails only to B or better</td></tr>
+          <tr><td class="q">AI agent</td><td class="held"><b class="w">Held</b> escalated: their reply mentions "price", so a person answers this one</td></tr>
+        </tbody>
+      </table>
+      </div>
+      </div>
+      <p class="section__lead">Every send, hold and agent action goes in a ledger where each entry carries the hash of the one before, like a git history. <code>openleads ledger verify</code> names the first entry anyone changed. A typo in the file stops sending instead of quietly removing a limit. <a href="docs/autopilot.html">How Autopilot works</a>.</p>
+    </div>
   </div>
 </section>
 
