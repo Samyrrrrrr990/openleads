@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://samyrrrrrr990.github.io/openleads/og.png" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="preload" href="fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="styles.css?v=14" />
+<link rel="stylesheet" href="styles.css?v=15" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"OpenLeads","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Linux, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.gnu.org/licenses/agpl-3.0.html","url":"https://samyrrrrrr990.github.io/openleads/","downloadUrl":"https://pypi.org/project/openleads/"}
 </script>
@@ -176,6 +176,33 @@ vendors@acme.com   sent</pre>
 <pre class="code code--prose"><span class="c">-- </span>
 Why you're getting this: you're VP of Finance at Acme, and your address is published on acme.com/team. Reply "stop" and I won't write again, or "erase" and I'll delete everything I have about you.</pre>
       <p class="section__lead">"Erase" means erase: the person leaves every table, and only a hash stays so no search can add them back. "Where did you get my email?" gets their receipt as a ready answer. And with <b>One Unsubscribe</b>, a team shares one opt-out list that's checked by hash prefix, so the list never learns who you were about to email. <a href="docs/glass-box.html">How Glass Box works</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="signals">
+  <div class="container section__grid">
+    <h2>See who just changed.</h2>
+    <div class="section__body">
+      <p class="section__lead">A list tells you who exists. Signals tell you who just changed, and link to the record that shows it: a company in your workspace adds or removes a tool on its website, or a business appears on the map in your city. Vendors sell this as "intent data" and don't show how it's made.</p>
+      <div class="panel">
+      <div class="panel__head">New on the map: cafes in Berlin <span>a real run, 2 Dec 2026</span></div>
+      <div class="bench-wrap">
+      <table class="bench signals">
+        <thead><tr><th>Place</th><th>Address</th><th class="n">Added</th><th class="n">Record</th></tr></thead>
+        <tbody>
+          <tr><td class="q">Café KuchenZeit</td><td>9 Carl-Herz-Ufer</td><td class="n">13 Nov</td><td class="n"><a href="https://www.openstreetmap.org/node/14372641401">OSM</a></td></tr>
+          <tr><td class="q">Casa C</td><td>3 Josef-Nawrocki-Straße</td><td class="n">15 Nov</td><td class="n"><a href="https://www.openstreetmap.org/node/14379729233">OSM</a></td></tr>
+          <tr><td class="q">Haferkater</td><td>37 Sonntagstraße</td><td class="n">16 Nov</td><td class="n"><a href="https://www.openstreetmap.org/way/1580215084">OSM</a></td></tr>
+          <tr><td class="q">Mondhuegel</td><td>112 Friedrichstraße</td><td class="n">23 Nov</td><td class="n"><a href="https://www.openstreetmap.org/node/14410171170">OSM</a></td></tr>
+          <tr><td class="q">Marvie's</td><td>228 Sonnenallee</td><td class="n">30 Nov</td><td class="n"><a href="https://www.openstreetmap.org/node/14433434639">OSM</a></td></tr>
+        </tbody>
+      </table>
+      </div>
+      </div>
+<pre class="code"><span class="c">$</span> openleads signals openings "cafes in Berlin" --days 30
+<span class="c">$</span> openleads signals stack        <span class="c"># Acme: added Crisp, removed Intercom</span></pre>
+      <p class="section__lead">New on the map often means just opened; the record's history shows when it doesn't. Signals land on Today with a Source link on each one, and with scheduled runs on, the companies you already work with are re-checked every week. <a href="docs/signals.html">How Signals work</a>.</p>
     </div>
   </div>
 </section>

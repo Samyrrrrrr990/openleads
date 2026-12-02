@@ -469,3 +469,10 @@ pre.code.code--prose { white-space: pre-wrap; overflow-wrap: anywhere; }
   .stats { grid-template-columns: minmax(0, 1fr); }
   .stat__value { font-size: 26px; }
 }
+
+/* Signals: a real run's new places; the address column gives way on phones. */
+.bench.signals td a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.bench.signals td a:hover { color: var(--text); }
+#signals .panel + pre.code { margin-top: 24px; }
+@media (max-width: 720px) { .bench.signals td:nth-child(4), .bench.signals th:nth-child(4) { display: table-cell; } }
+@media (max-width: 560px) { .bench.signals th:nth-child(2), .bench.signals td:nth-child(2) { display: none; } }
