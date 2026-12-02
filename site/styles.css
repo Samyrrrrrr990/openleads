@@ -130,7 +130,9 @@ button { font: inherit; color: inherit; }
   clip-path: polygon(0 0, 100% 0, 0 100%); }
 .brand__name { font-size: 17px; font-weight: 650; letter-spacing: -.005em; }
 .nav__links { display: flex; gap: 24px; font-size: 15px; }
-.nav__links a { color: var(--muted); text-decoration: none; }
+.nav__links a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+@media (max-width: 1100px) { .nav__links { gap: 18px; } .nav__links a[href="#labels"] { display: none; } }
+@media (max-width: 900px) { .nav__links a[href="#benchmark"], .nav__links a[href="#workspace"] { display: none; } }
 .nav__links a:hover, .nav__links a.is-active { color: var(--text); }
 .nav__cta { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .gh-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 7px;
