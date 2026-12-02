@@ -335,6 +335,19 @@ def news_step(db, now=None) -> dict | None:
     return news.check(db, now=ts)
 
 
+def digest_step(db, now=None) -> dict | None:
+    """Once a day from ``signals_digest_hour``, post new signals to ``notify_webhook``
+    (``signals_digest``). None when it isn't due, is off, or there's no webhook."""
+    from openleads.signals import digest
+    if not settings.get("signals_digest") or not settings.get("notify_webhook"):
+        return None
+    when = _as_datetime(now)
+    if not digest.due(db, when, int(settings.get("signals_digest_hour") or 0)):
+        return None
+    out = digest.send(db, now=when.timestamp())
+    return out if out["sent"] or out["count"] else None
+
+
 def _as_datetime(now) -> datetime:
     if now is None:
         return datetime.now()
@@ -526,6 +539,13 @@ def _tick(db=None, dry_run: bool = True, campaign: str = "default", on_progress=
                 history.record("signals", "news", False, 0, error=f"{type(e).__name__}: {e}")
             if newsed is not None:
                 summary["news"] = newsed
+            try:
+                posted = digest_step(db, now=now)
+            except Exception as e:  # noqa: BLE001 (never break the drip)
+                posted = None
+                history.record("signals", "digest", False, 0, error=f"{type(e).__name__}: {e}")
+            if posted is not None:
+                summary["digest"] = posted
 
         # 4) sequence follow-ups
         def followups():

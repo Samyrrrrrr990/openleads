@@ -6,6 +6,28 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.23.0] - 2026-12-02
+
+**Signals in Slack or Discord, every morning.**
+
+- Set `notify_webhook` and scheduled runs post the day's new signals there once a
+  morning: "OpenLeads: 3 new signals (Hiring 2, On Hacker News 1)", one line per
+  company with what changed and its source link. Nothing is posted on a day with
+  nothing new, and a post that fails keeps the signals for the next one.
+- `openleads signals digest` shows what the next one will say; `--send` posts it now,
+  `--to URL` posts it somewhere else once.
+- Slack, Discord, Microsoft Teams, ntfy, Zapier, Make and n8n each get a body they
+  accept. A generic webhook also gets the signals as JSON under `signals`.
+- It goes out at 8am this computer's time or the first scheduled run after it
+  (`signals_digest_hour`); off with `openleads config set signals_digest false`.
+- People > Signals in the app has a webhook box, then a Send now button.
+- `GET /api/signals/digest` previews it and `POST /api/signals/digest` sends it.
+
+**Fixed**
+
+- Alerts for failed scheduled runs, and the workflow Notify step, now reach Discord.
+  Discord refuses a message without `content`, which is all they used to send it.
+
 ## [5.22.0] - 2026-12-02
 
 **Signals: your companies on Hacker News.**

@@ -6,6 +6,7 @@
     openleads signals openings "gyms in Austin"    places new on the map this week
     openleads signals hiring                       new postings on your companies' job boards
     openleads signals news                         your companies on Hacker News
+    openleads signals digest --send                post new signals to Slack or Discord
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ def add_parser(sub) -> None:
                                     "the page or record it came from.")
     sg.add_argument("--json", action="store_true", help="print JSON")
     sg.add_argument("--limit", type=int, default=20, help="how many to show (default 20)")
-    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|new-sites|repos|news|draft>")
+    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|new-sites|repos|news|digest|draft>")
     st = acts.add_parser("stack", help="re-check your companies' websites for tool changes",
                          description="Fetch each company's homepage in your workspace and "
                                      "compare the tools on it with last time. The first "
@@ -63,6 +64,13 @@ def add_parser(sub) -> None:
                                      "counts.")
     nw.add_argument("domains", nargs="*",
                     help="only these domains (default: the companies due a look)")
+    dg = acts.add_parser("digest", help="post new signals to Slack, Discord, Teams or ntfy",
+                         description="Show the digest of signals that came in since the last "
+                                     "one, or post it with --send to notify_webhook. Scheduled "
+                                     "runs post one each morning on their own.")
+    dg.add_argument("--send", action="store_true", help="post it now")
+    dg.add_argument("--to", default="", metavar="URL",
+                    help="post to this webhook instead of notify_webhook")
     dr = acts.add_parser("draft", help="email the people saved at a signal's company",
                          description="Write emails to the people you've saved at the company "
                                      "behind a signal, each opening with what changed, and "
@@ -89,6 +97,8 @@ def cmd_signals(args) -> int:
             return _repos(db, args.domains)
         if args.sg_action == "news":
             return _news(db, args.domains)
+        if args.sg_action == "digest":
+            return _digest(db, args.send, args.to)
         if args.sg_action == "draft":
             return _draft(db, args.id, args.max_emails)
         return _list(db, args.limit, args.json)
@@ -188,6 +198,29 @@ def _news(db, domains) -> int:
     for r in signals.recent(db, limit=n, kind="news") if n else []:
         print(f"  {r['name']:<28} {r['title']}")
         print(ui.c(f"    {r['evidence']}", ui.FAINT))
+    return 0
+
+
+def _digest(db, send: bool, to: str) -> int:
+    from openleads import settings
+    from openleads.signals import digest
+    if send or to:
+        out = digest.send(db, url=to)
+        print(ui.c(out["message"], ui.GREEN if out["sent"] else ui.GREY))
+        return 0 if out["sent"] or not out["count"] else 1
+    rows = digest.pending(db)
+    if not rows:
+        print(ui.c("Nothing new since the last digest.", ui.GREY))
+        return 0
+    msg = digest.compose(rows)
+    print(ui.c(msg["title"], ui.GREEN))
+    print(msg["text"])
+    url = settings.get("notify_webhook") or ""
+    where = {"slack": "Slack", "discord": "Discord", "ntfy": "ntfy"}.get(digest.flavor(url), "")
+    hint = (f"Post it now with --send (to your {where + ' ' if where else ''}webhook)." if url else
+            "Set a webhook to get this each morning: "
+            "openleads config set notify_webhook <Slack or Discord webhook URL>")
+    print(ui.c(hint, ui.FAINT))
     return 0
 
 

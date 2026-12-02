@@ -72,7 +72,7 @@ openleads runs -n 100</code></pre><button class="codeblock__copy" type="button" 
   ✗ 2026-10-07T09:00:54  watcher    new-clinics        3.1s  URLError: network unreachable
   ✓ 2026-10-07T09:15:03  follow-ups default            0.4s  due 0 · sent 0</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
 <p>History lives in <code>~/.openleads/runs.jsonl</code>. When a run fails, the other jobs still run and you get told about it:</p>
-<ul><li>a desktop notification on macOS and Linux, and</li><li>a JSON <code>POST</code> to <code>notify_webhook</code>, if you set one. Slack, Discord, ntfy and Zapier webhooks all accept it:</li></ul>
+<ul><li>a desktop notification on macOS and Linux, and</li><li>a <code>POST</code> to <code>notify_webhook</code>, if you set one, shaped for Slack, Discord, Teams, ntfy or Zapier. The same webhook gets a morning digest of new <a href="signals.html#a-morning-digest-in-slack-or-discord">signals</a>:</li></ul>
 <div class="codeblock"><pre class="code"><code>openleads config set notify_webhook https://hooks.slack.com/services/…</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
 <h2 id="run-it-in-github-actions-instead" class="anchored"><a class="hlink" href="#run-it-in-github-actions-instead">#</a>Run it in GitHub Actions instead</h2>
 <p>If you'd rather not keep a laptop awake, the OpenLeads GitHub Action runs a search on GitHub's schedule and attaches the CSV to the run:</p>
@@ -82,7 +82,7 @@ jobs:
   leads:
     runs-on: ubuntu-latest
     steps:
-      - uses: Samyrrrrrr990/openleads@v5.22.0
+      - uses: Samyrrrrrr990/openleads@v5.23.0
         id: leads
         with: { query: &quot;marketing agencies in Miami&quot;, count: 50 }
       - uses: actions/upload-artifact@v4

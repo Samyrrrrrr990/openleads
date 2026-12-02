@@ -381,6 +381,25 @@ def signals_repos(db, p):
     return {"ok": True, **building.check(db, domains=p.get("domains") or None)}
 
 
+@route(GET, "/api/signals/digest")
+def signals_digest_preview(db, p):
+    """What the next digest would say, and where it would go."""
+    from openleads import settings
+    from openleads.signals import digest
+    rows = digest.pending(db)
+    url = settings.get("notify_webhook") or ""
+    return {"webhook": digest.flavor(url) if url else "", "on": bool(settings.get("signals_digest")),
+            "hour": int(settings.get("signals_digest_hour") or 0),
+            **(digest.compose(rows) if rows else {"title": "", "text": "", "count": 0})}
+
+
+@route(POST, "/api/signals/digest")
+def signals_digest_send(db, p):
+    """Post the digest now (to ``url`` if given, else notify_webhook)."""
+    from openleads.signals import digest
+    return {"ok": True, **digest.send(db, url=(p.get("url") or "").strip())}
+
+
 @route(POST, "/api/signals/news")
 def signals_news(db, p):
     """Ask Hacker News about the companies' sites: launches and front-page stories."""

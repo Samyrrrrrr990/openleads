@@ -232,7 +232,8 @@ a workspace company's own site. 5.17.0 put a Draft emails button on each signal,
 own domain (careers.acme.com), rather than every new domain on the internet, which is
 the noisy version. 5.19.0 added new public repos at the GitHub organization a
 company's homepage links to, and 5.22.0 added launches and front-page stories on
-Hacker News that link to a company's own site. Filings are next.
+Hacker News that link to a company's own site; 5.23.0 posts a morning digest of
+new signals to Slack or Discord. Filings are next.
 
 ---
 

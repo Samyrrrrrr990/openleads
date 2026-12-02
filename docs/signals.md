@@ -13,6 +13,7 @@ openleads signals hiring                       # new postings on their job board
 openleads signals new-sites                    # new names on their own domains
 openleads signals repos                        # new public repos on their GitHub
 openleads signals news                         # their launches and front-page stories on HN
+openleads signals digest --send                # post what's new to Slack or Discord
 openleads signals openings "gyms in Austin"    # places new on the map this week
 ```
 
@@ -210,12 +211,43 @@ when a new business opens, add them to list New openings
   site or repo (`openleads workflow new --from hiring-for-sales`).
 - Emails a workflow writes wait for your approval on Today, as always.
 
+## A morning digest in Slack or Discord
+
+Signals are worth most when you see them the morning they land. Give OpenLeads a
+webhook and scheduled runs post the new ones there once a day, each line a company,
+what changed, and its source link:
+
+```sh
+openleads config set notify_webhook https://hooks.slack.com/services/...
+openleads signals digest            # what the next one will say
+openleads signals digest --send     # post it now
+```
+
+```text
+OpenLeads: 3 new signals (Hiring 2, On Hacker News 1)
+- PostHog: Hiring: Account Executive, SDR and 2 more   source
+- Resend: Hiring: Solutions Engineer                    source
+- Vercel: On Hacker News: Show HN: Vercel Board (10 points)   source
+Draft emails from any of them in Today, or: openleads signals draft <#>
+```
+
+- Slack, Discord, Microsoft Teams, ntfy, Zapier, Make and n8n each get a message in
+  the shape they accept (Discord's needs `content`, ntfy's is plain text), and a
+  generic webhook also gets the signals as JSON under `signals`.
+- It goes out at 8 in the morning, this computer's time, or with the first scheduled
+  run after that (`openleads config set signals_digest_hour 7`), and only on a day
+  with something new. A post that fails keeps the signals for the next one.
+- In the app, People > Signals has the webhook box and a Send now button.
+- Off with `openleads config set signals_digest false`. The same webhook gets an alert
+  when a scheduled run fails.
+
 ## Where signals show up
 
 - **Today**, in a Signals panel with a Source link and a Draft emails button on each.
 - **People > Signals** in the app: every signal, filtered by kind, with Check now to
   look again without waiting for a scheduled run.
 - `openleads signals` in the terminal (`--json` for scripts).
+- Slack, Discord, Teams or ntfy, as a morning digest (above).
 - The `list_signals` tool for Claude, Cursor and other MCP clients.
 - Workflows with a Signal trigger (above): "when a company sets up a new site for
   careers, create a task", "when a company publishes a new repo, write an email", or

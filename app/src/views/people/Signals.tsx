@@ -1,12 +1,14 @@
-import { RefreshCwIcon } from "lucide-react";
+import { RefreshCwIcon, SendIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Body, ErrorNote, LoadingRows, Quiet } from "~/components/app/bits";
 import { PageHeader } from "~/components/shell/PageHeader";
 import { sectionOf } from "~/components/shell/sections";
 import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
 import { api } from "~/lib/api";
 import { href, navigate } from "~/lib/router";
+import { saveSettings } from "~/lib/setup";
 import { fail, toast } from "~/lib/toast";
 import { useApi } from "~/lib/use-api";
 import { cn } from "~/lib/utils";
@@ -97,6 +99,7 @@ export function SignalsPage({ kind }: { kind?: string }) {
           {KINDS.map((k) => tab(k.key, k.label, counts[k.key] ?? 0))}
         </nav>
         {res.error && <ErrorNote message={res.error} onRetry={() => void res.reload()} />}
+        <Digest />
         <div className="overflow-hidden rounded-xl border border-border bg-card">
           {!res.data && res.loading ? (
             <LoadingRows rows={6} />
@@ -130,5 +133,95 @@ export function SignalsPage({ kind }: { kind?: string }) {
         {current && rows.length > 0 && <p className="px-1 text-xs text-muted-foreground">From {current.how}.</p>}
       </Body>
     </>
+  );
+}
+
+interface DigestState {
+  webhook: string;
+  on: boolean;
+  hour: number;
+  count: number;
+}
+
+const WHERE: Record<string, string> = { slack: "Slack", discord: "Discord", ntfy: "ntfy", json: "your webhook" };
+
+function clock(hour: number): string {
+  const h = hour % 12 || 12;
+  return `${h}${hour < 12 ? "am" : "pm"}`;
+}
+
+/** The morning digest: new signals posted to Slack, Discord or any webhook. */
+function Digest() {
+  const res = useApi<DigestState>("/api/signals/digest");
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const d = res.data;
+  if (!d) return null;
+
+  const send = async () => {
+    setBusy(true);
+    try {
+      const out = await api.post<{ sent: boolean; message: string }>("/api/signals/digest", {});
+      toast(out.message, out.sent ? "default" : "error");
+      void res.reload();
+    } catch (e) {
+      fail(e);
+    }
+    setBusy(false);
+  };
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      const errors = await saveSettings({ notify_webhook: url.trim() });
+      if (errors.notify_webhook) toast(errors.notify_webhook, "error");
+      else {
+        setUrl("");
+        toast("Saved. New signals will go there each morning.");
+        void res.reload();
+      }
+    } catch (e) {
+      fail(e);
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-[13px] max-md:flex-col max-md:items-stretch">
+      <SendIcon className="size-4 shrink-0 text-muted-foreground max-md:hidden" aria-hidden />
+      {d.webhook ? (
+        <>
+          <p className="min-w-0 flex-1 text-muted-foreground">
+            {d.on ? (
+              <>
+                New signals go to {WHERE[d.webhook] ?? "your webhook"} each morning at {clock(d.hour)}, each with its source.
+              </>
+            ) : (
+              <>The morning digest is off (<code className="font-mono text-xs">openleads config set signals_digest true</code>).</>
+            )}{" "}
+            {d.count > 0 ? `${d.count} waiting for the next one.` : "Nothing new since the last one."}
+          </p>
+          <Button size="sm" variant="outline" disabled={busy || d.count === 0} onClick={send}>
+            {busy ? "Sending..." : "Send now"}
+          </Button>
+        </>
+      ) : (
+        <>
+          <p className="min-w-0 flex-1 text-muted-foreground">Get new signals in Slack or Discord each morning.</p>
+          <form
+            className="flex items-center gap-2 max-md:w-full"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (url.trim()) void save();
+            }}
+          >
+            <Input size="sm" className="w-72 max-md:flex-1" placeholder="Slack or Discord webhook URL" value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Webhook URL" />
+            <Button size="sm" variant="outline" type="submit" disabled={busy || !url.trim()}>
+              Save
+            </Button>
+          </form>
+        </>
+      )}
+    </div>
   );
 }

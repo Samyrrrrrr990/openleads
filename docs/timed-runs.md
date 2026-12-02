@@ -77,8 +77,9 @@ History lives in `~/.openleads/runs.jsonl`. When a run fails, the other jobs
 still run and you get told about it:
 
 - a desktop notification on macOS and Linux, and
-- a JSON `POST` to `notify_webhook`, if you set one. Slack, Discord, ntfy and
-  Zapier webhooks all accept it:
+- a `POST` to `notify_webhook`, if you set one, shaped for Slack, Discord, Teams,
+  ntfy or Zapier. The same webhook gets a morning digest of new
+  [signals](./signals.md#a-morning-digest-in-slack-or-discord):
 
 ```bash
 openleads config set notify_webhook https://hooks.slack.com/services/…
@@ -96,7 +97,7 @@ jobs:
   leads:
     runs-on: ubuntu-latest
     steps:
-      - uses: Samyrrrrrr990/openleads@v5.22.0
+      - uses: Samyrrrrrr990/openleads@v5.23.0
         id: leads
         with: { query: "marketing agencies in Miami", count: 50 }
       - uses: actions/upload-artifact@v4

@@ -14,7 +14,6 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -95,14 +94,8 @@ def notify(title: str, message: str) -> None:
     _desktop(title, message)
     url = settings.get("notify_webhook") or ""
     if url:
-        body = json.dumps({"text": f"{title}: {message}", "title": title,
-                           "message": message}).encode()
-        req = urllib.request.Request(url, data=body, method="POST",
-                                     headers={"Content-Type": "application/json"})
-        try:
-            urllib.request.urlopen(req, timeout=10).close()
-        except Exception:  # noqa: BLE001
-            pass
+        from openleads.signals.digest import post
+        post(url, title, message)
 
 
 def _desktop(title: str, message: str) -> None:

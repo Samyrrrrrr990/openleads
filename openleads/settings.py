@@ -111,6 +111,13 @@ SCHEMA: tuple[Setting, ...] = (
             "discover", "During scheduled runs, ask Hacker News' public search about your "
                         "companies' sites and add a signal when one of them launches or is "
                         "on the front page. A few companies an hour, each about daily."),
+    Setting("signals_digest", (), False, "bool", True,
+            "discover", "Once a morning, post the new signals to notify_webhook (Slack, "
+                        "Discord, Teams, ntfy or any webhook), each with its source link. "
+                        "Nothing is posted on a day with nothing new."),
+    Setting("signals_digest_hour", (), False, "int", 8,
+            "discover", "The hour (0-23, this computer's time) the signals digest goes out, "
+                        "or the first scheduled run after it."),
     Setting("commons_auto", (), False, "bool", True,
             "discover", "Refresh the Commons (open company email formats) once a week when a "
                         "search starts. It downloads the whole file, so it reveals nothing about "
@@ -211,8 +218,8 @@ SCHEMA: tuple[Setting, ...] = (
     Setting("webhook_url", ("OPENLEADS_WEBHOOK_URL",), False, "str", "",
             "integrations", "POST new leads/replies here as NDJSON (Zapier/Make/n8n)."),
     Setting("notify_webhook", ("OPENLEADS_NOTIFY_WEBHOOK",), False, "str", "",
-            "integrations", "POST a JSON alert here when a scheduled run fails "
-            "(Slack/Discord/ntfy webhook)."),
+            "integrations", "Slack, Discord, Teams or ntfy webhook: a morning digest of new "
+            "signals, and an alert when a scheduled run fails."),
     Setting("notion_token", ("NOTION_TOKEN",), True, "str", "",
             "integrations", "Notion integration token — enables export to a Notion database."),
     Setting("notion_database_id", ("NOTION_DATABASE_ID",), False, "str", "",
