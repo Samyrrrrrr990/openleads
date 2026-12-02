@@ -6,14 +6,14 @@ import { Button } from "~/components/ui/button";
 import { api } from "~/lib/api";
 import { setCounts } from "~/lib/counts";
 import { ago } from "~/lib/format";
-import { classic } from "~/lib/router";
+import { classic, href } from "~/lib/router";
 import { fail, toast } from "~/lib/toast";
 import type { Counts } from "~/lib/types";
 import { useApi } from "~/lib/use-api";
 
 import { notifyChanged } from "./useAsk";
 
-interface Signal {
+export interface Signal {
   id: number;
   kind: "stack" | "opening" | "hiring" | "launch" | "building" | string;
   domain: string;
@@ -74,7 +74,54 @@ function DraftButton({ s, onDone }: { s: Signal; onDone: () => void }) {
   );
 }
 
-const ICON = { opening: MapPinIcon, hiring: BriefcaseIcon, launch: GlobeIcon, building: GitBranchIcon } as Record<string, typeof LayersIcon>;
+export const ICON = { opening: MapPinIcon, hiring: BriefcaseIcon, launch: GlobeIcon, building: GitBranchIcon } as Record<string, typeof LayersIcon>;
+
+/** One signal: what changed, at which company, when, and what you can do about it. */
+export function SignalRow({ s, onChanged }: { s: Signal; onChanged: () => void }) {
+  const Icon = ICON[s.kind] ?? LayersIcon;
+  const who = s.kind === "opening" ? s.detail.address || s.label : s.name;
+  const roles = s.kind === "hiring" && s.detail.count ? ` · ${s.detail.count === 1 ? "1 new role" : `${s.detail.count} new roles`}` : "";
+  const drafts = s.kind !== "opening" && !!s.domain;
+  return (
+    <Row className="items-start">
+      <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-muted-foreground">
+        <Icon className="size-3.5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[13px] leading-5 font-medium">{s.title}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {s.kind !== "opening" && s.domain ? (
+            <a className="hover:text-foreground hover:underline" href={classic("people", `companies/${encodeURIComponent(s.domain)}`)}>
+              {who}
+            </a>
+          ) : (
+            who
+          )}
+          {roles}
+          {" · "}
+          {ago(s.ts)}
+        </p>
+        {(drafts || s.evidence) && (
+          <div className="mt-2 flex items-center gap-3">
+            {drafts && <DraftButton s={s} onDone={onChanged} />}
+            {s.evidence && (
+              <a
+                className="inline-flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground max-md:text-sm"
+                href={s.evidence}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={`Where this came from: ${s.evidence}`}
+              >
+                Source
+                <ArrowUpRightIcon className="size-3" />
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </Row>
+  );
+}
 
 /** What changed lately (a company's tools, job board, new sites or repos, a place new on the map), each with its source. */
 export function Signals() {
@@ -87,52 +134,18 @@ export function Signals() {
   }, [unseen]);
   if (!rows.length) return null;
   return (
-    <Panel title="Signals" count={unseen || undefined}>
-      {rows.map((s) => {
-        const Icon = ICON[s.kind] ?? LayersIcon;
-        const who = s.kind === "opening" ? s.detail.address || s.label : s.name;
-        const roles = s.kind === "hiring" && s.detail.count ? ` · ${s.detail.count === 1 ? "1 new role" : `${s.detail.count} new roles`}` : "";
-        const drafts = s.kind !== "opening" && !!s.domain;
-        return (
-          <Row key={s.id} className="items-start">
-            <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-muted-foreground">
-              <Icon className="size-3.5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] leading-5 font-medium">{s.title}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {s.kind !== "opening" && s.domain ? (
-                  <a className="hover:text-foreground hover:underline" href={classic("people", `companies/${encodeURIComponent(s.domain)}`)}>
-                    {who}
-                  </a>
-                ) : (
-                  who
-                )}
-                {roles}
-                {" · "}
-                {ago(s.ts)}
-              </p>
-              {(drafts || s.evidence) && (
-                <div className="mt-2 flex items-center gap-3">
-                  {drafts && <DraftButton s={s} onDone={() => void res.reload()} />}
-                  {s.evidence && (
-                    <a
-                      className="inline-flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground max-md:text-sm"
-                      href={s.evidence}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      aria-label={`Where this came from: ${s.evidence}`}
-                    >
-                      Source
-                      <ArrowUpRightIcon className="size-3" />
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </Row>
-        );
-      })}
+    <Panel
+      title="Signals"
+      count={unseen || undefined}
+      action={
+        <a className="text-xs text-muted-foreground hover:text-foreground" href={href("people", "signals")}>
+          See all
+        </a>
+      }
+    >
+      {rows.map((s) => (
+        <SignalRow key={s.id} s={s} onChanged={() => void res.reload()} />
+      ))}
     </Panel>
   );
 }

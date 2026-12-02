@@ -17,6 +17,7 @@ import { Sites } from "~/views/sites/Sites";
 import { Companies } from "~/views/people/Companies";
 import { Lists } from "~/views/people/Lists";
 import { People } from "~/views/people/People";
+import { SignalsPage } from "~/views/people/Signals";
 import { Activity, Deals, Tasks } from "~/views/pipeline/Pipeline";
 import { Ask } from "~/views/ask/Ask";
 import { Analytics } from "~/views/pipeline/Analytics";
@@ -49,6 +50,8 @@ function Screen() {
       return <Companies />;
     case "people/lists":
       return <Lists open={arg} person={route.rest[2]} />;
+    case "people/signals":
+      return <SignalsPage kind={arg} />;
     case "outreach/approvals":
       return <Approvals />;
     case "outreach/sequences":

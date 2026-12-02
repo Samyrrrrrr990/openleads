@@ -40,6 +40,7 @@ export const SECTIONS: Section[] = [
       { key: "people", label: "People" },
       { key: "companies", label: "Companies" },
       { key: "lists", label: "Lists" },
+      { key: "signals", label: "Signals" },
       { key: "find", label: "Find people", classic: "prospect" },
       { key: "import", label: "Import & enrich", classic: "import" },
       { key: "health", label: "Data health", classic: "health" },

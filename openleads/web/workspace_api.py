@@ -323,7 +323,9 @@ def signals_recent(db, p):
     waiting = act.waiting_by_signal(db)
     for r in rows:
         r["drafts_waiting"] = waiting.get(r["id"], 0)
-    return {"signals": rows, "unseen": signals.unseen(db)}
+    counts = {r["kind"]: r["n"] for r in db.query("SELECT kind, COUNT(*) AS n FROM signals "
+                                                  "GROUP BY kind")}
+    return {"signals": rows, "unseen": signals.unseen(db), "counts": counts}
 
 
 @route(POST, "/api/signals/draft")

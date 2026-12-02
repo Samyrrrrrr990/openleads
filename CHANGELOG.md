@@ -6,6 +6,19 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.20.0] - 2026-12-02
+
+**A Signals page in the app.**
+
+- **People > Signals** lists every signal, not just Today's five newest, with tabs for
+  each kind (Hiring, New sites, New repos, Stack changes, New on the map) and how many
+  of each there are. Every row has its Source link and Draft emails button.
+- **Check now** looks again without waiting for a scheduled run: all four company
+  checks from All, or just the one for the tab you're on. It says how many new signals
+  it found, and when a free lookup limit stopped it early.
+- Today's Signals panel gains a See all link.
+- `GET /api/signals` now also returns how many signals there are of each kind.
+
 ## [5.19.0] - 2026-12-02
 
 **Signals: new public repos.**

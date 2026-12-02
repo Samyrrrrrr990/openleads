@@ -180,6 +180,8 @@ when a new business opens, add them to list New openings
 ## Where signals show up
 
 - **Today**, in a Signals panel with a Source link and a Draft emails button on each.
+- **People > Signals** in the app: every signal, filtered by kind, with Check now to
+  look again without waiting for a scheduled run.
 - `openleads signals` in the terminal (`--json` for scripts).
 - The `list_signals` tool for Claude, Cursor and other MCP clients.
 - Workflows with a Signal trigger (above): "when a company sets up a new site for

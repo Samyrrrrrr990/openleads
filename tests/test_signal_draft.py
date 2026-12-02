@@ -120,3 +120,12 @@ def test_a_signal_with_only_its_sales_roles_still_names_the_role(db):
     act.draft(db, sid, limit=1, now=T0)
     [w] = drafts.waiting(db)
     assert "Account Executive" in w["body"]
+
+
+def test_the_signals_list_counts_each_kind(db):
+    from openleads.web import workspace_api
+    sig(db)
+    sig(db, kind="stack", domain="beta.com", added=["Crisp"])
+    out = workspace_api.signals_recent(db, {"kind": "stack"})
+    assert out["counts"] == {"hiring": 1, "stack": 1}
+    assert [r["kind"] for r in out["signals"]] == ["stack"]
