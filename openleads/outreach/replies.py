@@ -161,13 +161,24 @@ def record(db, email: str, subject: str, body: str, message_id: str, received: f
     if category in ("needs_you", "not_interested"):
         _escalate(subject, body, data)
         category = data["category"]
+    # Someone who calls the email spam or unsolicited never gets another one. Only a
+    # person's reply counts: a bounce that says "rejected as spam" is a mail server.
+    words = complaint_words(subject, body) if category in HUMAN else []
+    if words:
+        data["complaint"] = words
+        if category in ("needs_you", "not_interested") and not data.get("escalated"):
+            category = data["category"] = "unsubscribe"
     if category == "needs_you":
         _suggest_receipt(db, email, body, data)
     activity.log(db, "contact", email, "reply", data["snippet"] or subject or "", data,
                  ts=float(received))
-    _note_complaint(db, email, subject, body)
+    if words:
+        _note_complaint(db, email, words)
     if category == "unsubscribe":
-        db.suppress(email, "asked to unsubscribe")
+        db.suppress(email, "called the email spam or unsolicited" if words
+                    else "asked to unsubscribe")
+    elif words and category != "erase":
+        db.suppress(email, "called the email spam or unsolicited")
     if category == "erase":
         _ask_to_erase(db, email)
     if category != "needs_you":
@@ -181,19 +192,27 @@ _COMPLAINT = ("spam", "spamming", "spammer", "spammy", "unsolicited", "report yo
               "didn't consent", "never consented", "harassment", "harassing")
 
 
+HUMAN = ("needs_you", "not_interested", "unsubscribe", "erase")
+# "Found you in my spam folder" is not a complaint, and can be a hot lead.
+_NOT_A_COMPLAINT = re.compile(
+    r"\b(?:in|to|into|from|out of|via|through)\s+(?:my|the|your|our|their)?\s*(?:spam|junk)"
+    r"(?:\s+(?:folder|box|filters?|tab|bin))?\b|\b(?:spam|junk)\s+(?:folder|box|filters?|tab|bin)\b"
+    r"|\bnot\s+(?:a\s+)?spam\b", re.I)
+
+
 def complaint_words(subject: str, body: str) -> list:
     """Words in the new part of a reply that call the email spam or unsolicited."""
     from openleads.autopilot.constitution import mentions
-    return mentions(f"{subject}\n{new_text(body)}", _COMPLAINT)
+    subject = re.sub(r"^\s*(?:re|fwd?)\s*:\s*", "", subject or "", flags=re.I)
+    text = _NOT_A_COMPLAINT.sub(" ", f"{subject}\n{new_text(body)}")
+    return mentions(text, _COMPLAINT)
 
 
-def _note_complaint(db, email: str, subject: str, body: str) -> None:
+def _note_complaint(db, email: str, words: list) -> None:
     """A complaint goes in the ledger, where an erase can blank who but not that."""
-    words = complaint_words(re.sub(r"^\s*(?:re|fwd?)\s*:\s*", "", subject or "", flags=re.I), body)
-    if words:
-        from openleads.autopilot import ledger
-        ledger.append(db, "complaint", "a reply said: " + ", ".join(words),
-                      {"email": email, "words": words})
+    from openleads.autopilot import ledger
+    ledger.append(db, "complaint", "a reply said: " + ", ".join(words),
+                  {"email": email, "words": words})
 
 
 def _escalate(subject: str, body: str, data: dict) -> None:

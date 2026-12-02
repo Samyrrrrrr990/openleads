@@ -84,7 +84,9 @@ every email forever. `[autonomy]` sits between the two:
 
 A complaint is a reply whose new text calls the email spam, unsolicited or harassment,
 or says the person never signed up or consented. It's caught when replies are read
-(IMAP), even if the same reply also unsubscribes. Sends and complaints are counted
+(IMAP), even if the same reply also unsubscribes, and the person is never emailed
+again. A person's reply counts; a bounce that says "rejected as spam" doesn't, and
+neither does "found you in my spam folder". Sends and complaints are counted
 from the ledger, not the contact list, so erasing the person who complained blanks
 who it was but keeps that it happened.
 

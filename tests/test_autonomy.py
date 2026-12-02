@@ -213,3 +213,42 @@ def test_a_complaint_while_proposing_restarts_the_record(db, law):
     assert autonomy_entries(db)[-1].startswith("restarted: 1 complaint")
     sends(db, 3, at=T0 + 200)
     assert autonomy.level(db, now=T0 + 300) == "send"          # it can still be earned
+
+
+@pytest.mark.parametrize("body,complaint", [
+    ("Found this in my spam folder, but yes, keen to chat!", False),
+    ("It went to spam, not spam though, happy to talk.", False),
+    ("Your email landed in junk. What's the price?", False),
+    ("Please stop, this is unsolicited.", True),
+    ("This is spam.", True),
+])
+def test_spam_folders_are_not_complaints(db, body, complaint):
+    assert bool(replies.complaint_words("Re: hi", body)) is complaint
+
+
+def test_someone_who_complains_is_never_emailed_again(db):
+    replies.record(db, "p1@x.example", "Re: hello", "Please stop, this is unsolicited.",
+                   "<m1@x>", T0)
+    assert db.is_suppressed("p1@x.example")
+    row = db.query_one("SELECT data FROM activity WHERE kind='reply' AND ref='p1@x.example'")
+    import json
+    data = json.loads(row["data"])
+    assert data["category"] == "unsubscribe" and data["complaint"] == ["unsolicited"]
+
+
+def test_a_complaint_that_also_escalates_still_reaches_you(db, law):
+    law(LAW + '\n[escalate]\nreplies_mentioning = ["lawyer"]\n')
+    replies.record(db, "p2@x.example", "Re: hello", "This is spam. My lawyer will hear of it.",
+                   "<m2@x>", T0)
+    assert db.is_suppressed("p2@x.example")
+    import json
+    data = json.loads(db.query_one("SELECT data FROM activity WHERE kind='reply' "
+                                   "AND ref='p2@x.example'")["data"])
+    assert data["category"] == "needs_you"
+
+
+def test_a_bounce_that_says_spam_is_not_a_complaint(db):
+    replies.record(db, "p3@x.example", "Undelivered Mail Returned to Sender",
+                   "550 5.7.1 Message rejected as spam by the recipient's server.",
+                   "<m3@x>", T0, from_header="MAILER-DAEMON@mx.example")
+    assert db.scalar("SELECT COUNT(*) FROM ledger WHERE action='complaint'") == 0

@@ -324,7 +324,7 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.15.0
+- uses: Samyrrrrrr990/openleads@v5.15.1
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 

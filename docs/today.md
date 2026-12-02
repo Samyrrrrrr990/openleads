@@ -79,7 +79,8 @@ were already sending, so an upgrade never pauses a running campaign.
 When IMAP is set up, `openleads inbox` (and every scheduled run) keeps each reply on
 the contact's timeline and sorts it: needs you, not interested, unsubscribe, out of
 office, or bounce. Only "needs you" shows in Today. An unsubscribe request suppresses
-the address. A reply stops waiting once you've answered it (OpenLeads sees your reply
+the address, and so does a reply that calls the email spam or unsolicited ("found you
+in my spam folder" doesn't count). A reply stops waiting once you've answered it (OpenLeads sees your reply
 in the Sent folder, or a later email to that person), marked it done, or snoozed it.
 
 ## From an assistant

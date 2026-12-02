@@ -6,6 +6,17 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.15.1] - 2026-12-02
+
+**Fixed**
+
+- A reply that calls your email spam or unsolicited now suppresses the address, so
+  that person is never emailed again, and it no longer waits under *Replies to
+  answer* unless it also mentions an escalation word.
+- "Found you in my spam folder" and "not spam" no longer count as complaints (in
+  5.14.0 they restarted the autonomy record), and neither does a bounce that says
+  "rejected as spam": only a person's reply can be a complaint.
+
 ## [5.15.0] - 2026-12-02
 
 **Autopilot: each agent gets only the tools its scope allows.**
