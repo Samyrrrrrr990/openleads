@@ -22,8 +22,10 @@ It runs on your machine, with no API keys and nothing to pay.
 [Roadmap](./ROADMAP.md) &nbsp;|&nbsp;
 [Changelog](./CHANGELOG.md)
 
-**New in 5.6:** Sites builds a website for a lead with your Claude subscription, warm-up
-starts when you connect a mailbox, and you can describe a workflow in a sentence.
+**New:** [Signals](./docs/signals.md) tell you who just changed (new roles, a new
+tool on their site, a place new on the map) and can start a workflow.
+[Autopilot](./docs/autopilot.md) lets an AI agent send inside a constitution it can't
+talk its way past, with autonomy it earns and a ledger that proves what it did.
 
 </div>
 
@@ -63,6 +65,8 @@ Emails wait for your yes in [Today](./docs/today.md) unless you add `--live`.
 | Workflow automation | workflows you describe in a sentence or wire on a canvas, with test runs that never send |
 | A CRM for outbound | people, companies, lists, tasks, a deal pipeline and ICP fit scoring |
 | An AI writer | the Claude or ChatGPT subscription you already have, with a check that nothing is invented |
+| Intent data | [signals](./docs/signals.md): new roles on a company's job board or on Hacker News, a changed tool stack, new places on the map, each linked to its source |
+| An AI SDR you have to trust | [Autopilot](./docs/autopilot.md): limits in a file the engine enforces, autonomy earned from a clean record, a hash-chained ledger |
 
 No account, no API keys and no telemetry. Your leads stay in a SQLite file in
 `~/.openleads`.
