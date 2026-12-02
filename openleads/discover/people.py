@@ -232,6 +232,33 @@ def _visible_lines(html_text: str) -> list[str]:
     return [ln for ln in lines if ln]
 
 
+# Section headings. People listed under an investor or advisor heading belong to other
+# companies ("Guillermo Rauch, Vercel Founder" on a startup's /about), so they're
+# skipped until a heading brings the page back to its own people.
+_OUTSIDE_RE = re.compile(r"\b(?:investors?|backers?|backed by|funded by|supported by|angels?|"
+                         r"advis[eo]rs?|advisory board|board of directors|board members?|"
+                         r"mentors?|customers|clients|testimonials?)\b", re.I)
+_OWN_RE = re.compile(r"\b(?:team|leadership|people|founders?|founding|staff|management|"
+                     r"employees|executives?|meet (?:us|the)|who we are|our crew)\b", re.I)
+
+
+def _outside_flags(lines: list[str]) -> list[bool]:
+    """For each line: is it inside an investor/advisor section? A heading is a short
+    line (five words at most) with no sentence punctuation, and not the line right
+    after a person's name, which is their title ("Infinitus Founder")."""
+    out, outside, after_name = [], False, False
+    for ln in lines:
+        heading = (not after_name and len(ln.split()) <= 5
+                   and not re.search(r"[.!?,:;]$|\d", ln))
+        after_name = looks_like_person_name(ln, strict=True)
+        if heading and _OUTSIDE_RE.search(ln):
+            outside = True
+        elif heading and _OWN_RE.search(ln):
+            outside = False
+        out.append(outside)
+    return out
+
+
 def extract_people(html_text: str, limit: int = 40) -> list[dict]:
     """Extract ``[{name, title}]`` from a team/about page (pure / network-free)."""
     people: list[dict] = []
@@ -253,14 +280,17 @@ def extract_people(html_text: str, limit: int = 40) -> list[dict]:
         add(p["name"], p["title"], strict=False)   # structured data: trust the type
 
     lines = _visible_lines(html_text)
+    outside = _outside_flags(lines)
     # Inline "Name — Title" on a single line.
-    for ln in lines:
+    for i, ln in enumerate(lines):
+        if outside[i]:
+            continue
         for m in _INLINE_RE.finditer(ln):
             if _is_title(m.group(2)):
                 add(m.group(1), m.group(2))
     # Adjacent lines: a name line followed within 2 lines by a title line.
     for i, ln in enumerate(lines):
-        if looks_like_person_name(ln, strict=True):
+        if not outside[i] and looks_like_person_name(ln, strict=True):
             for j in range(i + 1, min(i + 3, len(lines))):
                 if _is_title(lines[j]):
                     add(ln, lines[j])

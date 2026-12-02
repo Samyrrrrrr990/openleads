@@ -32,6 +32,12 @@ ROLE_LOCALS = {
     "help", "billing", "careers", "jobs", "press", "media", "noreply", "no-reply",
     "webmaster", "postmaster", "abuse", "marketing", "hr", "legal", "accounts",
     "enquiries", "inquiries", "general", "mail", "newsletter", "notifications",
+    # Shared mailboxes a team page or security.txt publishes: none is a person.
+    "security", "privacy", "dpo", "gdpr", "compliance", "founders", "investors",
+    "partners", "partnerships", "sponsors", "bookings", "booking", "reservations",
+    "appointments", "orders", "feedback", "recruiting", "talent", "finance",
+    "payments", "invoices", "accounting", "community", "events", "hostmaster",
+    "reception", "frontdesk", "customerservice", "editorial", "membership",
 }
 
 # Free / personal mailbox providers: a local-part shape there tells us nothing

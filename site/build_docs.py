@@ -45,6 +45,7 @@ NAV = [
         ("outreach-txt", "outreach.txt", "The file where a company says how it wants to be contacted, and how OpenLeads follows it."),
         ("glass-box", "Glass Box", "How every cold email says how the address was found, the receipt, erase, and One Unsubscribe."),
         ("one-unsubscribe", "One Unsubscribe format", "The static-file format for a shared opt-out list that never learns who's being checked."),
+        ("commons", "The Commons", "The open dataset of company email formats: what's in it, the rules that keep it anonymous, and how to use it."),
         ("deliverability", "Deliverability", "The seven-signal engine that decides what is safe to send."),
         ("sending", "Sending", "Connect a mailbox, warm up with seed inboxes, and send without burning your domain."),
         ("timed-runs", "Timed runs", "Cron and weekday schedules for searches and campaigns."),
@@ -75,12 +76,15 @@ def _map_url(url: str) -> str:
     path, _, frag = url.partition("#")
     frag = f"#{frag}" if frag else ""
     base = path.rsplit("/", 1)[-1]
-    if path.endswith(".md"):
+    up = path.startswith("../")             # docs/ links to a file at the repo root
+    if path.endswith(".md") and not up:
         stem = base[:-3]
         if stem in SLUGS:
             return f"{stem}.html{frag}"
         return f"{REPO}/blob/main/docs/{base}{frag}"
-    clean = path.lstrip("./").lstrip("../").replace("../", "")
+    clean = path
+    while clean.startswith(("./", "../")):
+        clean = clean.split("/", 1)[1]
     return f"{REPO}/blob/main/{clean}{frag}" if clean else url
 
 
