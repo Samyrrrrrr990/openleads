@@ -90,6 +90,26 @@ server, SPF and DMARC, disposable/role/free-mail lists, Gravatar, published
 addresses, learned company patterns, and SMTP with catch-all detection when port 25
 is open. [How the scoring works](./docs/deliverability.md).
 
+## Companies can say no, and it listens
+
+A company can publish an [`outreach.txt`](./docs/outreach-txt.md): one text file that
+says whether it takes cold email, where cold email should go, and what it's shopping
+for. OpenLeads reads it for every company it finds and follows it for every email it
+sends. There's no setting to turn that off.
+
+```text
+# acme.com/.well-known/outreach.txt
+Policy: ask-first
+Contact: mailto:vendors@acme.com
+Wanted: payroll software
+Unwanted: SEO
+```
+
+Email to jane@acme.com is held and the panel offers vendors@acme.com instead. If your
+pitch is payroll software, Acme ranks higher and the draft may say they're looking.
+[Write one for your company](https://samyrrrrrr990.github.io/openleads/outreach-txt/)
+or check one with `openleads outreach-txt check acme.com`.
+
 ## Measured against live data every night
 
 Unit tests can't tell you whether "dentists in Austin" returns dentists, so a GitHub
@@ -237,7 +257,7 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.6.2
+- uses: Samyrrrrrr990/openleads@v5.7.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -247,8 +267,9 @@ Five things no open-source tool does yet, in the order we plan to build them. Th
 [roadmap](./ROADMAP.md) has the design for each, and every one has an
 [RFC issue](https://github.com/Samyrrrrrr990/openleads/issues?q=label%3Arfc) open for argument.
 
-1. **`outreach.txt`.** A file at `/.well-known/outreach.txt` where a company says how it
-   wants to be contacted and what it's shopping for. OpenLeads honors it by default.
+1. **`outreach.txt`** (shipped in 5.7.0). A file at `/.well-known/outreach.txt` where a
+   company says how it wants to be contacted and what it's shopping for. OpenLeads
+   honors it by default.
 2. **Glass Box.** Every email links to a receipt of how the address was found and why,
    and one unsubscribe stops every OpenLeads sender at once.
 3. **The Commons.** An open, community-owned dataset of company email formats and real

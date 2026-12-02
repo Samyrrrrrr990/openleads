@@ -6,6 +6,42 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.7.0] - 2026-12-02
+
+**Companies can say how they want to be reached, and OpenLeads listens.**
+
+### outreach.txt
+- A company can publish a plain text file at `/.well-known/outreach.txt` that says
+  whether it takes cold email (`open`, `ask-first` or `no-cold-email`), where cold
+  email should go, what it's shopping for, what nobody should pitch, and how often
+  one sender may write. The spec is in [docs/outreach-txt.md](docs/outreach-txt.md).
+- OpenLeads reads the file for every company it finds and follows it for every cold
+  email it sends, previews included. There's no setting to turn that off.
+  - `no-cold-email` holds every cold email to that domain.
+  - A `Contact:` address gets the cold email. Mail to anyone else there is held, and
+    the person's panel offers to add that address in one click.
+  - `Unwanted:` topics hold a pitch that mentions them.
+  - `ask-first` allows one short email per person and no follow-ups until they reply.
+  - `Frequency:` counts across the whole company, the current batch included. A
+    sequence waits for the limit instead of giving up.
+  - Once someone replies, their file no longer applies to the conversation.
+- `Wanted:` is the strongest intent signal there is. A company whose Wanted list
+  matches your pitch gets up to 15 more fit points, the writer may say so in the
+  opener, and People can filter for them ("Wants what you sell").
+- The person panel shows the file and what it means for that person, with a
+  **Check again** button. Held emails say why on the timeline and in Today.
+- `openleads outreach-txt check acme.com` reads and validates a live file (or
+  `--file` for one on disk). `openleads outreach-txt new` writes one for your own
+  company, interactively or from options.
+- The MCP server has a read-only `check_outreach_txt` tool, so an agent can ask "may
+  I email this person, about this?" before it writes anything.
+- A page to write and check a file in the browser:
+  [samyrrrrrr990.github.io/openleads/outreach-txt](https://samyrrrrrr990.github.io/openleads/outreach-txt/).
+  Nothing typed there leaves the page.
+- Lookups fail open: a site that can't be reached is treated as having no file and
+  tried again later. Missing files are remembered for three days. Redirects must stay
+  on the same site.
+
 ## [5.6.2] - 2026-12-01
 
 **The GitHub Action works again, and the roadmap is public.**

@@ -12,7 +12,7 @@ project that has no database to protect and nothing to gain from more email.
 
 | | Feature | In one line | Builds on |
 |---|---|---|---|
-| 1 | [`outreach.txt`](#1-outreachtxt-robotstxt-for-cold-email) | Companies say how they want to be contacted, and what they're looking for. Senders listen. | `emails/groundtruth.py` (already reads `security.txt`), suppression, the pre-send hook |
+| 1 | [`outreach.txt`](#1-outreachtxt-robotstxt-for-cold-email) **(shipped in 5.7.0)** | Companies say how they want to be contacted, and what they're looking for. Senders listen. | `emails/groundtruth.py` (already reads `security.txt`), suppression, the pre-send hook |
 | 2 | [Glass Box](#2-glass-box-receipts-and-one-unsubscribe) | Every email links to a receipt of how you were found, and one unsubscribe stops every OpenLeads sender. | evidence labels, `workspace/scoring.explain`, `sites.py` publishing, List-Unsubscribe |
 | 3 | [The Commons](#3-the-commons-an-open-data-layer-for-sales) | An open, community-owned dataset of company email formats and real cold-email outcomes. | `emails/patterns.py`, the `patterns` table, the nightly benchmark |
 | 4 | [Signals](#4-signals-the-public-internets-changelog) | The public internet's changelog as free intent data: new sites, stack changes, hires, filings. | sources, `watch`, workflow triggers, `insights/techstack.py` |
@@ -73,8 +73,13 @@ Senders get higher reply rates and a written record that they respected a stated
 preference. When buyers have agents, the `Agent:` line lets two agents settle "is
 this relevant?" before a person reads anything.
 
-**First step:** the spec as a short document, a parser with tests, and OpenLeads
-honoring `Policy` and `Contact`.
+**Status: shipped in 5.7.0.** The [spec](./docs/outreach-txt.md) (draft 1), the
+parser, enforcement on every cold email (`Policy`, `Contact`, `Unwanted`,
+`Frequency`, ask-first), `Wanted` in the fit score, the writer and a People filter,
+`openleads outreach-txt check` and `new`, the `check_outreach_txt` MCP tool, and a
+[generator and checker](https://samyrrrrrr990.github.io/openleads/outreach-txt/) on the
+site. Still to do: the `Agent:` handshake, a GitHub Action that lints the file, the
+weekly adoption count, and the IANA registration.
 
 ---
 
@@ -271,8 +276,9 @@ for the design discussion. The fastest ways to help:
 - Argue with the design in the RFC issues, especially on privacy and abuse.
 - Write a signal or a source. Each one is a single Python file
   ([guide](./docs/sources.md)).
-- Publish an `outreach.txt` for your own company once the spec lands, and tell us what
-  was missing.
+- Publish an `outreach.txt` for your own company
+  ([generator](https://samyrrrrrr990.github.io/openleads/outreach-txt/)), and tell us
+  what was missing.
 
 If you want to follow along, star or watch the repository. Releases and RFC updates
 are posted there first.
