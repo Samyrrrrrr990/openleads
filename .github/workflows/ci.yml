@@ -132,6 +132,24 @@ jobs:
       - run: python -c "from openleads.automate import scheduler as s; print(s.schtasks_args(None)); print(s.cron_line(None))"
       - run: node --check npm/bin/openleads.js
 
+  action:
+    name: GitHub Action (from this checkout)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run the action the way a user's workflow does
+        id: leads
+        uses: ./
+        with:
+          query: emails at stripe.com
+          count: "1"
+          budget: "30"
+          output: leads.json
+      - name: The action set its outputs
+        run: |
+          test "${{ steps.leads.outputs.file }}" = leads.json
+          echo "found ${{ steps.leads.outputs.count }} lead(s)"
+
   app:
     name: App (typecheck, tests, build)
     runs-on: ubuntu-latest
