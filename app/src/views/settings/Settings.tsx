@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, type LucideIcon } from "lucide-react";
 
 import { Body, ErrorNote, LoadingRows, Panel, Row } from "~/components/app/bits";
@@ -5,10 +6,11 @@ import { PageHeader } from "~/components/shell/PageHeader";
 import { sectionOf } from "~/components/shell/sections";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
-import { plural } from "~/lib/format";
+import { ago, plural } from "~/lib/format";
 import { href } from "~/lib/router";
 import { PROVIDER_NAME, refreshSetup, switchModel, useSetup } from "~/lib/setup";
 import { fail, toast } from "~/lib/toast";
+import { api } from "~/lib/api";
 import { useApi } from "~/lib/use-api";
 import { cn } from "~/lib/utils";
 
@@ -97,8 +99,38 @@ function Lines({ title, lines }: { title: string; lines: Line[] }) {
   );
 }
 
+interface Commons {
+  formats: number;
+  domains: number;
+  pulled: string;
+}
+
+/** The Commons line: shared company email formats, and a button to fetch them. */
+function commonsLine(c: Commons | null, pulling: boolean, pull: () => void): Line | null {
+  if (!c) return null;
+  const when = c.pulled ? ago(new Date(c.pulled.replace(" ", "T")).getTime() / 1000) : "";
+  const run = { label: pulling ? "Getting it..." : c.formats ? "Update" : "Get it", to: "", run: pull };
+  if (!c.formats && c.pulled)
+    return { key: "commons", state: "ok", title: "Shared email formats: none yet", detail: `The Commons has no formats for any company yet. OpenLeads checked ${when} and looks again every week.`, link: run };
+  return c.formats
+    ? { key: "commons", state: "ok", title: `Shared email formats: ${plural(c.domains, "company", "companies")}`, detail: `From the Commons, updated ${when}. When OpenLeads hasn't seen anyone at a company, it builds the address from the format others saw there.`, link: run }
+    : { key: "commons", state: "todo", title: "Shared email formats: not downloaded", detail: "The Commons is an open list of company email formats (no names or addresses). With it, more addresses are built from a format someone actually saw.", link: run };
+}
+
 export function Doctor() {
   const res = useApi<{ checks: Check[] }>("/api/doctor");
+  const commons = useApi<Commons>("/api/commons");
+  const [pulling, setPulling] = useState(false);
+  const pull = () => {
+    setPulling(true);
+    void api.post<Commons>("/api/commons/pull")
+      .then((r) => {
+        toast(`Got ${plural(r.formats, "format", "formats")} from the Commons`);
+        void commons.reload();
+      })
+      .catch((e: unknown) => fail(e instanceof Error ? e.message : String(e)))
+      .finally(() => setPulling(false));
+  };
   const setup = useSetup();
   const checks = res.data?.checks ?? [];
   const ready = !!res.data && setup.loaded;
@@ -135,7 +167,8 @@ export function Doctor() {
       ? { key: "gh", state: "ok", title: "GitHub token: saved", detail: "Developer searches can run longer." }
       : { key: "gh", state: "todo", title: "GitHub token: not added", detail: "Developer searches work without one. A token lets them run longer before GitHub slows them down.", link: { label: "Add", to: href("settings", "connections", "search") } },
   ];
-  const net = network(checks);
+  const shared = commonsLine(commons.data ?? null, pulling, pull);
+  const net = [...network(checks), ...(shared ? [shared] : [])];
   const all = [...connections, ...net];
   const bad = all.filter((l) => l.state === "bad").length;
   const todo = all.filter((l) => l.state === "todo").length;

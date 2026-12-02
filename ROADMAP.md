@@ -14,7 +14,7 @@ project that has no database to protect and nothing to gain from more email.
 |---|---|---|---|
 | 1 | [`outreach.txt`](#1-outreachtxt-robotstxt-for-cold-email) **(shipped in 5.7.0)** | Companies say how they want to be contacted, and what they're looking for. Senders listen. | `emails/groundtruth.py` (already reads `security.txt`), suppression, the pre-send hook |
 | 2 | [Glass Box](#2-glass-box-receipts-and-one-unsubscribe) **(shipped in 5.8.0)** | Every email says how you were found, "erase" means erase, and a shared opt-out list never learns who you checked. | evidence labels, `workspace/scoring.explain`, `sites.py` publishing, List-Unsubscribe |
-| 3 | [The Commons](#3-the-commons-an-open-data-layer-for-sales) | An open, community-owned dataset of company email formats and real cold-email outcomes. | `emails/patterns.py`, the `patterns` table, the nightly benchmark |
+| 3 | [The Commons](#3-the-commons-an-open-data-layer-for-sales) (formats shipped in 5.9.0) | An open, community-owned dataset of company email formats and real cold-email outcomes. | `emails/patterns.py`, the `patterns` table, the nightly benchmark |
 | 4 | [Signals](#4-signals-the-public-internets-changelog) | The public internet's changelog as free intent data: new sites, stack changes, hires, filings. | sources, `watch`, workflow triggers, `insights/techstack.py` |
 | 5 | [Autopilot with a constitution](#5-autopilot-with-a-constitution) | A sales department an AI agent can run, inside limits the engine enforces and a ledger proves. | the approval queue, warm-up health gates, the facts check, MCP |
 
@@ -169,6 +169,17 @@ contributors, not more money.
 
 **First step:** a read-only Commons seeded from the benchmark's own ground truth, and
 `commons export` so people can see what they would share.
+
+**Status: the formats half shipped in 5.9.0.** `commons/formats.csv` lives in this
+repository with a CI test that enforces the rules; `openleads commons pull`, `status`
+and `export` work, and searches refresh it weekly ([docs](docs/commons.md)). Only
+published addresses count, never ones a mail server merely accepted. The file starts
+small: the nightly benchmark rarely sees three people at one company, so for now it
+grows by pull request. Automatic uploads are deliberately not built yet, because a
+list of domains where you've seen three people says which companies you prospect; it
+needs a design that hides that first. Building it turned up two older accuracy bugs,
+now fixed: team pages' investor lists were read as staff, and `security@` was read
+as a person. The Open Cold Email Index is next.
 
 ---
 

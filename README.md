@@ -117,6 +117,18 @@ Action runs the same real searches against the live sources every night, asks fo
 leads each, and commits what came back to [BENCHMARK.md](./BENCHMARK.md), empty
 nights included. Run it yourself with `openleads bench`.
 
+## An open dataset, not a private database
+
+Paid finders know `acme.com` uses `first.last@` because they've seen it. So does
+OpenLeads, and [the Commons](./docs/commons.md) is where installs share it: an open
+file of company email formats in this repository
+([`commons/formats.csv`](./commons/formats.csv)). A row is a domain, a format and a
+count. No names, no addresses, never a free-mail domain, and never a format seen for
+fewer than three different people. It starts small and grows by pull request
+(`openleads commons export` shows what you could add). Searches refresh it once a
+week, and when OpenLeads has seen nobody at a company it builds the address from the
+Commons format instead of guessing.
+
 ## Every email says how you found them
 
 Every cold email ends with where the address came from and why the person is getting
@@ -275,7 +287,7 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.8.0
+- uses: Samyrrrrrr990/openleads@v5.9.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -290,8 +302,9 @@ Five things no open-source tool does yet, in the order we plan to build them. Th
    honors it by default.
 2. **Glass Box** (shipped in 5.8.0). Every email says how the address was found,
    "erase" means erase, and a shared opt-out list that never learns who you checked.
-3. **The Commons.** An open, community-owned dataset of company email formats and real
-   cold-email outcomes. Every install makes everyone's results better.
+3. **The Commons** (first half shipped in 5.9.0). An open dataset of company email
+   formats with no names or addresses, checked in CI and refreshed weekly. Next:
+   anonymous contributions, and real cold-email outcomes with differential privacy.
 4. **Signals.** The public internet's changelog as free intent data: new businesses
    going live, stack changes, first sales hires, new filings.
 5. **Autopilot with a constitution.** A sales department an AI agent can run, inside

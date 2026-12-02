@@ -29,7 +29,7 @@ def test_top_help_lists_about_ten_commands(capsys):
         assert f"\n  {hidden} " not in out
     assert "openleads help all" in out
     assert 'openleads "find 30 rust devs in Berlin and email them"' in out
-    assert "(also: company, enrich, sources)" in out
+    assert "(also: company, enrich, sources, commons)" in out
 
 
 def test_help_all_lists_everything(capsys):

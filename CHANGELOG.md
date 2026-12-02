@@ -6,6 +6,45 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.9.0] - 2026-12-02
+
+**The Commons: an open dataset of company email formats. And two older accuracy bugs
+it turned up, fixed.**
+
+### The Commons
+- `commons/formats.csv` in this repository: a domain, a format such as `{first}.{last}`,
+  and how many different people it was seen for. No names, no addresses, no free-mail
+  domains, and never a format seen for fewer than three people. A CI test rejects any
+  row that breaks the rules.
+- `openleads commons pull` downloads it, `status` shows what you have, and searches
+  refresh it once a week (turn that off with `commons_auto`). It downloads the whole
+  file, so nobody learns which companies you look up. **Settings → Health** shows it
+  with a button.
+- When OpenLeads has seen nobody at a company, it builds the address from the Commons
+  format and labels it **pattern**, not guessed. What your own install saw comes first.
+- `openleads commons export` shows what your workspace could add, and sends nothing.
+  `--into commons/formats.csv` merges it into a fork for a pull request.
+- Only published addresses count toward it: an address a mail server merely accepted
+  doesn't, since `alex@acme.com` existing doesn't say which Alex. Erasing someone
+  removes them from the count.
+- The nightly benchmark adds what it sees. It starts small, and the docs say so:
+  [The Commons](docs/commons.md).
+
+### Fixed
+- A team page's investor, advisor and customer lists were read as the company's
+  people. On one startup's /about page, 16 investors (founders of other companies)
+  came back as its staff, and the mail server accepting first-name addresses such as
+  `alex@` made those leads look verified. People under those headings are now skipped,
+  and an investor's title ("Infinitus Founder") is no longer mistaken for a "Founders"
+  heading.
+- `security@`, `privacy@`, `dpo@`, `founders@`, `bookings@` and 25 more shared mailboxes
+  were treated as people (`security@` became a person named "Security") and could
+  teach a domain a bogus `{first}` format. They're role addresses now, and a role
+  address never teaches a format.
+- The docs site linked files at the repository root (`../BENCHMARK.md`,
+  `../THIRD-PARTY-NOTICES.md`, anything under `.github/`) to addresses that didn't
+  exist.
+
 ## [5.8.0] - 2026-12-02
 
 **Glass Box: every email says how you found the address, and "erase" means erase.**

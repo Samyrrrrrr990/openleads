@@ -94,6 +94,13 @@ SCHEMA: tuple[Setting, ...] = (
     # Discovery
     Setting("github_token", ("GITHUB_TOKEN",), True, "str", "",
             "discover", "GitHub token — raises API rate limits & enables commit-email ground truth."),
+    Setting("commons_auto", (), False, "bool", True,
+            "discover", "Refresh the Commons (open company email formats) once a week when a "
+                        "search starts. It downloads the whole file, so it reveals nothing about "
+                        "what you search."),
+    Setting("commons_url", (), False, "str", "",
+            "discover", "Where openleads commons pull downloads company email formats from: an "
+                        "https URL or a file. Empty means the OpenLeads repository."),
     # Sender identity (the From header + how drafts are framed)
     Setting("sender_name", ("SENDER_NAME",), False, "str", "",
             "sender", "Your display name in the From header & signature."),

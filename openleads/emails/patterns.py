@@ -17,6 +17,7 @@ from openleads.emails.permute import (
     PATTERN_TEMPLATES,
     fill,
     is_free_provider,
+    is_role_account,
     name_parts,
 )
 
@@ -44,21 +45,41 @@ def derive_pattern(local_part: str, full_name: str) -> str | None:
     return matches[0]
 
 
-def learn_from_email(db, email: str, full_name: str) -> str | None:
+def learn_from_email(db, email: str, full_name: str, published: bool = False) -> str | None:
     """Derive a pattern from a real ``email`` for ``full_name`` and persist it.
 
     Returns the learned pattern (or None). Skips free/personal providers, where a
-    local-part shape says nothing about anyone else.
+    local-part shape says nothing about anyone else. ``published`` marks an address
+    seen in public (a site, a source, a commit): only those count toward the Commons,
+    since a server accepting ``alex@`` doesn't say which Alex it is.
     """
     if not email or "@" not in email or db is None:
         return None
     local, _, domain = email.lower().partition("@")
-    if is_free_provider(domain):
-        return None
+    if is_free_provider(domain) or is_role_account(email):
+        return None     # a shared mailbox (security@) says nothing about anyone's format
     pattern = derive_pattern(local, full_name)
     if pattern:
         db.learn_pattern(domain, pattern)
+        if published:
+            _saw(db, domain, pattern, local)
     return pattern
+
+
+def _saw(db, domain: str, pattern: str, local: str) -> None:
+    """Count *different* people per format (the Commons shares a format only after
+    three). Only a short hash of the local part is kept, never the address."""
+    import contextlib
+    who = seen_id(local)
+    with contextlib.suppress(Exception):  # a DB without the table: the count is a nicety
+        db.execute("INSERT OR IGNORE INTO pattern_seen (domain, pattern, who) VALUES (?,?,?)",
+                   (domain, pattern, who))
+
+
+def seen_id(local: str) -> str:
+    """The short hash the Commons count keeps instead of an address's local part."""
+    import hashlib
+    return hashlib.sha256((local or "").lower().encode()).hexdigest()[:16]
 
 
 def learned_candidates(db, full_name: str, domain: str) -> list[str]:
@@ -72,13 +93,35 @@ def learned_candidates(db, full_name: str, domain: str) -> list[str]:
     if not first:
         return []
     out: list[str] = []
-    for row in db.patterns_for(domain):
-        rendered = fill(row["pattern"], first, last)
+    own = [row["pattern"] for row in db.patterns_for(domain)]
+    for pattern in own + _commons(db, domain):
+        rendered = fill(pattern, first, last)
         if rendered:
             addr = f"{rendered}@{domain.lower()}"
             if addr not in out:
                 out.append(addr)
     return out
+
+
+def _commons(db, domain: str) -> list[str]:
+    from openleads import commons
+    try:
+        return commons.formats_for(db, domain)
+    except Exception:  # noqa: BLE001 (no Commons table yet)
+        return []
+
+
+def matches_commons(db, email: str, full_name: str) -> bool:
+    """True if ``email`` is built from a Commons format and from nothing seen here."""
+    if db is None or not email or "@" not in email:
+        return False
+    domain = email.split("@", 1)[1].lower()
+    first, last = name_parts(full_name)
+    if not first:
+        return False
+    local = email.split("@", 1)[0].lower()
+    own = {fill(r["pattern"], first, last) for r in db.patterns_for(domain)}
+    return local not in own and local in {fill(p, first, last) for p in _commons(db, domain)}
 
 
 def matches_learned(db, email: str, full_name: str) -> bool:

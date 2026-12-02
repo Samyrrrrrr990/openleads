@@ -404,3 +404,18 @@ def _m6_warmup_and_sites(conn):
 @register(7, "outreach.txt per account")
 def _m7_outreach_txt(conn):
     add_columns(conn, "accounts", [("outreach", "TEXT DEFAULT ''")])
+
+
+@register(8, "the Commons: distinct people per learned format, and pulled formats")
+def _m8_commons(conn):
+    conn.executescript("""
+        CREATE TABLE IF NOT EXISTS pattern_seen (
+            domain TEXT NOT NULL, pattern TEXT NOT NULL, who TEXT NOT NULL,
+            PRIMARY KEY (domain, pattern, who)
+        );
+        CREATE TABLE IF NOT EXISTS commons_formats (
+            domain TEXT NOT NULL, pattern TEXT NOT NULL, people INTEGER NOT NULL DEFAULT 0,
+            sources TEXT DEFAULT '', updated TEXT DEFAULT '',
+            PRIMARY KEY (domain, pattern)
+        );
+    """)

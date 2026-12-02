@@ -345,3 +345,19 @@ def test_api_snooze_and_reply_done(base):
     assert status == 200 and r["counts"]["replies"] == 0
     status, err = post(base, "/api/today/snooze", {"kind": "deal", "ref": "1", "until": "tomorrow"})
     assert status == 400
+
+
+def test_commons_status_and_pull(base, monkeypatch):
+    from openleads import commons
+    _, s = get(base, "/api/commons")
+    assert s["formats"] == 0 and s["export"]["shareable"] == 0
+    monkeypatch.setattr(commons, "_fetch", lambda url, timeout: (
+        "domain,format,people,sources,updated\nacme.io,{first}.{last},4,benchmark,2026-12-02\n"))
+    _, r = post(base, "/api/commons/pull", {})
+    assert r["formats"] == 1 and r["domains"] == 1 and r["pulled"]
+
+    def down(url, timeout):
+        raise OSError("timed out")
+    monkeypatch.setattr(commons, "_fetch", down)
+    status, err = post(base, "/api/commons/pull", {})
+    assert status == 400 and "couldn't reach the Commons" in err["error"]

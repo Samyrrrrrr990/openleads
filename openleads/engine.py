@@ -217,6 +217,9 @@ def build_leads(query: Query, cache=None, db=None, on_progress: ProgressFn = _no
     # Without a persistent cache (``--no-cache``, or none passed) a run-scoped memo
     # still makes each URL a single fetch per run; nothing is written to disk.
     use_cache = cache if (query.use_cache and cache is not None) else MemoryCache()
+    if db is not None:
+        from openleads import commons
+        commons.refresh_if_stale(db)
     _http.clear_errors()
     budget = getattr(query, "budget", 0) or 0
     rep = report if report is not None else SearchReport()

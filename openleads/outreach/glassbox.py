@@ -18,6 +18,7 @@ reply, and "erase" arrives as one.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import time
 
@@ -235,6 +236,11 @@ def erase(db, email: str, reason: str = "erased at their request") -> dict:
             removed[key] = db.execute(sql, (email,)).rowcount
         except Exception:  # noqa: BLE001 (an older workspace may lack a table)
             removed[key] = 0
+    # The Commons counts different people per format by a short hash: drop theirs.
+    from openleads.emails.patterns import seen_id
+    local, _, at = email.partition("@")
+    with contextlib.suppress(Exception):  # an older workspace may lack the table
+        db.execute("DELETE FROM pattern_seen WHERE domain=? AND who=?", (at, seen_id(local)))
     db.execute("INSERT OR REPLACE INTO suppression (email, reason, ts) VALUES (?,?,?)",
                (tombstone(email), reason, time.time()))
     if domain:

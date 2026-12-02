@@ -314,6 +314,24 @@ def people_erase(db, p):
     return {"ok": True, **glassbox.erase(db, email)}
 
 
+@route(GET, "/api/commons")
+def commons_status(db, p):
+    """How many Commons formats this workspace holds, and what it could share."""
+    from openleads import commons
+    return {**commons.status(db), "export": commons.export_summary(db)}
+
+
+@route(POST, "/api/commons/pull")
+def commons_pull(db, p):
+    """Download the Commons. On failure what was there stays."""
+    from openleads import commons
+    try:
+        out = commons.pull(db)
+    except OSError as e:
+        raise ValueError(f"couldn't reach the Commons: {e}") from None
+    return {"ok": True, **out, **commons.status(db)}
+
+
 @route(POST, "/api/people/tags")
 def people_tags(db, p):
     from openleads.workspace import tags
