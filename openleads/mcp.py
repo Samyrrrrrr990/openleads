@@ -175,6 +175,21 @@ def _save_found(db, leads, list_name: str) -> dict:
     return {"list": lst["name"], "saved": len(emails), "new": new}
 
 
+AGENT = ""          # the name this server was started with: openleads mcp --as NAME
+
+
+def _scope():
+    from openleads.autopilot import constitution, scopes
+    return scopes.allowed(constitution.load(), AGENT)
+
+
+def listed_tools() -> list:
+    """The tools this agent may use, by the constitution's [agents] section."""
+    from openleads.autopilot import scopes
+    caps = _scope()
+    return [t for t in all_tools() if scopes.may(caps, t["name"])]
+
+
 def _changes_things(name: str) -> bool:
     for t in all_tools():
         if t["name"] == name:
@@ -187,8 +202,13 @@ def call_tool(name: str, args: dict) -> dict:
 
     Everything it sends is recorded in the ledger as asked for by ``agent``, and a tool
     that changes something is ledgered itself, failed or not."""
-    from openleads.autopilot import ledger
-    with ledger.acting_as("agent"):
+    from openleads.autopilot import ledger, scopes
+    with ledger.acting_as(f"agent ({AGENT})" if AGENT else "agent"):
+        caps = _scope()
+        if not scopes.may(caps, name):
+            ledger.note_tool(name, args or {}, error="not allowed by the constitution's [agents]",
+                             refused=True)
+            raise PermissionError(scopes.refusal(name, AGENT, caps))
         try:
             out = _call_tool(name, args)
         except Exception as e:
@@ -299,7 +319,7 @@ def handle(msg: dict) -> dict | None:
     if method == "ping":
         return ok({})
     if method == "tools/list":
-        return ok({"tools": all_tools()})
+        return ok({"tools": listed_tools()})
     if method == "tools/call":
         name = params.get("name", "")
         try:

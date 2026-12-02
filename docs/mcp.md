@@ -113,6 +113,28 @@ ask before such tools will ask you. See [Today](today.md).
 Read-only tools are annotated `readOnlyHint`, so clients that ask before running
 write tools will do so for the ones that change your data.
 
+### Limit what an agent may use
+
+Your constitution decides which kinds of tool an agent gets: `read`, `find`, `draft`,
+`workspace` and `send`. Tools outside its list aren't shown to it, and a call to one
+anyway is refused and recorded in the ledger:
+
+```toml
+# ~/.openleads/constitution.toml
+[agents]
+default = ["read", "draft"]                  # any agent that doesn't give a name
+researcher = ["read", "find", "workspace"]   # the one started with --as researcher
+```
+
+Give an agent its own list by starting it with a name:
+
+```json
+{ "mcpServers": { "openleads-research": { "command": "openleads", "args": ["mcp", "--as", "researcher"] } } }
+```
+
+The ledger records its actions as `agent (researcher)`. See
+[Autopilot](autopilot.md#what-an-agent-may-use).
+
 ## What the evidence means
 
 The model sees the same honesty labels you do:

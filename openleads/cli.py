@@ -290,6 +290,7 @@ def cmd_company(args) -> int:
 def cmd_mcp(args) -> int:
     """Run the MCP server on stdio (for Claude Desktop, Cursor, …)."""
     from openleads import mcp
+    mcp.AGENT = (getattr(args, "as_name", "") or "").strip()
     return mcp.serve()
 
 
@@ -1210,6 +1211,9 @@ def build_parser() -> argparse.ArgumentParser:
     cli_autopilot.add_parser(sub)
 
     mc = sub.add_parser("mcp", help="run as an MCP server (Claude Desktop, Cursor, Claude Code)")
+    mc.add_argument("--as", dest="as_name", default="", metavar="NAME",
+                    help="the agent's name: its scope comes from [agents] NAME in "
+                         "constitution.toml, and the ledger records it")
     mc.set_defaults(func=cmd_mcp)
 
     bn = sub.add_parser("bench", help="run real queries against live sources and score them")

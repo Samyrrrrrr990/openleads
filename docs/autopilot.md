@@ -37,6 +37,10 @@ replies_mentioning = ["price", "contract", "legal", "complaint"]
 start = "propose"                     # or "send" to trust it from the first day
 earn_after = { sends = 200, bounce_rate_below = 0.02, complaints = 0 }
 lose_on = { complaints = 1 }
+
+[agents]
+default = ["read", "find", "draft", "workspace", "send"]
+researcher = ["read", "find"]          # openleads mcp --as researcher
 ```
 
 Every rule is optional. What each one does:
@@ -49,6 +53,7 @@ Every rule is optional. What each one does:
 | `[what] never_say` | Any email whose subject or body has one of these phrases, as whole words, in any case. |
 | `[escalate] replies_mentioning` | A reply with one of these words goes to a person: it shows on Today as needing you, and nothing more is sent to that contact until you mark the reply handled. |
 | `[autonomy]` | Whether first emails from schedules, workflows and sequences wait in Today for your approval. They do until the record is earned, then they don't until a complaint. See [Earned autonomy](#earned-autonomy). |
+| `[agents]` | Which kinds of MCP tool an AI agent may use, per agent. See [What an agent may use](#what-an-agent-may-use). |
 
 "First emails" means people who haven't replied and aren't customers. Once someone
 writes back, `[who]` no longer applies to them; `[what]`, `[escalate]` and the budget
@@ -92,10 +97,36 @@ every first email (the constitution can tighten what you set, never loosen it), 
 agent's `approve_draft` still only sends a draft that's waiting, after the same checks.
 A constitution with a mistake in it proposes.
 
+### What an agent may use
+
+Capabilities, not trust. `[agents]` gives each AI agent a list of what it may do:
+
+| Capability | Tools |
+|---|---|
+| `read` | Look at contacts, companies, tasks, the pipeline, Today, signals and the constitution. Always allowed. |
+| `find` | `find_leads`, `find_email`, `verify_email`: the network, and your API credits. |
+| `draft` | `draft_email`: write an email without sending it. |
+| `workspace` | Save contacts, tag, move stages, notes, tasks, deals, skip a draft, snooze. |
+| `send` | `approve_draft`, `enroll_in_sequence`, `run_workflow`: anything that can send. |
+
+An agent that gives no name uses `default`. Start one with
+`openleads mcp --as researcher` in the MCP client's settings and it uses
+`researcher`, and the ledger records it as `agent (researcher)`. A name the file
+doesn't list, a missing `default`, or a file with a mistake leaves the agent able to
+read and nothing more. Without an `[agents]` section an agent may use every tool.
+
+Tools outside the list aren't shown to the agent at all, so it plans without them,
+and a call to one anyway is refused with a message saying which capability it needs
+and recorded in the ledger as refused.
+
+The name is chosen in the MCP client's config, not proven by a token: it separates
+your own agents from each other, and a program that can edit that config or the
+constitution can change it. See below.
+
 ### Agents can read it
 
 The `get_constitution` MCP tool gives an agent the rules in plain words, today's budget,
-where autonomy stands and the ledger's state, so it can plan within them instead of
+where autonomy stands, what it may use and the ledger's state, so it can plan within them instead of
 finding out by being held. `approve_draft` and every other send path still check underneath.
 
 ## The ledger
@@ -139,6 +170,6 @@ write access to `~/.openleads`.
 
 ## Coming next
 
-The [roadmap](../ROADMAP.md#5-autopilot-with-a-constitution) has the rest: scoped MCP
-tokens (an agent connects with only the tools the constitution grants it) and a weekly
-model spend budget. Discussion: [RFC #38](https://github.com/Samyrrrrrr990/openleads/issues/38).
+The [roadmap](../ROADMAP.md#5-autopilot-with-a-constitution) has the rest: a weekly
+model spend budget, and scopes proven by a token for agents that connect over the
+network rather than run on your machine. Discussion: [RFC #38](https://github.com/Samyrrrrrr990/openleads/issues/38).

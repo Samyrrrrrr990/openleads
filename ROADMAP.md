@@ -296,7 +296,10 @@ Autopilot ([docs](docs/autopilot.md)). Earned autonomy followed in 5.14.0: `[aut
 holds first emails from schedules, workflows and sequences for approval until the
 ledger shows enough clean sends, and one complaint (a reply calling it spam or
 unsolicited) takes that back; complaints live in the ledger, so an erase can't wipe
-them. Scoped MCP tokens and a model spend budget are next.
+them. Agent scopes followed in 5.15.0: `[agents]` gives each MCP agent a list of
+capabilities (read, find, draft, workspace, send), tools outside it are hidden and
+refused, and `openleads mcp --as NAME` picks a named scope. A model spend budget, and
+scopes proven by a token for agents connecting over the network, are next.
 
 ---
 

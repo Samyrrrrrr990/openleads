@@ -202,8 +202,12 @@ def list_signals(db, args: dict) -> dict:
 
 
 def get_constitution(db, args: dict) -> dict:
-    from openleads.autopilot import constitution
-    return constitution.status(db)
+    from openleads import mcp
+    from openleads.autopilot import constitution, scopes
+    caps = mcp._scope()
+    return {**constitution.status(db),
+            "agent": {"name": mcp.AGENT or scopes.DEFAULT,
+                      "may": list(caps if caps is not None else scopes.CAPABILITIES)}}
 
 
 def contact_receipt(db, args: dict) -> dict:

@@ -156,7 +156,8 @@ because the limits live in a prompt. [Autopilot](./docs/autopilot.md) puts them 
 budget, who a first email may go to, phrases that hold an email, and reply words that
 hand a conversation back to you. Autonomy is earned: first emails from schedules,
 workflows and sequences wait for your approval until 200 clean sends (by default), and
-one complaint puts them back. Every send, hold and agent action goes in a
+one complaint puts them back. Each agent gets only the tools its scope allows
+(`openleads mcp --as researcher`). Every send, hold and agent action goes in a
 hash-chained ledger, so nothing in it can be edited or removed without
 `openleads ledger verify` saying where.
 
@@ -323,7 +324,7 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.14.0
+- uses: Samyrrrrrr990/openleads@v5.15.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -344,7 +345,7 @@ Five things no open-source tool does yet, in the order we plan to build them. Th
 4. **Signals** (stack changes and new places in 5.10.0, hiring in 5.12.0, workflow
    triggers in 5.13.0). The public internet's changelog as free intent data; filings
    and new domains next.
-5. **Autopilot with a constitution** (shipped in 5.11.0, earned autonomy in 5.14.0). A sales department an AI agent can run, inside
+5. **Autopilot with a constitution** (shipped in 5.11.0, earned autonomy in 5.14.0, agent scopes in 5.15.0). A sales department an AI agent can run, inside
    limits the engine enforces and a tamper-evident ledger proves.
 
 If you want to see these land, star or watch the repo. That's also how other people

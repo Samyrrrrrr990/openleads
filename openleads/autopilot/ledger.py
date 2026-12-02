@@ -124,6 +124,8 @@ def headline(row: dict) -> str:
     if row.get("action") == "send":
         return f'"{detail["subject"]}"' if detail.get("subject") else ""
     if row.get("action") == "tool":
+        if "(refused" in (row.get("summary") or ""):
+            return row["summary"]
         return detail.get("tool") or row.get("summary") or ""
     return re.sub(r"^(?:held|skipped|failed)(?::\s*)?", "", row.get("summary") or "")
 
@@ -156,8 +158,9 @@ def note_send(db, result, draft, campaign: str = "", step: int = 1) -> None:
         "step": step, "message_id": result.message_id or ""})
 
 
-def note_tool(name: str, args: dict, error: str = "") -> None:
-    """An MCP tool call that changes something. Long text is kept as a fingerprint."""
+def note_tool(name: str, args: dict, error: str = "", refused: bool = False) -> None:
+    """An MCP tool call that changes something, or one the constitution refused. Long
+    text is kept as a fingerprint."""
     from openleads.db import DB
     safe, email = {}, ""
     for k, v in (args or {}).items():
@@ -171,6 +174,7 @@ def note_tool(name: str, args: dict, error: str = "") -> None:
               **({"error": error[:300]} if error else {})}
     db = DB()
     try:
-        append(db, "tool", name + (" (failed)" if error else ""), detail)
+        tail = " (refused: not allowed by [agents])" if refused else " (failed)" if error else ""
+        append(db, "tool", name + tail, detail)
     finally:
         db.close()

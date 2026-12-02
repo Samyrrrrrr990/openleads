@@ -91,6 +91,9 @@ def state(db, rules=None, now: float | None = None, write: bool = True) -> dict 
         return _move(db, "send", now, law["start"],
                      f"earned: sends on its own ({rec['sends']} sends, {_pct(_rate(rec))} "
                      f"bounced, {_complaints(rec['complaints'])})", rec)
+    if cur["level"] == "propose" and rec["complaints"] > law["complaints"]:
+        return _move(db, "propose", now, law["start"],
+                     f"restarted: {_complaints(rec['complaints'])}; the record starts again", rec)
     if cur["level"] == "send" and rec["complaints"] >= law["lose_complaints"]:
         return _move(db, "propose", now, law["start"],
                      f"lost: {_complaints(rec['complaints'])}; first emails wait for approval "

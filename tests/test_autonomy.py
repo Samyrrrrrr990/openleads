@@ -203,3 +203,13 @@ def test_today_says_when_autonomy_changes(db, law):
     autonomy.level(db, now=T0 + 400)
     said = [h["message"] for h in today._heads_up(db, now=T0 + 500)]
     assert any(m.startswith("A reply complained") for m in said)
+
+
+def test_a_complaint_while_proposing_restarts_the_record(db, law):
+    autonomy.level(db, now=T0)
+    sends(db, 2)
+    L.append(db, "complaint", "a reply said: spam", {}, now=T0 + 90)
+    assert autonomy.level(db, now=T0 + 100) == "propose"
+    assert autonomy_entries(db)[-1].startswith("restarted: 1 complaint")
+    sends(db, 3, at=T0 + 200)
+    assert autonomy.level(db, now=T0 + 300) == "send"          # it can still be earned

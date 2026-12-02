@@ -6,6 +6,23 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.15.0] - 2026-12-02
+
+**Autopilot: each agent gets only the tools its scope allows.**
+
+- A new `[agents]` section in `constitution.toml` lists what an AI agent over MCP may
+  do: `read`, `find`, `draft`, `workspace` and `send`. Tools outside the list aren't
+  shown to the agent, and a call to one anyway is refused with a message saying which
+  capability it needs, and ledgered as refused.
+- `openleads mcp --as NAME` gives an agent its own scope (`researcher = ["read",
+  "find"]`), and the ledger records its actions as `agent (NAME)`. An agent with no
+  name uses `default`; a name the file doesn't list, or a file with a mistake, may
+  only read. Without the section, every tool is allowed as before.
+- `get_constitution` tells the agent what it may use; Settings → Autopilot shows each
+  scope, and refused calls and complaints stand out in the ledger.
+- Fixed: a complaint while autonomy was still proposing kept counting forever, so it
+  could never be earned. It now restarts the record, and the ledger says so.
+
 ## [5.14.0] - 2026-12-02
 
 **Autopilot: autonomy is earned, and a complaint takes it back.**

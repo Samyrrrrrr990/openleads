@@ -35,6 +35,7 @@ interface Rules {
   countries: string[];
   never_say: string[];
   replies_mentioning: string[];
+  agents?: Record<string, string[]>;
 }
 
 interface Entry {
@@ -46,10 +47,13 @@ interface Entry {
   detail: { email?: string; tool?: string; subject?: string; erased?: boolean };
 }
 
+/** A tool call the constitution's [agents] section didn't allow. */
+const refused = (e: Entry) => e.action === "tool" && e.summary.includes("(refused");
+
 /** What happened, past the status word: the reason for a hold, the subject of a send. */
 function said(e: Entry): string {
   if (e.action === "send") return e.detail.subject ? `"${e.detail.subject}"` : "";
-  if (e.action === "tool") return e.detail.tool ?? e.summary;
+  if (e.action === "tool") return refused(e) ? `${e.detail.tool ?? ""}, not allowed by [agents]` : (e.detail.tool ?? e.summary);
   return e.summary.replace(/^(?:held|skipped|failed)(?::\s*)?/i, "");
 }
 
@@ -97,9 +101,9 @@ const ACTION_WORD: Record<string, string> = {
   complaint: "Complaint",
 };
 
-function Chips({ items }: { items: string[] }) {
+function Chips({ items, inline }: { items: string[]; inline?: boolean }) {
   return (
-    <span className="mt-1 flex flex-wrap gap-1">
+    <span className={cn("flex flex-wrap gap-1", !inline && "mt-1")}>
       {items.map((x) => (
         <span key={x} className="rounded-md border border-border bg-muted/40 px-1.5 py-px font-mono text-[11.5px] text-foreground">
           {x}
@@ -159,6 +163,18 @@ function RulesPanel({ s }: { s: Status }) {
       </RuleRow>,
     );
   if (s.autonomy) rows.push(<AutonomyRow key="autonomy" a={s.autonomy} />);
+  if (r.agents)
+    rows.push(
+      <RuleRow key="agents" icon={BotIcon} title="What AI agents may do">
+        {Object.entries({ default: r.agents.default ?? ["read"], ...r.agents }).map(([name, caps]) => (
+          <span key={name} className="mt-1 flex flex-wrap items-center gap-1">
+            <span className="me-1">{name === "default" ? "Any agent" : <code className="font-mono text-[11.5px]">--as {name}</code>}</span>
+            <Chips items={caps} inline />
+          </span>
+        ))}
+        <span className="mt-1 block">Tools outside the list are hidden from the agent and refused if it tries.</span>
+      </RuleRow>,
+    );
   return <Panel title="The rules">{rows.length ? rows : <Quiet>The file sets no limits yet.</Quiet>}</Panel>;
 }
 
@@ -229,7 +245,7 @@ function Ledger({ s }: { s: Status }) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 text-[13px] leading-5">
-                  <span className={cn("font-medium", e.action === "hold" && "text-warning-foreground", e.action === "error" && "text-error-foreground")}>{ACTION_WORD[e.action] ?? e.action}</span>
+                  <span className={cn("font-medium", (e.action === "hold" || refused(e)) && "text-warning-foreground", (e.action === "error" || e.action === "complaint") && "text-error-foreground")}>{refused(e) ? "Refused" : (ACTION_WORD[e.action] ?? e.action)}</span>
                   {what && <span className="text-muted-foreground"> · {what}</span>}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">

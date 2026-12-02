@@ -12,6 +12,8 @@ for it. A prompt can be talked out of anything; this can't:
   to a person, and nothing more goes to them until the reply is marked handled.
 * ``[autonomy]``: whether unattended first emails wait for approval, earned from the
   record and lost on a complaint (see :mod:`openleads.autopilot.autonomy`).
+* ``[agents]``: which kinds of MCP tool an AI agent may use, per agent name (see
+  :mod:`openleads.autopilot.scopes`).
 
 No file means no limits beyond the usual ones (warm-up, suppression, outreach.txt).
 A file with a mistake in it holds every email, previews included, until it's fixed,
@@ -36,6 +38,7 @@ SECTIONS = {
     "what": ("never_say",),
     "escalate": ("replies_mentioning",),
     "autonomy": ("start", "earn_after", "lose_on"),
+    "agents": (),                    # any agent name: checked in scopes.parse
 }
 _EARN = {"sends": 200, "bounce_rate_below": 0.02, "complaints": 0}
 
@@ -72,6 +75,13 @@ replies_mentioning = ["price", "pricing", "contract", "legal", "lawyer", "compla
 start = "propose"                     # or "send" to trust it from the first day
 earn_after = { sends = 200, bounce_rate_below = 0.02, complaints = 0 }
 lose_on = { complaints = 1 }
+
+[agents]
+# What an AI agent connected over MCP may use: read, find, draft, workspace, send.
+# Tools outside its list are hidden from it and refused. Give an agent its own list
+# by starting it with `openleads mcp --as NAME` in the MCP client's settings.
+default = ["read", "find", "draft", "workspace", "send"]
+# researcher = ["read", "find"]
 """
 
 _NAMES = {
@@ -121,6 +131,7 @@ class Rules:
     never_say: tuple = ()
     escalate: tuple = ()
     autonomy: dict | None = None     # start, sends, bounce_rate_below, complaints, lose_complaints
+    agents: dict | None = None       # {name: ("read", ...)}; None: an agent may use every tool
     error: str = ""                  # set: the file has a mistake and everything holds
     sha: str = ""
     text: str = ""
@@ -130,7 +141,9 @@ class Rules:
         return {"emails_per_day": self.emails_per_day, "fit_grade_at_least": self.fit_grade,
                 "countries": list(self.countries), "never_say": list(self.never_say),
                 "replies_mentioning": list(self.escalate),
-                **({"autonomy": dict(self.autonomy)} if self.autonomy else {})}
+                **({"autonomy": dict(self.autonomy)} if self.autonomy else {}),
+                **({"agents": {k: list(v) for k, v in self.agents.items()}}
+                   if self.agents is not None else {})}
 
     def plain(self) -> list:
         """The rules in plain words, for people and agents."""
@@ -162,6 +175,9 @@ class Rules:
             else:
                 out.append("First emails from schedules, workflows and sequences send without "
                            f"approval until {lose}; then they wait until {bar} earn it back.")
+        if self.agents is not None:
+            from openleads.autopilot import scopes
+            out += scopes.plain(self.agents)
         return out or ["The file sets no limits yet."]
 
     def budget_left(self, db) -> int | None:
@@ -254,7 +270,9 @@ def _rules(data: dict) -> Rules:
             raise ValueError(f"{name} needs to be inside a section like [budget]")
         if name not in SECTIONS:
             raise ValueError(f"[{name}] isn't a section the constitution knows yet; it knows "
-                             "[budget], [who], [what], [escalate] and [autonomy]")
+                             "[budget], [who], [what], [escalate], [autonomy] and [agents]")
+        if name == "agents":
+            continue
         for key in value:
             if key not in SECTIONS[name]:
                 raise ValueError(f"[{name}] {key} isn't a rule the constitution knows; "
@@ -295,6 +313,9 @@ def _rules(data: dict) -> Rules:
                               data["escalate"]["replies_mentioning"])
     if "autonomy" in data:
         r.autonomy = _autonomy(data["autonomy"])
+    if "agents" in data:
+        from openleads.autopilot import scopes
+        r.agents = scopes.parse(data["agents"])
     return r
 
 
