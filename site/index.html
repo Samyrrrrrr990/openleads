@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://samyrrrrrr990.github.io/openleads/og.png" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="preload" href="fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="styles.css?v=17" />
+<link rel="stylesheet" href="styles.css?v=18" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"OpenLeads","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Linux, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.gnu.org/licenses/agpl-3.0.html","url":"https://samyrrrrrr990.github.io/openleads/","downloadUrl":"https://pypi.org/project/openleads/"}
 </script>
@@ -186,7 +186,7 @@ Why you're getting this: you're VP of Finance at Acme, and your address is publi
   <div class="container section__grid">
     <h2>See who just changed.</h2>
     <div class="section__body">
-      <p class="section__lead">A list tells you who exists. Signals tell you who just changed, and link to the record that shows it: a company in your workspace adds or removes a tool on its website, or a business appears on the map in your city. Vendors sell this as "intent data" and don't show how it's made.</p>
+      <p class="section__lead">A list tells you who exists. Signals tell you who just changed, and link to the record that shows it: a company in your workspace changes the tools on its website, posts new roles or sets up a new site, or a business appears on the map in your city. Vendors sell this as "intent data" and don't show how it's made.</p>
       <div class="panel">
       <div class="panel__head">New on the map: cafes in Berlin <span>a real run, 2 Dec 2026</span></div>
       <div class="bench-wrap">
@@ -203,8 +203,11 @@ Why you're getting this: you're VP of Finance at Acme, and your address is publi
       </div>
       </div>
 <pre class="code"><span class="c">$</span> openleads signals openings "cafes in Berlin" --days 30
-<span class="c">$</span> openleads signals stack        <span class="c"># Acme: added Crisp, removed Intercom</span></pre>
-      <p class="section__lead">New on the map often means just opened; the record's history shows when it doesn't. Signals land on Today with a Source link on each one, and with scheduled runs on, the companies you already work with are re-checked every week. <a href="docs/signals.html">How Signals work</a>.</p>
+<span class="c">$</span> openleads signals stack        <span class="c note"># added Crisp, removed Intercom</span>
+<span class="c">$</span> openleads signals hiring       <span class="c note"># PostHog: Technical CSMs, SRE...</span>
+<span class="c">$</span> openleads signals new-sites    <span class="c note"># set up careers.acme.com</span>
+<span class="c">$</span> openleads signals draft 12     <span class="c note"># 3 emails, waiting for you</span></pre>
+      <p class="section__lead">New on the map often means just opened; the record's history shows when it doesn't. Signals land on Today with a Source link and a Draft emails button on each one, and with scheduled runs on, the companies you already work with are re-checked every week. Hiring reads their public job boards and Hacker News; new sites come from the public certificate logs. <a href="docs/signals.html">How Signals work</a>.</p>
     </div>
   </div>
 </section>

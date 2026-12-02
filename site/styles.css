@@ -478,6 +478,7 @@ pre.code.code--prose { white-space: pre-wrap; overflow-wrap: anywhere; }
 #signals .panel + pre.code { margin-top: 24px; }
 @media (max-width: 720px) { .bench.signals td:nth-child(4), .bench.signals th:nth-child(4) { display: table-cell; } }
 @media (max-width: 560px) { .bench.signals th:nth-child(2), .bench.signals td:nth-child(2) { display: none; } }
+@media (max-width: 560px) { .code .note { display: none; } }
 
 /* Autopilot: the send path's answers. Reasons wrap; held ones read in the warning tone. */
 #autopilot pre.code { margin-bottom: 24px; }
