@@ -23,7 +23,7 @@ def add_parser(sub) -> None:
                                     "the page or record it came from.")
     sg.add_argument("--json", action="store_true", help="print JSON")
     sg.add_argument("--limit", type=int, default=20, help="how many to show (default 20)")
-    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring>")
+    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|draft>")
     st = acts.add_parser("stack", help="re-check your companies' websites for tool changes",
                          description="Fetch each company's homepage in your workspace and "
                                      "compare the tools on it with last time. The first "
@@ -41,6 +41,14 @@ def add_parser(sub) -> None:
                                      "postings with last time. The first look only records "
                                      "what's there.")
     hi.add_argument("domains", nargs="*", help="only these domains (default: every company)")
+    dr = acts.add_parser("draft", help="email the people saved at a signal's company",
+                         description="Write emails to the people you've saved at the company "
+                                     "behind a signal, each opening with what changed, and "
+                                     "queue them for your approval in openleads today. "
+                                     "Nothing is sent.")
+    dr.add_argument("id", type=int, help="the signal's number, from openleads signals")
+    dr.add_argument("--max", type=int, default=3, dest="max_emails",
+                    help="at most this many emails (default 3)")
     sg.set_defaults(func=cmd_signals, sg_action=None)
 
 
@@ -53,6 +61,8 @@ def cmd_signals(args) -> int:
             return _openings(db, args.search, args.days)
         if args.sg_action == "hiring":
             return _hiring(db, args.domains)
+        if args.sg_action == "draft":
+            return _draft(db, args.id, args.max_emails)
         return _list(db, args.limit, args.json)
     finally:
         db.close()
@@ -69,9 +79,25 @@ def _list(db, limit: int, as_json: bool) -> int:
         return 0
     for r in rows:
         mark = ui.c("●", ui.GREEN) if not r["seen"] else ui.c("·", ui.FAINT)
-        print(f"{mark} {ui.c(r['label'], ui.GREY):<24} {r['title']}")
+        print(f"{mark} {ui.c(r['label'], ui.GREY):<24} {r['title']}" + ui.c(f"  #{r['id']}", ui.FAINT))
         print(ui.c(f"    {r['evidence']}", ui.FAINT))
     signals.mark_seen(db)
+    print(ui.c("\nEmail the people at one: openleads signals draft <#>", ui.GREY))
+    return 0
+
+
+def _draft(db, signal_id: int, limit: int) -> int:
+    from openleads.signals import act
+    try:
+        out = act.draft(db, signal_id, limit=limit)
+    except ValueError as e:
+        print(f"[!] {e}", file=sys.stderr)
+        return 1
+    print(ui.c(out["message"], ui.GREEN if out["queued"] else ui.GREY))
+    for d in out["queued"]:
+        print(f"  {d['name']:<28} {d['email']}")
+    if out["queued"]:
+        print(ui.c("Read and approve them: openleads today", ui.GREY))
     return 0
 
 

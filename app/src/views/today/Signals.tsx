@@ -1,11 +1,17 @@
-import { ArrowUpRightIcon, BriefcaseIcon, LayersIcon, MapPinIcon } from "lucide-react";
-import { useEffect } from "react";
+import { ArrowUpRightIcon, BriefcaseIcon, CheckIcon, LayersIcon, MapPinIcon, PenLineIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Panel, Row } from "~/components/app/bits";
+import { Button } from "~/components/ui/button";
 import { api } from "~/lib/api";
+import { setCounts } from "~/lib/counts";
 import { ago } from "~/lib/format";
 import { classic } from "~/lib/router";
+import { fail, toast } from "~/lib/toast";
+import type { Counts } from "~/lib/types";
 import { useApi } from "~/lib/use-api";
+
+import { notifyChanged } from "./useAsk";
 
 interface Signal {
   id: number;
@@ -18,6 +24,54 @@ interface Signal {
   seen: boolean;
   label: string;
   detail: { address?: string; added?: string; count?: number; board_url?: string };
+  drafts_waiting?: number;
+}
+
+interface Drafted {
+  queued: { id: number; email: string; name: string }[];
+  already: number;
+  nobody: boolean;
+  message: string;
+  counts?: Counts;
+}
+
+/** Email the people saved at a signal's company. The drafts wait in Today; nothing sends. */
+function DraftButton({ s, onDone }: { s: Signal; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  if (s.drafts_waiting) {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground max-md:text-sm" title="These emails wait for your approval in Today">
+        <CheckIcon className="size-3" />
+        {s.drafts_waiting === 1 ? "1 waiting" : `${s.drafts_waiting} waiting`}
+      </span>
+    );
+  }
+  const draft = async () => {
+    setBusy(true);
+    try {
+      const res = await api.post<Drafted>("/api/signals/draft", { id: s.id });
+      if (res.counts) setCounts(res.counts);
+      toast(res.message);
+      onDone();
+      if (res.queued.length) notifyChanged();
+    } catch (e) {
+      fail(e);
+    }
+    setBusy(false);
+  };
+  return (
+    <Button
+      size="xs"
+      variant="outline"
+      disabled={busy}
+      onClick={draft}
+      className="max-md:h-9 max-md:px-3 max-md:text-sm"
+      title={`Write emails to the people you've saved at ${s.name || s.domain}. They wait for your approval.`}
+    >
+      <PenLineIcon />
+      {busy ? "Writing..." : "Draft emails"}
+    </Button>
+  );
 }
 
 const ICON = { opening: MapPinIcon, hiring: BriefcaseIcon } as Record<string, typeof LayersIcon>;
@@ -38,6 +92,7 @@ export function Signals() {
         const Icon = ICON[s.kind] ?? LayersIcon;
         const who = s.kind === "opening" ? s.detail.address || s.label : s.name;
         const roles = s.kind === "hiring" && s.detail.count ? ` · ${s.detail.count === 1 ? "1 new role" : `${s.detail.count} new roles`}` : "";
+        const drafts = s.kind !== "opening" && !!s.domain;
         return (
           <Row key={s.id} className="items-start">
             <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-muted-foreground">
@@ -57,19 +112,24 @@ export function Signals() {
                 {" · "}
                 {ago(s.ts)}
               </p>
+              {(drafts || s.evidence) && (
+                <div className="mt-2 flex items-center gap-3">
+                  {drafts && <DraftButton s={s} onDone={() => void res.reload()} />}
+                  {s.evidence && (
+                    <a
+                      className="inline-flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground max-md:text-sm"
+                      href={s.evidence}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      aria-label={`Where this came from: ${s.evidence}`}
+                    >
+                      Source
+                      <ArrowUpRightIcon className="size-3" />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
-            {s.evidence && (
-              <a
-                className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground"
-                href={s.evidence}
-                target="_blank"
-                rel="noreferrer noopener"
-                aria-label={`Where this came from: ${s.evidence}`}
-              >
-                Source
-                <ArrowUpRightIcon className="size-3" />
-              </a>
-            )}
           </Row>
         );
       })}

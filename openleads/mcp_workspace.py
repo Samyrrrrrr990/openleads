@@ -113,6 +113,18 @@ TOOLS = [
          "variants": {"type": "integer", "minimum": 1, "maximum": 5, "default": 1},
          "tone": {"type": "string", "enum": ["plain", "warm", "direct", "casual"]},
          "use_llm": {"type": "boolean", "description": "false = built-in writer only."}})},
+    {"name": "draft_from_signal", "annotations": {"readOnlyHint": False, "openWorldHint": False,
+                                                  "destructiveHint": False,
+                                                  "title": "Draft from a signal"},
+     "description": ("Act on a signal from list_signals: write emails to the people saved at "
+                     "that company (best ICP fit first), each opening with what changed, and "
+                     "queue them for the user's approval in Today. Nothing is sent. People "
+                     "who opted out, are already talking, were emailed in the last two weeks "
+                     "or already have an email waiting are left out."),
+     "inputSchema": _obj({
+         "id": {"type": "integer", "description": "The signal's id from list_signals."},
+         "limit": {"type": "integer", "minimum": 1, "maximum": 10, "default": 3,
+                   "description": "At most this many emails."}}, ["id"])},
     {"name": "workspace_stats", "annotations": {**_RO, "title": "Workspace stats"},
      "description": ("The workspace at a glance: contacts, sends, reply rate, tasks due, "
                      "pipeline, ICP grades and data-quality issues."),
@@ -291,6 +303,11 @@ def workspace_stats(db, args: dict) -> dict:
             "duplicate_groups": hl["duplicates"]["groups"]}
 
 
+def draft_from_signal(db, args: dict) -> dict:
+    from openleads.signals import act
+    return act.draft(db, args.get("id"), limit=min(10, int(args.get("limit") or act.LIMIT)))
+
+
 def draft_email(db, args: dict) -> dict:
     from openleads.writing import write_email
     lead = None
@@ -328,6 +345,7 @@ def draft_email(db, args: dict) -> dict:
 
 HANDLERS = {
     "list_signals": list_signals,
+    "draft_from_signal": draft_from_signal,
     "get_constitution": get_constitution,
     "contact_receipt": contact_receipt,
     "search_contacts": search_contacts, "get_contact": get_contact,

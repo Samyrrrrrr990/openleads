@@ -20,7 +20,7 @@ from openleads import settings
 from openleads.models import Draft
 from openleads.outreach.outreach_txt import held_kind
 
-SOURCES = ("sequence", "workflow", "ask", "site")
+SOURCES = ("sequence", "workflow", "ask", "site", "signal")
 _GONE = ("replied", "bounced")
 REPLY_LOOKBACK = 30 * 86400     # a reply this recent means you're in a conversation
 _NO_MAILBOX = ("no SMTP host", "no mailbox credentials")

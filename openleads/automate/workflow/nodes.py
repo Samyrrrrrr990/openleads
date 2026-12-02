@@ -464,7 +464,10 @@ def signal_role(detail: dict) -> str:
     """The posting a hiring signal leads with: the first sales role, else the first."""
     jobs = [j for j in (detail or {}).get("jobs") or [] if j.get("title")]
     pick = next((j for j in jobs if j.get("sales")), jobs[0] if jobs else None)
-    return pick["title"] if pick else ""
+    if pick:
+        return pick["title"]
+    sales = [str(s) for s in (detail or {}).get("sales") or [] if s]
+    return sales[0] if sales else ""
 
 
 def signal_change(detail: dict) -> str:
@@ -491,6 +494,15 @@ def signal_phrase(kind: str, detail: dict) -> str:
     if kind == "opening":
         return "you just opened"
     return ""
+
+
+def signal_fields(row: dict, detail: dict) -> dict:
+    """The fields a signal adds to each item (and each email's brief)."""
+    kind = row.get("kind") or ""
+    return {"signal": signal_phrase(kind, detail), "signal_title": row.get("title") or "",
+            "signal_kind": kind, "signal_evidence": row.get("evidence") or "",
+            "signal_role": signal_role(detail) if kind == "hiring" else "",
+            "signal_change": signal_change(detail) if kind == "stack" else ""}
 
 
 def _signal_text(row: dict, detail: dict) -> str:
@@ -539,10 +551,7 @@ def run_signal(ctx, params, items):
         if words and not any(w in _signal_text(r, detail) for w in words):
             continue
         fired += 1
-        extra = {"signal": signal_phrase(r["kind"], detail), "signal_title": r["title"],
-                 "signal_kind": r["kind"], "signal_evidence": r.get("evidence") or "",
-                 "signal_role": signal_role(detail) if r["kind"] == "hiring" else "",
-                 "signal_change": signal_change(detail) if r["kind"] == "stack" else ""}
+        extra = signal_fields(r, detail)
         if r["kind"] == "opening":
             out.append(lead_dict({"organization": r.get("name") or "", "domain": r.get("domain") or "",
                                   "website": detail.get("website") or "",

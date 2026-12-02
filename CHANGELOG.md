@@ -6,6 +6,25 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.17.0] - 2026-12-02
+
+**Signals: draft emails from a signal in one click.**
+
+- Each company signal in Today has a **Draft emails** button. It writes to the people
+  you've saved at that company (best ICP fit first, three at most), each email
+  opening with what changed ("Saw Acme is hiring for an Account Executive"), and puts
+  them in *Emails to approve*. Nothing is sent. The signal then shows "3 waiting",
+  and clicking again does nothing while they wait.
+- People who opted out, bounced, are already talking to you, were emailed in the last
+  two weeks or already have an email waiting are left out. With no one saved there,
+  it says so and gives the command to find people.
+- The same from the terminal: `openleads signals` now numbers each signal, and
+  `openleads signals draft 12 --max 3` drafts from one.
+- And for AI agents: a `draft_from_signal` MCP tool, scoped as `draft` in
+  `[agents]`, since the emails still wait for approval.
+- A hiring signal that lists its sales roles but no individual postings now still
+  names the role in the email.
+
 ## [5.16.0] - 2026-12-02
 
 **Signals: hiring posts on Hacker News.**

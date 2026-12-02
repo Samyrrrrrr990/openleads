@@ -87,7 +87,20 @@ A signal is recorded once, so running the same check again shows only what's new
 
 ## Act on a signal
 
-A signal is most useful the hour it lands. A workflow with a **Signal** trigger runs
+A signal is most useful the hour it lands. The quickest way to use one is **Draft
+emails** on the signal in Today (or `openleads signals draft 12`, with the number
+`openleads signals` shows next to each one). It writes to the people you've saved at
+that company, best ICP fit first and three at most (`--max` changes it), each email
+opening with what changed, and puts them in *Emails to approve*. Nothing is sent.
+
+- People who opted out, bounced, are already talking to you, were emailed in the
+  last two weeks, or already have an email waiting are left out.
+- Clicking again does nothing while those emails wait; the signal shows "3 waiting".
+- No one saved there yet? It says so, with the command to find people at that domain.
+- AI agents can do the same with the `draft_from_signal` tool. It counts as `draft`
+  in the constitution's `[agents]` scopes, since the emails still wait for you.
+
+To act on every signal without a click, use a workflow. A **Signal** trigger runs
 on every scheduled wake-up and hands each new signal to the steps after it. Describe
 one in plain words in the workflow editor:
 
@@ -110,7 +123,7 @@ when a new business opens, add them to list New openings
 
 ## Where signals show up
 
-- **Today**, in a Signals panel with a Source link on each one.
+- **Today**, in a Signals panel with a Source link and a Draft emails button on each.
 - `openleads signals` in the terminal (`--json` for scripts).
 - The `list_signals` tool for Claude, Cursor and other MCP clients.
 - Workflows with a Signal trigger (above).

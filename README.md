@@ -328,7 +328,7 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.16.0
+- uses: Samyrrrrrr990/openleads@v5.17.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -347,7 +347,7 @@ Five things no open-source tool does yet, in the order we plan to build them. Th
    formats with no names or addresses, checked in CI and refreshed weekly. Next:
    anonymous contributions, and real cold-email outcomes with differential privacy.
 4. **Signals** (stack changes and new places in 5.10.0, hiring in 5.12.0, workflow
-   triggers in 5.13.0, Hacker News hiring posts in 5.16.0). The public internet's changelog as free intent data; filings
+   triggers in 5.13.0, Hacker News hiring posts in 5.16.0, one-click drafts in 5.17.0). The public internet's changelog as free intent data; filings
    and new domains next.
 5. **Autopilot with a constitution** (shipped in 5.11.0, earned autonomy in 5.14.0, agent scopes in 5.15.0). A sales department an AI agent can run, inside
    limits the engine enforces and a tamper-evident ledger proves.

@@ -318,9 +318,20 @@ def people_erase(db, p):
 def signals_recent(db, p):
     """Recent signals with their evidence."""
     from openleads import signals
-    return {"signals": signals.recent(db, limit=int(p.get("limit") or 30),
-                                      kind=str(p.get("kind") or "")),
-            "unseen": signals.unseen(db)}
+    from openleads.signals import act
+    rows = signals.recent(db, limit=int(p.get("limit") or 30), kind=str(p.get("kind") or ""))
+    waiting = act.waiting_by_signal(db)
+    for r in rows:
+        r["drafts_waiting"] = waiting.get(r["id"], 0)
+    return {"signals": rows, "unseen": signals.unseen(db)}
+
+
+@route(POST, "/api/signals/draft")
+def signals_draft(db, p):
+    """Draft emails about one signal to the people saved there; they wait in Today."""
+    from openleads.signals import act
+    out = act.draft(db, p.get("id"), limit=min(10, int(p.get("limit") or act.LIMIT)))
+    return {**out, "counts": _today_counts(db)}
 
 
 @route(POST, "/api/signals/seen")

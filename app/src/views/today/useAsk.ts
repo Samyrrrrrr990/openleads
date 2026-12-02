@@ -117,6 +117,11 @@ export function clearTurns() {
   commit(turns.filter((t) => t.status === "reading" || t.status === "running"));
 }
 
+/** Tell screens showing counts or queues that something changed, so they reload. */
+export function notifyChanged() {
+  changed.forEach((l) => l());
+}
+
 /** Called after a plan has run, so a screen showing counts or queues can reload. */
 export function onRan(fn: () => void): () => void {
   changed.add(fn);

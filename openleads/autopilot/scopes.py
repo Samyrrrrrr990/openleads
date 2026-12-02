@@ -38,7 +38,7 @@ TOOLS = {
     # find
     "find_leads": "find", "find_email": "find", "verify_email": "find",
     # draft
-    "draft_email": "draft",
+    "draft_email": "draft", "draft_from_signal": "draft",
     # workspace
     "save_contacts": "workspace", "add_to_list": "workspace", "set_stage": "workspace",
     "tag_contacts": "workspace", "add_note": "workspace", "create_task": "workspace",
