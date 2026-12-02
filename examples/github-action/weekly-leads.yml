@@ -10,7 +10,7 @@ jobs:
   leads:
     runs-on: ubuntu-latest
     steps:
-      - uses: Samyrrrrrr990/openleads@v4.5.0
+      - uses: Samyrrrrrr990/openleads@v5.6.2
         id: leads
         with:
           query: marketing agencies in Miami

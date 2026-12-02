@@ -19,7 +19,11 @@ It runs on your machine, with no API keys and nothing to pay.
 [Website](https://samyrrrrrr990.github.io/openleads/) &nbsp;|&nbsp;
 [Docs](https://samyrrrrrr990.github.io/openleads/docs/) &nbsp;|&nbsp;
 [Live benchmark](./BENCHMARK.md) &nbsp;|&nbsp;
+[Roadmap](./ROADMAP.md) &nbsp;|&nbsp;
 [Changelog](./CHANGELOG.md)
+
+**New in 5.6:** Sites builds a website for a lead with your Claude subscription, warm-up
+starts when you connect a mailbox, and you can describe a workflow in a sentence.
 
 </div>
 
@@ -48,6 +52,20 @@ Emails wait for your yes in [Today](./docs/today.md) unless you add `--live`.
 <img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/app-plan.jpg" alt="The OpenLeads app on Today. A request typed into the ask box, every weekday at 9am email 20 agencies in Miami about our SEO audit, has come back as a six-step plan read by the built-in rules, with Not now and Save schedule buttons. The sidebar lists Today, People, Outreach, Workflows, Pipeline and Settings." width="100%" />
 
 <sub>The app (`openleads web`) on the demo workspace (`openleads demo`, invented data): the plan comes first, and nothing runs until you say so.</sub>
+
+## One tool instead of five subscriptions
+
+| What you'd otherwise pay for | What OpenLeads does, free and on your machine |
+|---|---|
+| A people and email database | `find` across 12 public sources, every email labeled *found*, *pattern* or *guessed* |
+| An email finder and verifier | `verify`: seven checks, most of which work without port 25 |
+| A sequencer with warm-up | sequences, an approval queue, and warm-up with seed inboxes and health gates |
+| Workflow automation | workflows you describe in a sentence or wire on a canvas, with test runs that never send |
+| A CRM for outbound | people, companies, lists, tasks, a deal pipeline and ICP fit scoring |
+| An AI writer | the Claude or ChatGPT subscription you already have, with a check that nothing is invented |
+
+No account, no API keys and no telemetry. Your leads stay in a SQLite file in
+`~/.openleads`.
 
 ## Every email says how we know it
 
@@ -107,20 +125,20 @@ terminal and your AI assistant.
 
 <table>
 <tr>
-<td width="50%"><img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/dashboard-home.png" alt="The dashboard home: the date and what is due, four figures (contacts, emails sent, reply rate, open pipeline), today's tasks and the best leads to contact." /></td>
-<td width="50%"><img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/dashboard-sequence.png" alt="A sequence editor: a day-by-day step timeline (automatic email, threaded bump, call) with counts per step, and a live preview of the email for a contact with its spam score." /></td>
+<td width="50%"><img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/site/assets/app-today.webp" alt="Today in the OpenLeads app: replies waiting on you, emails to approve with a quality score and an Approve button, tasks due, and an ask box at the bottom." /></td>
+<td width="50%"><img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/site/assets/app-analytics.webp" alt="Pipeline analytics: people, emails sent in 30 days, reply rate and bounce rate, each flagged when the sample is too small to judge, a chart of emails and replies per day, and reply rates by seniority." /></td>
 </tr>
 <tr>
-<td><b>Home.</b> Today first: replies waiting on you, emails to approve, tasks due. Then how outreach is going and the strongest leads you haven't contacted.</td>
-<td><b>Sequences.</b> Email, call, LinkedIn and task steps with A/B variants and same-thread follow-ups. People leave when they reply, bounce or unsubscribe.</td>
+<td><b>Today.</b> Replies waiting on you, emails to approve, tasks due. Type what you want at the bottom and read the plan before it runs.</td>
+<td><b>Analytics.</b> Sends, replies and bounces over time, and who replies by seniority, department, industry and source. Small samples are flagged, not dressed up.</td>
 </tr>
 <tr>
+<td><img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/site/assets/app-connections.webp" alt="Settings, Connections: built-in rules in use, Claude found on this computer with a Use Claude button, ChatGPT, Anthropic, OpenAI, Gemini, OpenRouter and Ollama, and mailboxes for Gmail, Outlook, Zoho or any provider." /></td>
 <td><img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/dashboard-deals.png" alt="A deal pipeline board with Qualify, Meeting, Proposal, Negotiation, Won and Lost columns, each with its value, under open pipeline, weighted forecast, won and win rate." /></td>
-<td><img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/dashboard-home-dark.png" alt="The dashboard home page in dark mode." /></td>
 </tr>
 <tr>
-<td><b>Deals.</b> A drag-and-drop pipeline with a weighted forecast. Winning a deal makes the contact a customer.</td>
-<td><b>Everything else.</b> People and companies with Apollo-style filters, lists, ICP fit from A to D, a task queue, templates, CSV import, duplicate merge and a ⌘K palette.</td>
+<td><b>Connections.</b> Pick a model (your Claude or ChatGPT subscription, an API key, or a free one) and a mailbox. Each is tested before it's saved.</td>
+<td><b>Deals.</b> A drag-and-drop pipeline with a weighted forecast. People and companies get Apollo-style filters, lists, ICP fit from A to D, tasks, templates and CSV import.</td>
 </tr>
 </table>
 
@@ -213,9 +231,29 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.2.0
+- uses: Samyrrrrrr990/openleads@v5.6.2
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
+
+## Where it's going
+
+Five things no open-source tool does yet, in the order we plan to build them. The
+[roadmap](./ROADMAP.md) has the design for each, and every one has an
+[RFC issue](https://github.com/Samyrrrrrr990/openleads/issues?q=label%3Arfc) open for argument.
+
+1. **`outreach.txt`.** A file at `/.well-known/outreach.txt` where a company says how it
+   wants to be contacted and what it's shopping for. OpenLeads honors it by default.
+2. **Glass Box.** Every email links to a receipt of how the address was found and why,
+   and one unsubscribe stops every OpenLeads sender at once.
+3. **The Commons.** An open, community-owned dataset of company email formats and real
+   cold-email outcomes. Every install makes everyone's results better.
+4. **Signals.** The public internet's changelog as free intent data: new businesses
+   going live, stack changes, first sales hires, new filings.
+5. **Autopilot with a constitution.** A sales department an AI agent can run, inside
+   limits the engine enforces and a tamper-evident ledger proves.
+
+If you want to see these land, star or watch the repo. That's also how other people
+find it.
 
 ## Install
 
@@ -317,7 +355,8 @@ I'd still like a short note. [Details](./COMMERCIAL-LICENSE.md).
 The most useful contribution is a new source ([guide](./docs/sources.md)); the next
 is a query that `openleads bench` scores badly, with the fix. See
 [CONTRIBUTING.md](./CONTRIBUTING.md). Thanks to everyone who has sent a pull
-request, including @xmejl, @harrisonoconnorhover and @Shalinipks for 5.1.
+request, including @xmejl, @harrisonoconnorhover and @Shalinipks, and to
+@gabrielaoimevbore-beep, whose PR started the pre-send hook.
 
 ## Thanks
 
