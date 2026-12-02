@@ -138,6 +138,7 @@ def get(db, domain: str) -> dict | None:
 
 
 def detail(db, domain: str) -> dict | None:
+    from openleads import signals
     from openleads.workspace import notes, people
     acc = get(db, domain)
     if not acc:
@@ -155,6 +156,7 @@ def detail(db, domain: str) -> dict | None:
                           "ORDER BY COALESCE(due, 9e18)", (domain,)),
         "timeline": activity.timeline(db, "company", domain, limit=100),
         "stages": [{"key": k, "label": lab} for k, lab, _ in ACCOUNT_STAGES],
+        "signals": signals.for_domain(db, domain, limit=10),
     }
 
 

@@ -50,6 +50,13 @@ def recent(db, limit: int = 50, kind: str = "") -> list:
     return [_row(r) for r in rows]
 
 
+def for_domain(db, domain: str, limit: int = 10) -> list:
+    """One company's signals, newest first."""
+    rows = db.query("SELECT * FROM signals WHERE domain=? ORDER BY ts DESC, id DESC LIMIT ?",
+                    ((domain or "").lower(), max(1, min(int(limit), 200))))
+    return [_row(r) for r in rows]
+
+
 def unseen(db) -> int:
     return int(db.scalar("SELECT COUNT(*) FROM signals WHERE seen=0", default=0) or 0)
 

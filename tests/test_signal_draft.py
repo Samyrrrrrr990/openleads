@@ -129,3 +129,12 @@ def test_the_signals_list_counts_each_kind(db):
     out = workspace_api.signals_recent(db, {"kind": "stack"})
     assert out["counts"] == {"hiring": 1, "stack": 1}
     assert [r["kind"] for r in out["signals"]] == ["stack"]
+
+
+def test_a_company_page_lists_its_signals(db):
+    from openleads.workspace import companies
+    sig(db)
+    sig(db, domain="beta.com")
+    d = companies.detail(db, "acme.com")
+    assert [s["domain"] for s in d["signals"]] == ["acme.com"]
+    assert d["signals"][0]["label"] == "Hiring"

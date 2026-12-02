@@ -6,6 +6,9 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- A company's page (People > Companies, or the company link on any signal) lists its
+  signals with when they happened and a Source link each.
+
 ## [5.21.0] - 2026-12-02
 
 **Signal starters for workflows.**
