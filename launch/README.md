@@ -3,6 +3,26 @@
 Everything needed to launch OpenLeads publicly. Nothing here is posted automatically:
 each post goes out from your own accounts, and you edit it first.
 
+## Status (2026-12-02)
+
+82 stars, 19 forks. Shipped 5.22.0 (Hacker News signals), 5.23.0 (morning signals
+digest to Slack or Discord) and 5.23.1 (fixes, and a new README with a demo GIF from
+`launch/demo.tape`). npm is still 5.6.1 (EOTP).
+
+Done today:
+- [x] List submissions: TensorBlock/awesome-mcp-servers#7755,
+      e2b-dev/awesome-ai-agents#2138, slavakurilyak/awesome-ai-agents#1124 (their
+      issue form). Skipped: RunaCapital (100+ stars and a company), Ibexoft (needs a
+      custom domain), awesome-python-applications ("well-known" bar), and
+      awesome-claude-code (100 stars; web form only, so by hand once we're there).
+- [x] PyCoder's Weekly submission form; Console.dev tool-suggestion email.
+- [x] Good first issues #39, #40, #41; shipped notes on RFC #37.
+
+Waiting on you:
+- [ ] **Show HN**, text in `queue/2026-12-02.md`.
+- [ ] npm: publish 5.23.1 by hand with your passkey.
+- [ ] SustVest's licensing email (Sept 16) has no reply in its thread.
+
 ## Status (2026-12-01)
 
 82 stars, 19 forks. 5.6.2 is on PyPI and GitHub Releases, and the MCP Registry entry
