@@ -133,12 +133,14 @@ Commons format instead of guessing.
 
 A list tells you who exists. [Signals](./docs/signals.md) tell you who just changed:
 a company in your workspace added or removed a tool on its website ("added Crisp,
-removed Intercom"), or a business was newly added to the map in your city. Each one
+removed Intercom"), posted new roles on its job board ("hiring for sales: Account
+Executive, SDR"), or a business was newly added to the map in your city. Each one
 links to the page or record it came from, shows up on Today, and is free to check.
 
 ```sh
 openleads signals openings "dentists in Austin"   # places new on the map this week
 openleads signals stack                           # your companies' websites, re-checked
+openleads signals hiring                          # new roles on their job boards
 ```
 
 ## Let an agent send, within limits it can't talk its way around
@@ -314,7 +316,7 @@ openleads runs             # what ran, what it found, what failed
 Sheets, Notion, Airtable, HubSpot or any webhook. There is also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.11.0
+- uses: Samyrrrrrr990/openleads@v5.12.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -332,9 +334,8 @@ Five things no open-source tool does yet, in the order we plan to build them. Th
 3. **The Commons** (first half shipped in 5.9.0). An open dataset of company email
    formats with no names or addresses, checked in CI and refreshed weekly. Next:
    anonymous contributions, and real cold-email outcomes with differential privacy.
-4. **Signals** (first two shipped in 5.10.0). The public internet's changelog as free
-   intent data: stack changes and new places on the map today; hiring, filings and
-   new domains next.
+4. **Signals** (stack changes and new places in 5.10.0, hiring in 5.12.0). The public
+   internet's changelog as free intent data; filings and new domains next.
 5. **Autopilot with a constitution** (first step shipped in 5.11.0). A sales department an AI agent can run, inside
    limits the engine enforces and a tamper-evident ledger proves.
 

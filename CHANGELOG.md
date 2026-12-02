@@ -6,6 +6,24 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.12.0] - 2026-12-02
+
+**Signals: who's hiring.**
+
+- `openleads signals hiring` looks at the public job board of every company in your
+  workspace (Greenhouse, Lever, Ashby or Workable, found from links on the company's
+  own site, never guessed from its name) and compares the postings with last time.
+  New ones become one signal per company, sales roles first ("Hiring for sales:
+  Account Executive, SDR and 1 more"), linked to the posting. A company that had no
+  open roles shows as "Started hiring". The first look is a baseline.
+- Boards are remembered for a month. With scheduled runs on, the check happens once a
+  week (`signals_hiring` turns it off). Hiring signals show on Today with a briefcase
+  and the number of new roles, on the company's timeline, in `list_signals` (MCP) and
+  at `POST /api/signals/hiring`.
+- Tested live on seven companies: four boards found from their own sites in two
+  seconds; the three without one (a self-hosted jobs page, two JavaScript-only boards)
+  are reported as having none.
+
 ## [5.11.0] - 2026-12-02
 
 **Autopilot: limits an AI agent can't talk its way around, and a record it can't rewrite.**

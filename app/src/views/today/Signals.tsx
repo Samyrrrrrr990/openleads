@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, LayersIcon, MapPinIcon } from "lucide-react";
+import { ArrowUpRightIcon, BriefcaseIcon, LayersIcon, MapPinIcon } from "lucide-react";
 import { useEffect } from "react";
 
 import { Panel, Row } from "~/components/app/bits";
@@ -9,7 +9,7 @@ import { useApi } from "~/lib/use-api";
 
 interface Signal {
   id: number;
-  kind: "stack" | "opening" | string;
+  kind: "stack" | "opening" | "hiring" | string;
   domain: string;
   name: string;
   title: string;
@@ -17,10 +17,12 @@ interface Signal {
   ts: number;
   seen: boolean;
   label: string;
-  detail: { address?: string; added?: string };
+  detail: { address?: string; added?: string; count?: number; board_url?: string };
 }
 
-/** What changed lately (a company's tools, a place new on the map), each with its source. */
+const ICON = { opening: MapPinIcon, hiring: BriefcaseIcon } as Record<string, typeof LayersIcon>;
+
+/** What changed lately (a company's tools or job board, a place new on the map), each with its source. */
 export function Signals() {
   const res = useApi<{ signals: Signal[]; unseen: number }>("/api/signals?limit=5");
   const rows = res.data?.signals ?? [];
@@ -33,8 +35,9 @@ export function Signals() {
   return (
     <Panel title="Signals" count={unseen || undefined}>
       {rows.map((s) => {
-        const Icon = s.kind === "opening" ? MapPinIcon : LayersIcon;
+        const Icon = ICON[s.kind] ?? LayersIcon;
         const who = s.kind === "opening" ? s.detail.address || s.label : s.name;
+        const roles = s.kind === "hiring" && s.detail.count ? ` · ${s.detail.count === 1 ? "1 new role" : `${s.detail.count} new roles`}` : "";
         return (
           <Row key={s.id} className="items-start">
             <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-muted-foreground">
@@ -43,13 +46,14 @@ export function Signals() {
             <div className="min-w-0 flex-1">
               <p className="text-[13px] leading-5 font-medium">{s.title}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {s.kind === "stack" && s.domain ? (
+                {s.kind !== "opening" && s.domain ? (
                   <a className="hover:text-foreground hover:underline" href={classic("people", `companies/${encodeURIComponent(s.domain)}`)}>
                     {who}
                   </a>
                 ) : (
                   who
                 )}
+                {roles}
                 {" · "}
                 {ago(s.ts)}
               </p>

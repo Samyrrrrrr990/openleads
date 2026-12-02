@@ -83,7 +83,7 @@ the steps, which then run on their own schedule inside your warmup cap.
 | `get_contact` | One person's full record: profile, company, notes, open tasks, deals, sequences and recent activity. |
 | `contact_receipt` | What you keep about one person and how you got it, with a reply ready to send when they ask where you got their email. |
 | `get_constitution` | The limits every send obeys, from the user's `constitution.toml`, in plain words: today's email budget and what's left, who first emails may go to, phrases that hold an email, and reply words that hand a conversation to a person. Plus whether the ledger still checks. |
-| `list_signals` | Recent signals with their evidence: a company in your workspace changed the tools on its website, or a business was newly added to the map. |
+| `list_signals` | Recent signals with their evidence: a company in your workspace changed the tools on its website or posted new roles on its job board, or a business was newly added to the map. |
 | `search_companies` · `get_company` | Companies by text, technology (e.g. HubSpot), industry or stage; one company with its people and deals. |
 | `list_tasks` | The follow-up queue (open, overdue, today, upcoming, done). |
 | `pipeline` | Deals by stage with open, weighted, won and win-rate totals. |

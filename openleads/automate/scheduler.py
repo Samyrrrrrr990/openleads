@@ -269,6 +269,22 @@ def signals_step(db, now=None) -> dict | None:
     return sigstack.check(db)
 
 
+HIRING_RAN = "signals_hiring_ran"
+
+
+def hiring_step(db, now=None) -> dict | None:
+    """Once a week, look at the workspace companies' public job boards for new postings
+    (``signals_hiring``). None when it isn't due or is turned off."""
+    from openleads.signals import hiring
+    if not settings.get("signals_hiring"):
+        return None
+    ts = _as_datetime(now).timestamp()
+    if ts - float(db.kv_get(HIRING_RAN, 0) or 0) < SIGNALS_EVERY:
+        return None
+    db.kv_set(HIRING_RAN, ts)
+    return hiring.check(db)
+
+
 def _as_datetime(now) -> datetime:
     if now is None:
         return datetime.now()
@@ -432,6 +448,13 @@ def _tick(db=None, dry_run: bool = True, campaign: str = "default", on_progress=
                 history.record("signals", "stack", False, 0, error=f"{type(e).__name__}: {e}")
             if sig is not None:
                 summary["signals"] = sig
+            try:
+                hired = hiring_step(db, now=now)
+            except Exception as e:  # noqa: BLE001 (never break the drip)
+                hired = None
+                history.record("signals", "hiring", False, 0, error=f"{type(e).__name__}: {e}")
+            if hired is not None:
+                summary["hiring"] = hired
 
         # 4) sequence follow-ups
         def followups():

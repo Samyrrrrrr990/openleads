@@ -4,6 +4,7 @@
     openleads signals                              recent signals, newest first
     openleads signals stack                        re-check your companies' websites
     openleads signals openings "gyms in Austin"    places new on the map this week
+    openleads signals hiring                       new postings on your companies' job boards
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ def add_parser(sub) -> None:
                                     "the page or record it came from.")
     sg.add_argument("--json", action="store_true", help="print JSON")
     sg.add_argument("--limit", type=int, default=20, help="how many to show (default 20)")
-    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings>")
+    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring>")
     st = acts.add_parser("stack", help="re-check your companies' websites for tool changes",
                          description="Fetch each company's homepage in your workspace and "
                                      "compare the tools on it with last time. The first "
@@ -34,6 +35,12 @@ def add_parser(sub) -> None:
                                      "just opened; the link shows the place's history.")
     op.add_argument("search", help='a kind of place and a place, e.g. "gyms in Austin"')
     op.add_argument("--days", type=int, default=7, help="how far back (default 7)")
+    hi = acts.add_parser("hiring", help="new postings on your companies' public job boards",
+                         description="Find each company's job board (Greenhouse, Lever, Ashby or "
+                                     "Workable) from links on its own site and compare its "
+                                     "postings with last time. The first look only records "
+                                     "what's there.")
+    hi.add_argument("domains", nargs="*", help="only these domains (default: every company)")
     sg.set_defaults(func=cmd_signals, sg_action=None)
 
 
@@ -44,6 +51,8 @@ def cmd_signals(args) -> int:
             return _stack(db, args.domains)
         if args.sg_action == "openings":
             return _openings(db, args.search, args.days)
+        if args.sg_action == "hiring":
+            return _hiring(db, args.domains)
         return _list(db, args.limit, args.json)
     finally:
         db.close()
@@ -98,4 +107,24 @@ def _openings(db, search: str, days: int) -> int:
         print(ui.c(f"    added {p['added']} · {p['evidence']}", ui.FAINT))
         if p["domain"]:
             print(ui.c(f"    people: openleads find -s domains {p['domain']}", ui.FAINT))
+    return 0
+
+
+def _hiring(db, domains) -> int:
+    from openleads.signals import hiring
+    out = hiring.check(db, domains=domains or None)
+    if not out["checked"]:
+        print("No companies in your workspace yet. Find some first: openleads find ...")
+        return 0
+    has = out["with_board"]
+    print(ui.c(f"Checked {out['checked']} companies", ui.GREEN)
+          + ui.c(f": {has} {'has' if has == 1 else 'have'} a public job board"
+                 + (f", {out['unreachable']} didn't answer" if out["unreachable"] else "")
+                 + f", {out['signals']} posted new roles.", ui.GREY))
+    for r in signals.recent(db, limit=out["signals"], kind="hiring") if out["signals"] else []:
+        print(f"  {r['name']:<28} {r['title']}")
+        print(ui.c(f"    {r['evidence']}", ui.FAINT))
+    if not has:
+        print(ui.c("  Boards are found from links on each company's site (Greenhouse, Lever, "
+                   "Ashby, Workable); none linked one.", ui.GREY))
     return 0

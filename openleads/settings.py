@@ -97,6 +97,9 @@ SCHEMA: tuple[Setting, ...] = (
     Setting("signals_stack", (), False, "bool", True,
             "discover", "During scheduled runs, re-check your companies' websites once a week "
                         "and add a signal when one adds or removes a tool."),
+    Setting("signals_hiring", (), False, "bool", True,
+            "discover", "During scheduled runs, look at your companies' public job boards once a "
+                        "week and add a signal when they post new roles."),
     Setting("commons_auto", (), False, "bool", True,
             "discover", "Refresh the Commons (open company email formats) once a week when a "
                         "search starts. It downloads the whole file, so it reveals nothing about "

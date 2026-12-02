@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import time
 
-KINDS = {"stack": "Stack change", "opening": "New on the map"}
+KINDS = {"stack": "Stack change", "opening": "New on the map", "hiring": "Hiring"}
 
 
 def record(db, sig: dict, ts: float | None = None) -> bool:

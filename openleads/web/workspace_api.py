@@ -347,6 +347,13 @@ def signals_stack(db, p):
     return {"ok": True, **stack.check(db, domains=p.get("domains") or None)}
 
 
+@route(POST, "/api/signals/hiring")
+def signals_hiring(db, p):
+    """Look at the companies' public job boards for new postings."""
+    from openleads.signals import hiring
+    return {"ok": True, **hiring.check(db, domains=p.get("domains") or None)}
+
+
 @route(GET, "/api/autopilot")
 def autopilot_status(db, p):
     """The constitution in force, today's budget, and the ledger with its chain check."""
