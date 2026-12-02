@@ -226,7 +226,8 @@ each with its evidence link, on Today, in `openleads signals`, and as the
 postings on each company's public job board (Greenhouse, Lever, Ashby, Workable, found
 from links on its own site), sales roles first. 5.13.0 made signals workflow triggers:
 "when a company starts hiring for sales, write an email" builds a workflow whose drafts
-open with the signal itself. Filings and Certificate Transparency are next.
+open with the signal itself. 5.16.0 added Hacker News "Who is hiring" posts that link
+a workspace company's own site. Filings and Certificate Transparency are next.
 
 ---
 

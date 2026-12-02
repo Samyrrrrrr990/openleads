@@ -105,7 +105,8 @@ def test_postings_from_each_board():
 def test_first_look_is_a_baseline_then_new_postings_are_signals(db):
     web = Web({"https://acme.com": HOME}, {API: gh((1, "Engineer"))})
     out = run(db, web)
-    assert out == {"checked": 1, "with_board": 1, "no_board": 0, "unreachable": 0, "signals": 0}
+    assert out == {"checked": 1, "with_board": 1, "no_board": 0, "unreachable": 0, "signals": 0,
+                   "hn": 0}
     web.api[API] = gh((1, "Engineer"), (2, "Account Executive"), (3, "SDR"), (4, "Designer"))
     out = run(db, web, now=T0 + 86400)
     assert out["signals"] == 1
@@ -197,3 +198,80 @@ def test_scheduled_runs_check_job_boards_once_a_week(db, monkeypatch):
     settings.set("signals_hiring", False)
     assert scheduler.hiring_step(db, now=t0 + timedelta(days=30)) is None
     assert len(calls) == 2
+
+
+# --- Hacker News "Who is hiring" ---------------------------------------------------------- #
+LATEST = ("https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring"
+          "&query=hiring&hitsPerPage=5")
+THREAD = "https://hn.algolia.com/api/v1/items/900"
+
+
+def hn(*posts, title="Ask HN: Who is hiring? (December 2026)", at=T0 - 86400):
+    stories = {"hits": [{"objectID": "899", "title": "Ask HN: Who wants to be hired? (December 2026)",
+                         "created_at_i": at},
+                        {"objectID": "900", "title": title, "created_at_i": at}]}
+    tree = {"id": 900, "children": [{"id": cid, "text": text, "author": "x", "children": []}
+                                    for cid, text in posts]}
+    return {LATEST: stories, THREAD: tree}
+
+
+ACME_AE = ('Acme | Account Executive | NYC or REMOTE | <a href="https:&#x2F;&#x2F;acme.com&#x2F;'
+           'jobs">https://acme.com/jobs</a><p>We sell to dentists.')
+
+
+def test_a_post_in_who_is_hiring_is_a_hiring_signal(db):
+    web = Web({"https://acme.com": "<p>no board</p>"},
+              hn((901, ACME_AE), (902, 'Other | Engineer | <a href="https://other.io">x</a>')))
+    out = run(db, web)
+    assert out["hn"] == 1 and out["signals"] == 1
+    [s] = signals.recent(db)
+    assert s["title"] == "Hiring for sales: Account Executive (Hacker News)"
+    assert s["evidence"] == "https://news.ycombinator.com/item?id=901"
+    assert s["detail"]["source"] == "hn" and s["detail"]["sales"] == ["Account Executive"]
+    assert run(db, web, now=T0 + 86400)["signals"] == 0            # once per post
+
+
+def test_the_post_must_link_the_company_own_site(db):
+    named_only = 'Acme | Account Executive | <a href="https://acme.io">acme.io</a>'
+    web = Web({"https://acme.com": "<p>x</p>"}, hn((903, named_only)))
+    assert run(db, web)["signals"] == 0                             # same name, other company
+
+
+def test_a_subdomain_link_counts(db):
+    post = 'Acme | Backend Engineer | REMOTE | <a href="https://careers.acme.com/x">apply</a>'
+    web = Web({"https://acme.com": "<p>x</p>"}, hn((904, post)))
+    run(db, web)
+    [s] = signals.recent(db)
+    assert s["title"] == "Hiring: Backend Engineer (Hacker News)"
+
+
+def test_only_the_current_who_is_hiring_thread(db):
+    web = Web({"https://acme.com": "<p>x</p>"}, hn((905, ACME_AE), at=T0 - 60 * 86400))
+    assert run(db, web)["hn"] == 0                                  # last month's thread
+    web = Web({"https://acme.com": "<p>x</p>"},
+              hn((906, ACME_AE), title="Ask HN: Freelancer? Seeking freelancer?"))
+    assert run(db, web)["hn"] == 0
+
+
+def test_no_thread_is_quiet(db):
+    out = run(db, Web({"https://acme.com": "<p>x</p>"}))
+    assert out["hn"] == 0 and out["signals"] == 0
+
+
+@pytest.mark.parametrize("line,role,sales", [
+    ("PostHog | Full-Time | Technical CSMs, SRE, PM (Observability), AI Research Engineer, "
+     "Technical Support Engineers | REMOTE (all remote) | PostHog makes your product self-driving.",
+     "Technical CSMs, SRE and 3 more", False),
+    ("Shepherd | AI-native commercial insurance platform | SF", "", False),
+    ("Acme | NYC | Account Executive, SDR | $120k", "Account Executive and SDR", True),
+    ("Tasig | Founding engineer, as an owner | Remote", "Founding engineer", False),
+])
+def test_roles_from_a_post_line(line, role, sales):
+    assert hiring._hn_role(line) == (role, sales)
+
+
+def test_a_free_mail_apply_address_matches_nobody(db):
+    db.execute("INSERT INTO accounts (domain, name) VALUES ('gmail.com', 'Gmail')")
+    post = 'Tiny Co | Engineer | Email <a href="mailto:founder@gmail.com">founder@gmail.com</a>'
+    web = Web({"https://acme.com": "<p>x</p>"}, hn((907, post)))
+    assert run(db, web)["hn"] == 0

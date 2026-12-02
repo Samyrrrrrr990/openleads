@@ -6,6 +6,22 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.16.0] - 2026-12-02
+
+**Signals: hiring posts on Hacker News.**
+
+- `openleads signals hiring` (and the weekly scheduled check) also reads this month's
+  Hacker News "Who is hiring?" thread. A post whose own link or apply address is a
+  workspace company's site, or a subdomain of it, becomes a hiring signal linked to
+  the post: "Hiring: Technical CSMs, SRE and 4 more (Hacker News)". It catches
+  companies that don't link a job board from their site.
+- Only the current month's thread counts ("Who wants to be hired?" and freelancer
+  threads don't), a post that only shares a company's name never matches, and an
+  apply address at a free mail service matches nobody.
+- Roles are read from the post's own `Company | Role | Place` line, sales roles
+  first. Tested live: the December thread's 75 posts parsed in about a second, and
+  PostHog, which links no board from its site, matched its own post.
+
 ## [5.15.1] - 2026-12-02
 
 **Fixed**

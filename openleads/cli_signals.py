@@ -120,7 +120,9 @@ def _hiring(db, domains) -> int:
     print(ui.c(f"Checked {out['checked']} companies", ui.GREEN)
           + ui.c(f": {has} {'has' if has == 1 else 'have'} a public job board"
                  + (f", {out['unreachable']} didn't answer" if out["unreachable"] else "")
-                 + f", {out['signals']} posted new roles.", ui.GREY))
+                 + (f", {out['hn']} posted in Hacker News' Who is hiring" if out.get("hn") else "")
+                 + f", {out['signals']} new {'signal' if out['signals'] == 1 else 'signals'}.",
+                 ui.GREY))
     for r in signals.recent(db, limit=out["signals"], kind="hiring") if out["signals"] else []:
         print(f"  {r['name']:<28} {r['title']}")
         print(ui.c(f"    {r['evidence']}", ui.FAINT))

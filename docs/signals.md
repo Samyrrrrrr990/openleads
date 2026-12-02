@@ -41,7 +41,7 @@ buying signal. `openleads signals hiring` looks at the public job board of every
 company in your workspace and compares its postings with last time:
 
 ```text
-Checked 42 companies: 18 have a public job board, 2 posted new roles.
+Checked 42 companies: 18 have a public job board, 1 posted in Hacker News' Who is hiring, 3 new signals.
   Acme                         Hiring for sales: Account Executive, SDR and 1 more
     https://jobs.ashbyhq.com/acme/0c7c2e26-...
   Beta                         Started hiring: Founding Engineer
@@ -56,6 +56,12 @@ Checked 42 companies: 18 have a public job board, 2 posted new roles.
 - The first look only records what's there. After that, postings that weren't there
   last time become one signal per company, sales roles first, linked to the posting.
   A company with no open roles that posts one shows as "Started hiring".
+- It also reads this month's Hacker News "Who is hiring?" thread, once per check. A
+  post whose own link (or apply address) is a workspace company's site, or a
+  subdomain of it, becomes a signal linked to the post: "Hiring: Technical CSMs, SRE
+  and 4 more (Hacker News)". That catches companies that don't link a board, like
+  PostHog. A post that only shares a company's name never counts, and neither does
+  an apply address at Gmail or another free mail service.
 - What was found is remembered for a month, so a weekly check costs one request per
   company with a board. With scheduled runs on, it happens once a week; turn that off
   with `openleads config set signals_hiring false`.
@@ -114,6 +120,6 @@ when a new business opens, add them to list New openings
 ## Coming next
 
 The [roadmap](../ROADMAP.md#4-signals-the-public-internets-changelog) has the rest:
-Hacker News "Who is hiring" for companies without a board, filings (SEC EDGAR, Companies
-House) and new domains from Certificate Transparency logs.
+filings (SEC EDGAR, Companies House) and new domains from Certificate Transparency
+logs.
 Discussion: [RFC #37](https://github.com/Samyrrrrrr990/openleads/issues/37).

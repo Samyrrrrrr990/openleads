@@ -12,6 +12,10 @@ the classic buying signal. Each check:
 3. compares with last time. The first look is a baseline; after that, postings that
    weren't there before become one signal per company, sales roles first, each linked
    to the posting itself.
+
+It also reads this month's Hacker News "Who is hiring?" thread once: a post whose own
+link is a workspace company's site (or a subdomain of it) is a hiring signal too,
+linked to the post. A post that only shares a company's name never counts.
 """
 from __future__ import annotations
 
@@ -30,6 +34,9 @@ BOARD = "hiring_board:"
 SEEN = "hiring_seen:"
 REMEMBER = 30 * 86400
 SHOWN = 20
+ALGOLIA = "https://hn.algolia.com/api/v1"
+HN_ITEM = "https://news.ycombinator.com/item?id={}"
+THREAD_AGE = 40 * 86400            # this month's thread, not last month's
 
 _BOARDS = (
     ("greenhouse", re.compile(r"greenhouse\.io/embed/[A-Za-z_/]+\?(?:[^\"'\s<>]*&)?for=([A-Za-z0-9_-]+)",
@@ -196,7 +203,76 @@ def _discover(row: dict, fetch_text) -> str:
     return ""
 
 
-def check(db, fetch_text=None, fetch_json=None, domains=None, now: float | None = None) -> dict:
+def _hn_thread(fetch_json, now: float) -> str:
+    """This month's "Ask HN: Who is hiring?" story id, or ``""``."""
+    data = fetch_json(f"{ALGOLIA}/search_by_date?tags=story,author_whoishiring"
+                      "&query=hiring&hitsPerPage=5")
+    for h in (data or {}).get("hits") or []:
+        if str(h.get("title") or "").lower().startswith("ask hn: who is hiring") \
+                and now - float(h.get("created_at_i") or 0) < THREAD_AGE:
+            return str(h.get("objectID") or "")
+    return ""
+
+
+_ROLE = re.compile(r"\b(?:engineers?|developers?|designers?|scientists?|managers?|leads?|"
+                   r"founding|director|head of|analysts?|researchers?|architects?|recruiters?|"
+                   r"marketers?|executives?|reps?|representatives?|csms?|sres?|pms?|"
+                   r"support|success|interns?|writers?|accountants?|counsel|operators?)\b", re.I)
+
+
+def _roles_text(segment: str) -> str:
+    """``A, B and 3 more`` from a comma-separated list of roles."""
+    items = [x.strip(" .") for x in re.split(r",|;|\band\b", segment) if x.strip(" .")]
+    items = [x for x in items if _ROLE.search(x) or _SALES.search(x)] or items[:1]
+    if len(items) > 2:
+        return f"{items[0]}, {items[1]} and {len(items) - 2} more"
+    return " and ".join(items)
+
+
+def _hn_role(first_line: str) -> tuple:
+    """``(role, sales)`` from a post's ``Company | Role | Place`` line: the first part
+    that names roles (sales first), or ``""`` when none does."""
+    segs = [s.strip() for s in first_line.split("|")[1:]
+            if s.strip() and not re.search(r"https?://|\$\d", s) and len(s.strip()) <= 160]
+    for s in segs:
+        if _SALES.search(s):
+            return _roles_text(s), True
+    for s in segs:
+        if _ROLE.search(s):
+            return _roles_text(s), False
+    return "", False
+
+
+def hn_posts(fetch_json, now: float) -> dict:
+    """``{domain: [post, ...]}`` from this month's Who is hiring thread. A post's
+    domain comes from its own links (or apply email), never from the company name."""
+    from openleads.emails.permute import FREE_PROVIDERS
+    from openleads.sources.hn import _clean, parse_hiring_post
+    sid = _hn_thread(fetch_json, now)
+    if not sid:
+        return {}
+    tree = fetch_json(f"{ALGOLIA}/items/{sid}") or {}
+    out: dict = {}
+    for c in tree.get("children") or []:
+        raw = c.get("text") or ""
+        ent = parse_hiring_post(raw)
+        if not ent or not ent.domain or ent.domain.lower() in FREE_PROVIDERS:
+            continue                       # an apply address at gmail.com says nothing
+        first = next((ln.strip() for ln in _clean(raw).splitlines() if ln.strip()), "")
+        role, sales = _hn_role(first)
+        out.setdefault(ent.domain.lower(), []).append(
+            {"id": str(c.get("id")), "thread": sid, "title": role, "sales": sales,
+             "url": HN_ITEM.format(c.get("id"))})
+    return out
+
+
+def _hn_match(posts: dict, domain: str) -> list:
+    domain = (domain or "").lower()
+    return [p for d, ps in posts.items() if d == domain or d.endswith("." + domain) for p in ps]
+
+
+def check(db, fetch_text=None, fetch_json=None, domains=None, now: float | None = None,
+          hn: bool = True) -> dict:
     """Look at the job boards of workspace companies (all, or ``domains``)."""
     fetch_text, fetch_json = fetch_text or _fetch_text, fetch_json or _fetch_json
     now = time.time() if now is None else now
@@ -227,7 +303,31 @@ def check(db, fetch_text=None, fetch_json=None, domains=None, now: float | None 
                 jobs = None
         return row, board, fresh, jobs
 
-    out = {"checked": 0, "with_board": 0, "no_board": 0, "unreachable": 0, "signals": 0}
+    out = {"checked": 0, "with_board": 0, "no_board": 0, "unreachable": 0, "signals": 0, "hn": 0}
+    posts: dict = {}
+    if hn and rows:
+        try:
+            posts = hn_posts(fetch_json, now)
+        except Exception:  # noqa: BLE001 (Hacker News being down never stops the run)
+            posts = {}
+    for row in rows:
+        for p in _hn_match(posts, row["domain"]):
+            out["hn"] += 1
+            name = row.get("name") or row["domain"]
+            text = (f"Hiring for sales: {p['title']} (Hacker News)" if p["sales"]
+                    else f"Hiring: {p['title']} (Hacker News)" if p["title"]
+                    else "Posted in Hacker News' Who is hiring")
+            detail = {"source": "hn", "thread": p["thread"], "board_url": HN_ITEM.format(p["thread"]),
+                      "jobs": [{"id": p["id"], "title": p["title"], "url": p["url"],
+                                "sales": p["sales"]}] if p["title"] else [],
+                      "sales": [p["title"]] if p["sales"] else []}
+            sig = {"kind": "hiring", "key": f"hiring:{row['domain']}:hn:{p['id']}",
+                   "domain": row["domain"], "name": name, "title": text, "detail": detail,
+                   "evidence": p["url"]}
+            if signals.record(db, sig, ts=now):
+                out["signals"] += 1
+                activity.log(db, "account", row["domain"], "signal", text,
+                             {"evidence": p["url"]})
     for row, board, fresh, jobs in ordered_map(look, rows, WORKERS):
         domain = row["domain"]
         out["checked"] += 1
