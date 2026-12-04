@@ -45,3 +45,12 @@ current folder. Use a scratch directory and a throwaway `OPENLEADS_HOME`.
   the constitution is checked under every send.
 - Write user-facing text plainly: short sentences, no em dashes, no hype.
 - New behavior gets tests and a CHANGELOG entry under `[Unreleased]`.
+
+## Releasing
+
+`python3 scripts/bump_version.py X.Y.Z` sets the version everywhere it's written (and
+turns `## [Unreleased]` into the new section); don't search-and-replace the old
+number, it can hit a dependency in a lockfile. Then tag `vX.Y.Z` and push: the
+Release workflow builds, publishes to PyPI and makes the GitHub Release from the
+CHANGELOG section.
+

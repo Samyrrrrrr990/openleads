@@ -60,6 +60,10 @@ found, and a website only when the page links to it or that site's own title say
 name. `openleads customers-of linear.app` finds 23, with 22 websites, in a few
 seconds. [Who a competitor names](./docs/customers.md#who-a-competitor-names-as-customers)
 
+<img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/customers-of.gif" alt="A terminal running openleads customers-of linear.app: a table of the customers Linear names on its own site, such as OpenAI, Vercel, Figma, Ramp and Boom, each with its website and the case study or logo it came from. 23 named, 22 with a website." width="100%" />
+
+<sub>Real output, recorded with <a href="./launch/customers-of.tape">launch/customers-of.tape</a>.</sub>
+
 Or just say what you want. OpenLeads shows the plan, and nothing runs until you say yes:
 
 ```text
@@ -302,7 +306,7 @@ print(leads.report.summary())      # which sources ran, what failed, why it stop
 [Python API](./docs/python-api.md). There's also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.27.0
+- uses: Samyrrrrrr990/openleads@v5.27.1
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 

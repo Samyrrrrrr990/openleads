@@ -6,6 +6,16 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.27.1] - 2026-12-04
+
+- 5.27.0's release build stopped on a lockfile typo (the version bump also renamed a
+  dependency), so nothing was published under that number: 5.27.1 is the first 5.27
+  on PyPI and has everything listed under 5.27.0. Versions are now bumped with
+  `scripts/bump_version.py`, which changes only OpenLeads' own version.
+
+- `openleads lookalike` and `openleads customers-of` no longer print "tip: ... now lives
+  under `openleads customers`" the first time: they never moved.
+
 ## [5.27.0] - 2026-12-04
 
 - **`openleads customers-of competitor.com`: the customers a company names on its own

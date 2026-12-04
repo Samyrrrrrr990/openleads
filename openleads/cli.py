@@ -1086,7 +1086,10 @@ RELATED = {"find": ("company", "enrich", "sources", "commons"),
            "workflow": ("recipe", "watch", "schedule", "runs", "constitution", "ledger"),
            "setup": ("init", "config", "doctor", "cache", "bench"),
            "web": ("demo",)}
-HOME_OF = {old: new for new, olds in RELATED.items() for old in olds}
+# Shown next to their parent in the short help, but they never lived anywhere else, so
+# running one doesn't get a "now lives under" tip.
+SIBLINGS = {"lookalike", "customers-of"}
+HOME_OF = {old: new for new, olds in RELATED.items() for old in olds if old not in SIBLINGS}
 HOME_OF.update({"assistant": '"..."', "chat": '"..."'})
 SHORT_START = (
     ("openleads customers yoursite.com", "who buys what you sell, and their emails"),

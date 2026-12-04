@@ -251,3 +251,9 @@ def test_mcp_named_customers(monkeypatch, tmp_path):
     assert scopes.capability("named_customers") == "find"
     tool = next(t for t in mcp.all_tools() if t["name"] == "named_customers")
     assert tool["annotations"]["readOnlyHint"] is False
+
+
+def test_new_commands_get_no_moved_tip():
+    from openleads import cli
+    assert "customers-of" not in cli.HOME_OF and "lookalike" not in cli.HOME_OF
+    assert "customers-of" in cli.RELATED["customers"]
