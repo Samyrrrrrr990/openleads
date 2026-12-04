@@ -221,8 +221,9 @@ website, find and verify leads mid-conversation, read your signals, and work you
 lists, tasks and sequences.
 
 **Claude Code plugin**: the server plus four skills Claude reaches for on its own
-(find customers, prospect, a morning signals briefing, reviewing drafts) and
-`/openleads:customers`:
+(find customers, prospect, a morning signals briefing, reviewing drafts),
+`/openleads:customers` and `/openleads:lookalike`. In Claude Desktop, Cursor and VS
+Code the server's [prompts](./docs/mcp.md#prompts) give you the same in one click:
 
 ```text
 /plugin marketplace add Samyrrrrrr990/openleads

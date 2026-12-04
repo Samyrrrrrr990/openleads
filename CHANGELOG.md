@@ -6,6 +6,8 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- The Claude Code plugin gains `/openleads:lookalike bestcustomer.com`.
+
 - **MCP prompts.** `openleads mcp` now offers four ready-made requests
   (`find_customers`, `more_like`, `prospect`, `morning`) that Claude Desktop, Cursor
   and other clients show as slash commands. Each asks the model to quote its

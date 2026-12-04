@@ -9,7 +9,7 @@ Adds the OpenLeads MCP server and four skills to Claude Code:
 | `morning-signals` | "what's new with my accounts?": Today, plus hiring, launches, new sites and repos, each with its source |
 | `cold-email-review` | "review my drafts": checks each draft against what's known, sends only what you approve |
 
-And two commands: `/openleads:customers yoursite.com` and `/openleads:today`.
+And three commands: `/openleads:customers yoursite.com`, `/openleads:lookalike bestcustomer.com` and `/openleads:today`.
 
 ## Install
 

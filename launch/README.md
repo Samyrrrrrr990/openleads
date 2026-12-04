@@ -28,7 +28,24 @@ Waiting on you:
 - [ ] At 100 stars: awesome-claude-code's web form (by hand).
 - [ ] Claude plugin directory: submit at claude.ai/directory/manage, fields in
       `queue/2026-12-04.md`.
-- [x] Also opened: MobinX/awesome-mcp-list#1687.
+- [ ] **Glama** (unblocks punkpeye/awesome-mcp-servers#21418, the biggest MCP list):
+      OpenLeads is already listed at https://glama.ai/mcp/servers/Samyrrrrrr990/openleads
+      but unclaimed, with no release, so the PR's check waits. Sign in to Glama with
+      GitHub, press Claim (`glama.json` names you as maintainer), then add this
+      Dockerfile in Glama's admin tab (they only take it there):
+
+      ```dockerfile
+      FROM python:3.12-slim
+      RUN pip install --no-cache-dir openleads
+      ENV OPENLEADS_HOME=/data
+      CMD ["openleads", "mcp"]
+      ```
+
+      Their check only needs the server to start and list its tools.
+- [ ] e2b-dev/awesome-ai-agents#2138 asks for their CLA to be signed (a legal
+      agreement, so yours to decide; the link is in the PR's bot comment).
+- [x] Merged: TensorBlock/awesome-mcp-servers#7755. Also opened:
+      MobinX/awesome-mcp-list#1687.
 
 ## Status (2026-12-02)
 

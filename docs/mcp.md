@@ -18,8 +18,8 @@ from your machine to the same public sources the CLI uses.
 ## Set it up
 
 **Claude Code: the plugin.** The MCP server plus four skills (find customers from
-your website, prospect, a morning signals briefing, reviewing drafts) and two
-commands, `/openleads:customers` and `/openleads:today`:
+your website, prospect, a morning signals briefing, reviewing drafts) and three
+commands, `/openleads:customers`, `/openleads:lookalike` and `/openleads:today`:
 
 ```text
 /plugin marketplace add Samyrrrrrr990/openleads
