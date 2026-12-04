@@ -6,6 +6,17 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.28.0] - 2026-12-04
+
+- **Know when a competitor lands a customer.** `openleads customers-of linear.app
+  --watch` remembers what the site names, and from then on a new logo, case study or
+  testimonial there becomes a `customer` signal ("linear.app now shows a case study
+  about Globex") with the page as evidence. Scheduled runs look about once a day
+  (setting `signals_customers`); `openleads signals customers` looks now. A redesign
+  that shows many names at once becomes the new starting point, not a flood. In the
+  app: **Watch for new ones** under a "who uses ..." answer, and a New customers tab
+  on People > Signals. MCP: `named_customers` with `watch: true`.
+
 ## [5.27.1] - 2026-12-04
 
 - 5.27.0's release build stopped on a lockfile typo (the version bump also renamed a

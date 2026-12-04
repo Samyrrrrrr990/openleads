@@ -13,6 +13,7 @@ openleads signals hiring                       # new postings on their job board
 openleads signals new-sites                    # new names on their own domains
 openleads signals repos                        # new public repos on their GitHub
 openleads signals news                         # their launches and front-page stories on HN
+openleads signals customers                    # customers newly named by sites you watch
 openleads signals digest --send                # post what's new to Slack or Discord
 openleads signals openings "gyms in Austin"    # places new on the map this week
 ```
@@ -151,6 +152,30 @@ Checked 8 companies on Hacker News; 1 was on it in the last two weeks.
 - Draft emails on a Hacker News signal opens with the story: "Saw Vercel's Show HN for
   Vercel Board, so I'll keep this short." or "Saw PostHog's "Moving our warehouse off
   DuckDB" on Hacker News".
+
+## New customers at a competitor
+
+Watch a competitor (or a partner, or any company) and hear when it names a new
+customer on its own site: a new logo on the wall, a new case study, a new testimonial.
+
+```sh
+openleads customers-of linear.app --watch      # what it names now is the starting point
+openleads signals customers                    # look again now (scheduled runs do it daily)
+```
+
+> **New customer** · linear.app now shows a case study about Globex
+> https://linear.app/customers/globex
+
+The evidence is the page that names it. The signal's company is the new customer, with
+its website when the page links to it (the same rules as
+[`customers-of`](customers.md#who-a-competitor-names-as-customers)). A name that drops
+off and comes back isn't news twice, and a redesign that suddenly shows many names at
+once is taken as the new starting point instead of a flood of signals.
+
+- In the app, ask "who uses linear.app" and press **Watch for new ones**.
+- From an agent, `named_customers` with `watch: true`.
+- Stop with `openleads customers-of linear.app --unwatch`; turn the daily check off
+  with `openleads config set signals_customers false`.
 
 ## New on the map
 

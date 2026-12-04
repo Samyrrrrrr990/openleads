@@ -65,6 +65,12 @@ def add_parser(sub) -> None:
                                      "counts.")
     nw.add_argument("domains", nargs="*",
                     help="only these domains (default: the companies due a look)")
+    cu = acts.add_parser("customers", help="new customers named by the sites you watch",
+                         description="Re-read the sites you watch (openleads customers-of "
+                                     "<site> --watch) and add a signal for each customer one "
+                                     "names that it didn't before: a logo, case study or "
+                                     "testimonial, with the page as evidence.")
+    cu.add_argument("sites", nargs="*", help="only these sites (default: the ones due a look)")
     dg = acts.add_parser("digest", help="post new signals to Slack, Discord, Teams or ntfy",
                          description="Show the digest of signals that came in since the last "
                                      "one, or post it with --send to notify_webhook. Scheduled "
@@ -98,6 +104,8 @@ def cmd_signals(args) -> int:
             return _repos(db, args.domains)
         if args.sg_action == "news":
             return _news(db, args.domains)
+        if args.sg_action == "customers":
+            return _customers(db, args.sites)
         if args.sg_action == "digest":
             return _digest(db, args.send, args.to)
         if args.sg_action == "draft":
@@ -147,6 +155,32 @@ def _new_sites(db, domains) -> int:
                  + f"; {n} set up new {'site' if n == 1 else 'sites'}.", ui.GREY))
     for r in signals.recent(db, limit=n, kind="launch") if n else []:
         print(f"  {r['name']:<28} {r['title']}")
+        print(ui.c(f"    {r['evidence']}", ui.FAINT))
+    return 0
+
+
+def _customers(db, sites) -> int:
+    from openleads.signals import rivals
+    if not rivals.watched(db):
+        print("You aren't watching any sites yet. Start with: "
+              "openleads customers-of competitor.com --watch")
+        return 0
+    out = rivals.check(db, sites=sites or None)
+    if not (out["checked"] or out["unreachable"]):
+        print(ui.c("Every watched site was read in the last day. Name one to look again: "
+                   f"openleads signals customers {rivals.watched(db)[0]}", ui.GREY))
+        return 0
+    parts = [f"{out['unreachable']} didn't answer"] if out["unreachable"] else []
+    if out["rebaselined"]:
+        parts.append(f"{out['rebaselined']} showed many new names at once (a redesign?), taken "
+                     "as the new starting point")
+    n = out["signals"]
+    print(ui.c(f"Read {out['checked']} watched {'site' if out['checked'] == 1 else 'sites'}",
+               ui.GREEN)
+          + ui.c((": " + ", ".join(parts) if parts else "")
+                 + f"; {n} new {'customer' if n == 1 else 'customers'} named.", ui.GREY))
+    for r in signals.recent(db, limit=n, kind="customer") if n else []:
+        print(f"  {r['title']}")
         print(ui.c(f"    {r['evidence']}", ui.FAINT))
     return 0
 

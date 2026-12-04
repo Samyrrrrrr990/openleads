@@ -319,6 +319,22 @@ def building_step(db, now=None) -> dict | None:
     return building.check(db, now=ts)
 
 
+RIVALS_RAN = "signals_customers_ran"
+
+
+def rivals_step(db, now=None) -> dict | None:
+    """At most once an hour, re-read the sites watched with ``customers-of --watch``
+    that are due (``signals_customers``); each comes up about once a day."""
+    from openleads.signals import rivals
+    if not settings.get("signals_customers") or not rivals.watched(db):
+        return None
+    ts = _as_datetime(now).timestamp()
+    if ts - float(db.kv_get(RIVALS_RAN, 0) or 0) < CERTS_EVERY:
+        return None
+    db.kv_set(RIVALS_RAN, ts)
+    return rivals.check(db, now=ts)
+
+
 NEWS_RAN = "signals_news_ran"
 
 
@@ -539,6 +555,13 @@ def _tick(db=None, dry_run: bool = True, campaign: str = "default", on_progress=
                 history.record("signals", "news", False, 0, error=f"{type(e).__name__}: {e}")
             if newsed is not None:
                 summary["news"] = newsed
+            try:
+                rivaled = rivals_step(db, now=now)
+            except Exception as e:  # noqa: BLE001 (never break the drip)
+                rivaled = None
+                history.record("signals", "customer", False, 0, error=f"{type(e).__name__}: {e}")
+            if rivaled is not None:
+                summary["customer"] = rivaled
             try:
                 posted = digest_step(db, now=now)
             except Exception as e:  # noqa: BLE001 (never break the drip)

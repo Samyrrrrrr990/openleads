@@ -20,6 +20,7 @@ const KINDS: { key: string; label: string; check?: string; how: string }[] = [
   { key: "launch", label: "New sites", check: "/api/signals/new-sites", how: "new names on their own domains, from the public certificate logs" },
   { key: "building", label: "New repos", check: "/api/signals/repos", how: "new public repos at the GitHub organization their homepage links to" },
   { key: "news", label: "On Hacker News", check: "/api/signals/news", how: "launches and front-page stories that link to their own site" },
+  { key: "customer", label: "New customers", check: "/api/signals/customers", how: "customers newly named on the sites you watch (ask \u201cwho uses competitor.com\u201d, then Watch)" },
   { key: "stack", label: "Stack changes", check: "/api/signals/stack", how: "tools added to or removed from their homepage" },
   { key: "opening", label: "New on the map", how: "places newly added to OpenStreetMap" },
 ];

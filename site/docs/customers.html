@@ -113,6 +113,7 @@ Plan
 <p>Otherwise it says "-" rather than guess. Logos after "Backed by", "As seen in", "Integrates with" or "Partners" are investors, press or integrations, not customers, and are left out. Logos drawn without a name (an image with no alt text) can't be read.</p>
 <p><code>--save</code> saves the ones with a website as companies on the list "Named by &lt;site&gt;", each with a note saying where it was named. From there, <code>openleads find &quot;emails at openai.com&quot;</code> finds people at any of them.</p>
 <p>Or just ask: <code>openleads &quot;who uses linear.app&quot;</code>, or "who uses linear.app" in the app's Ask, which lists them with a button to save them.</p>
+<p><code>--watch</code> keeps an eye on the site: whenever it names a customer it didn't before, you get a <a href="signals.html#new-customers-at-a-competitor">signal</a> with the page that names it.</p>
 <h2 id="from-your-ai-assistant" class="anchored"><a class="hlink" href="#from-your-ai-assistant">#</a>From your AI assistant</h2>
 <p>The <a href="mcp.html">MCP server</a> has a <code>customers_for_site</code> tool, <code>find_lookalikes</code> for more like one customer, and <code>named_customers</code> for who a company names as customers. Ask Claude, Cursor or Claude Code "who should I sell to? my site is acme.com" and it gets the plan with its quotes; with <code>run=true</code> it also finds the people and saves the list.</p>
 <h2 id="from-python" class="anchored"><a class="hlink" href="#from-python">#</a>From Python</h2>

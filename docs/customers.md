@@ -167,6 +167,9 @@ each with a note saying where it was named. From there,
 Or just ask: `openleads "who uses linear.app"`, or "who uses linear.app" in the app's
 Ask, which lists them with a button to save them.
 
+`--watch` keeps an eye on the site: whenever it names a customer it didn't before, you
+get a [signal](signals.md#new-customers-at-a-competitor) with the page that names it.
+
 ## From your AI assistant
 
 The [MCP server](mcp.md) has a `customers_for_site` tool, `find_lookalikes` for

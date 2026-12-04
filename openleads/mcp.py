@@ -137,7 +137,8 @@ TOOLS = [
             "on; a website is given only when the case study or logo links to it, the name "
             "is a domain, or that site's own title says the name (domain_from says which). "
             "Investor, press and integration logos are left out. With save=true the ones "
-            "with a website are saved as companies on the list 'Named by <site>'. Use it "
+            "with a website are saved as companies on the list 'Named by <site>'; with "
+            "watch=true a signal comes whenever the site names a new customer. Use it "
             "for 'who uses competitor.com' or 'who are acme.com's customers'. Never sends."),
         "inputSchema": {
             "type": "object",
@@ -145,6 +146,9 @@ TOOLS = [
                 "site": {"type": "string", "description": "The company's website, e.g. 'linear.app'."},
                 "save": {"type": "boolean", "default": False,
                          "description": "Save the ones with a website as companies on a list."},
+                "watch": {"type": "boolean", "default": False,
+                          "description": "Watch the site: a 'customer' signal whenever it "
+                                         "names a new customer (checked about daily)."},
             },
             "required": ["site"],
         },
@@ -373,6 +377,10 @@ def _call_tool(name: str, args: dict) -> dict:
             res = named.read(site, cache=cache)
             out = res.to_dict()
             out["saved"] = named.save(res, db) if args.get("save") and res.names else None
+            if args.get("watch") and not res.error:
+                from openleads.signals import rivals
+                rivals.watch(db, res)
+                out["watching"] = True
             if not res.names and not res.error:
                 out["hint"] = ("It names no customers that can be read: logos drawn without "
                                "a name can't be. Try its /customers page in a browser.")

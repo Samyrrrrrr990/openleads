@@ -509,6 +509,28 @@ def signals_repos(db, p):
     return {"ok": True, **building.check(db, domains=p.get("domains") or None)}
 
 
+@route(POST, "/api/signals/customers")
+def signals_customers(db, p):
+    """Re-read the sites watched with customers-of for customers they newly name."""
+    from openleads.signals import rivals
+    return {"ok": True, **rivals.check(db, sites=p.get("domains") or None)}
+
+
+@route(POST, "/api/named/watch")
+def named_watch(db, p):
+    """Watch a site for customers it newly names; what it names now is the start."""
+    from openleads import customers
+    from openleads.signals import rivals
+    domain = customers.clean_domain(str(p.get("site") or ""))
+    if not domain:
+        raise ValueError("which site?")
+    res = _read_named(domain)
+    if res.error:
+        raise ValueError(res.error)
+    rivals.watch(db, res)
+    return {"ok": True, "site": domain, "names": len(res.names), "watched": rivals.watched(db)}
+
+
 @route(GET, "/api/signals/digest")
 def signals_digest_preview(db, p):
     """What the next digest would say, and where it would go."""

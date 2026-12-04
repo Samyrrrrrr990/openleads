@@ -25,7 +25,7 @@ Public API:
 on first call, so ``import openleads`` stays light.
 """
 
-__version__ = "5.27.1"
+__version__ = "5.28.0"
 
 from openleads.models import EmailResult, Entity, Lead, Query, SourceInfo
 

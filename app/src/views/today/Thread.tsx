@@ -291,6 +291,16 @@ function NamedList({ named }: { named: NamedResult }) {
   const [all, setAll] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<{ list: string; saved: number; new: number } | null>(null);
+  const [watching, setWatching] = useState(false);
+  const watch = async () => {
+    try {
+      await api.post("/api/named/watch", { site: named.site });
+      setWatching(true);
+      toast(`Watching ${named.site}: a signal whenever it names a new customer`);
+    } catch (e) {
+      fail(e);
+    }
+  };
   const shown = all ? named.names : named.names.slice(0, SHORT);
   const withSite = named.names.filter((n) => n.domain).length;
   const save = async () => {
@@ -336,6 +346,9 @@ function NamedList({ named }: { named: NamedResult }) {
               {saving && <Spinner className="size-3.5" />} Save the {withSite} with a website
             </Button>
           ))}
+        <Button size="sm" variant="outline" onClick={watch} disabled={watching}>
+          {watching ? <CheckIcon /> : null} {watching ? "Watching" : "Watch for new ones"}
+        </Button>
         {named.names.length > SHORT && (
           <Button size="sm" variant="ghost" onClick={() => setAll(!all)}>
             {all ? "Show fewer" : `Show all ${named.names.length}`}

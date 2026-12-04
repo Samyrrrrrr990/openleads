@@ -41,6 +41,10 @@ def add_parser(sub) -> None:
     p.add_argument("--save", action="store_true",
                    help="save the ones with a website as companies, on the list "
                         "\"Named by <site>\", each with a note saying where it was named")
+    p.add_argument("--watch", action="store_true",
+                   help="watch it: a signal whenever it names a new customer (checked about "
+                        "daily during scheduled runs, or with openleads signals customers)")
+    p.add_argument("--unwatch", action="store_true", help="stop watching it")
     p.add_argument("--no-check", action="store_true",
                    help="don't open <name>.com to look for a website by its title")
     p.add_argument("-n", "--limit", type=int, default=40, help="rows to show (default 40)")
@@ -76,6 +80,16 @@ def cmd_customers_of(args) -> int:
     from openleads.customers import clean_domain
     domain = clean_domain(args.site)
     out = sys.stderr if args.json else sys.stdout
+    if args.unwatch:
+        from openleads.db import DB
+        from openleads.signals import rivals
+        db = DB()
+        try:
+            gone = rivals.unwatch(db, domain)
+        finally:
+            db.close()
+        print(f"Stopped watching {domain}." if gone else f"{domain} wasn't being watched.")
+        return 0
     if not args.json:
         print(ui.c(f"Reading {domain}...", ui.FAINT), file=out, flush=True)
     cache = Cache()
@@ -83,20 +97,28 @@ def cmd_customers_of(args) -> int:
         res = named.read(domain, cache=cache, check_titles=not args.no_check)
     finally:
         cache.close()
-    saved = None
-    if args.save and res.names:
+    saved, watching = None, False
+    if (args.save or args.watch) and not res.error:
         from openleads.db import DB
+        from openleads.signals import rivals
         db = DB()
         try:
-            saved = named.save(res, db)
+            if args.save and res.names:
+                saved = named.save(res, db)
+            if args.watch:
+                rivals.watch(db, res)
+                watching = True
         finally:
             db.close()
     if args.json:
-        print(json.dumps({**res.to_dict(), "saved": saved}))
+        print(json.dumps({**res.to_dict(), "saved": saved, "watching": watching}))
         return 0 if res.names else 1
     if res.error:
         print(f"[!] {res.error}. Some sites block automated reads.", file=sys.stderr)
         return 1
+    if watching:
+        print(ui.c(f"Watching {domain}: a signal whenever it names a new customer "
+                   "(openleads signals).", ui.GREEN), file=out)
     if not res.names:
         print(f"\n  {domain} doesn't name any customers on its homepage"
               + (" or customers page" if len(res.pages) > 1 else "")
