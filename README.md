@@ -4,12 +4,13 @@
 
 # OpenLeads
 
-### Describe a customer. Get the people, and who just changed.
+### Give it your website. Get your customers, with proof.
 
-The open-source lead workspace that runs on your laptop. It finds the businesses and
-people you describe in free public sources, labels every email with how it was found,
-watches your accounts for buying signals, and lets an AI agent send inside limits it
-can't talk its way past. **No account, no API keys, nothing to pay.**
+The open-source lead workspace that runs on your laptop. It reads your site and says
+who buys from you, quoting your own page. It finds those businesses and people in free
+public sources, labels every email with how it was found, watches them for buying
+signals, and lets an AI agent send inside limits it can't talk its way past.
+**No account, no API keys, nothing to pay.**
 
 [![PyPI](https://img.shields.io/pypi/v/openleads.svg?color=1b4ed8&label=pypi)](https://pypi.org/project/openleads/)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
@@ -18,6 +19,13 @@ can't talk its way past. **No account, no API keys, nothing to pay.**
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-1b4ed8.svg)](./LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Samyrrrrrr990/openleads?style=flat&color=1b4ed8)](https://github.com/Samyrrrrrr990/openleads/stargazers)
 
+<a href="https://samyrrrrrr990.github.io/openleads/demo/"><img src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20live%20demo-in%20your%20browser-1b4ed8?style=for-the-badge" alt="Try the live demo in your browser" height="32" /></a>
+&nbsp;
+<a href="./plugins/openleads"><img src="https://img.shields.io/badge/Claude%20Code-plugin-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Claude Code plugin" height="32" /></a>
+&nbsp;
+<a href="https://cursor.com/en/install-mcp?name=openleads&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJvcGVubGVhZHMiLCJtY3AiXX0="><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add OpenLeads to Cursor" height="32" /></a>
+
+[**Live demo**](https://samyrrrrrr990.github.io/openleads/demo/) ·
 [**Website**](https://samyrrrrrr990.github.io/openleads/) ·
 [**Docs**](https://samyrrrrrr990.github.io/openleads/docs/) ·
 [**Quickstart**](./docs/quickstart.md) ·
@@ -77,9 +85,9 @@ Run it? [Y/n]
 <tr>
 <td width="50%" valign="top">
 
-**Every email says how we know it.** Most free finders call a `first.last@` guess
-"valid". OpenLeads labels each address *found*, *pattern* or *guessed*, then decides
-separately whether it's safe to send. Seven checks, most of which work without port 25.
+**Every claim shows its source.** Who buys from you comes with the line on your site
+that says so. Each email is labeled *found*, *pattern* or *guessed*, where most free
+finders call a `first.last@` guess "valid". Each signal links the page it came from.
 
 </td>
 <td width="50%" valign="top">
@@ -215,16 +223,26 @@ and every send, hold and agent action goes in a hash-chained ledger:
 `openleads ledger verify` says "Ledger intact: 1,204 entries." or names the first one
 that was changed.
 
-## Use it from Claude, Cursor or Claude Code
+## Use it from Claude Code, Cursor or Codex
 
-OpenLeads is an [MCP server](./docs/mcp.md). Your assistant can find and verify leads
-mid-conversation, read your signals, and work your lists, tasks and sequences.
+OpenLeads is an [MCP server](./docs/mcp.md). Your assistant can find customers from your
+website, find and verify leads mid-conversation, read your signals, and work your
+lists, tasks and sequences.
 
-```bash
-claude mcp add openleads -- openleads mcp
+**Claude Code plugin**: the server plus four skills Claude reaches for on its own
+(find customers, prospect, a morning signals briefing, reviewing drafts) and
+`/openleads:customers`:
+
+```text
+/plugin marketplace add Samyrrrrrr990/openleads
+/plugin install openleads@openleads
 ```
 
-> *"Find 10 law firms in London with emails we can actually send to, save them to a list called London law, and give me a call task for each partner."*
+**Anywhere else**: [Add to Cursor](https://cursor.com/en/install-mcp?name=openleads&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJvcGVubGVhZHMiLCJtY3AiXX0=) ·
+[Install in VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=openleads&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22openleads%22%2C%22mcp%22%5D%7D) · `codex mcp add openleads -- uvx openleads mcp` ·
+`claude mcp add openleads -- uvx openleads mcp`
+
+> *"Who should I sell to? Our site is shopmonkey.io. Find 10 of them in Austin, save them to a list, and draft a first email to each."*
 
 The one tool that sends, `approve_draft`, only sends a draft already waiting for your
 approval. [![OpenLeads MCP server](https://glama.ai/mcp/servers/Samyrrrrrr990/openleads/badges/score.svg)](https://glama.ai/mcp/servers/Samyrrrrrr990/openleads)
@@ -376,7 +394,8 @@ open for argument. The [roadmap](./ROADMAP.md) has the designs and what's next.
 5. **Autopilot**: a sales department an AI agent can run inside limits it can't argue with (5.11.0 to 5.15.0).
 
 If you want to see these go further, **star or watch the repo**. That's also how other
-founders find it.
+founders find it. Not ready to install? [Try the live demo](https://samyrrrrrr990.github.io/openleads/demo/)
+first.
 
 [![Star history](https://api.star-history.com/svg?repos=Samyrrrrrr990/openleads&type=Date)](https://star-history.com/#Samyrrrrrr990/openleads&Date)
 

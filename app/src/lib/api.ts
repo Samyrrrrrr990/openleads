@@ -1,4 +1,5 @@
 // The OpenLeads JSON API: same origin, JSON in and out, NDJSON for long jobs.
+import { DEMO, demoGet, demoPost, demoStream } from "~/lib/demo";
 
 export class ApiError extends Error {
   status: number;
@@ -32,9 +33,11 @@ export function query(params?: Record<string, string | number | boolean | undefi
 
 export const api = {
   async get<T>(path: string, params?: Record<string, string | number | boolean | undefined | null>) {
+    if (DEMO) return demoGet<T>(path, query(params));
     return parse<T>(await fetch(path + query(params), { headers: { Accept: "application/json" } }));
   },
   async post<T>(path: string, body: unknown = {}) {
+    if (DEMO) return demoPost<T>(path, body);
     return parse<T>(
       await fetch(path, {
         method: "POST",
@@ -45,6 +48,7 @@ export const api = {
   },
   /** POST and read newline-delimited JSON events as they arrive. */
   async stream<E>(path: string, body: unknown, onEvent: (event: E) => void, signal?: AbortSignal) {
+    if (DEMO) return demoStream<E>(path, body, onEvent);
     const r = await fetch(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

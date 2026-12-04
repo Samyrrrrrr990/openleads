@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:demo": "VITE_OPENLEADS_DEMO=1 vite build --outDir ../site/demo --emptyOutDir && node demo/finish.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

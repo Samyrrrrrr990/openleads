@@ -6,6 +6,12 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- **A live demo of the app** at https://samyrrrrrr990.github.io/openleads/demo/: the real
+  app, running in your browser on the invented demo workspace. Every screen reads from
+  a recording of `openleads web --demo`; two requests replay real runs and say so;
+  anything that would change data or reach the internet points you to the install.
+  Rebuild it with `npm run build:demo` in `app/` (`app/demo/record.mjs` re-records).
+
 ## [5.25.0] - 2026-12-04
 
 **OpenLeads in your agent, and your website in the app.**
