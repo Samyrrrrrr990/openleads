@@ -6,6 +6,10 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- **Find more like this** on a company in the app opens Ask with "find more like
+  <their site>". Ask's starters gain "Start from a website", and `#/ask?q=...` opens
+  Ask with a request already planned (nothing runs until you say yes).
+
 - An OpenStreetMap mirror that is down answers with an HTML page; the search report
   now says "its database is unavailable" or "rate limited" instead of a JSON error.
 - `lookalike` asks each search for one extra result, so leaving out the customer

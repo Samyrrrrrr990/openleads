@@ -161,7 +161,8 @@ export function openCompany(domain, { onClose, onChange } = {}) {
         <button class="btn btn--sm" data-a="profile">${ico("refresh")} ${a.profiled ? "Refresh profile" : "Profile website"}</button>
         <button class="btn btn--sm" data-a="list">${ico("list")} List</button>
         <button class="btn btn--sm" data-a="deal">${ico("deal")} Deal</button>
-        <a class="btn btn--sm" href="#/prospect?q=${encodeURIComponent("emails at " + a.domain)}">${ico("radar")} Find more people</a></div>
+        <a class="btn btn--sm" href="#/prospect?q=${encodeURIComponent("emails at " + a.domain)}">${ico("radar")} Find more people</a>
+        <a class="btn btn--sm" target="_top" href="/#/ask?q=${encodeURIComponent("find more like " + a.domain)}" title="Companies like this one: same kind of business, same place">${ico("spark")} Find more like this</a></div>
       <div class="tabs">${[["overview", "Overview"], ["activity", "Activity", data.timeline.length], ["deals", "Deals", data.deals.length]].map(([k, l, n]) =>
         `<button type="button" class="${tab === k ? "is-on" : ""}" data-tab="${k}">${l}${n ? ` <span class="cnt">${n}</span>` : ""}</button>`).join("")}</div></div>
       <div class="drawer__body">${body}</div>`;

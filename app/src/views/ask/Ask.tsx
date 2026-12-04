@@ -1,9 +1,11 @@
-import { MailIcon, MessageCircleQuestionIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { GlobeIcon, MailIcon, MessageCircleQuestionIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { useEffect } from "react";
 
 import { PageHeader } from "~/components/shell/PageHeader";
 import { sectionOf } from "~/components/shell/sections";
 import { Button } from "~/components/ui/button";
 import { askFor, useRequests } from "~/lib/requests";
+import { useRoute } from "~/lib/router";
 import { Composer, Thread } from "~/views/today/Thread";
 import { ask, clearTurns, dismiss, run, useTurns } from "~/views/today/useAsk";
 
@@ -21,6 +23,12 @@ const STARTERS = [
     examples: ["Email 15 agencies in Miami about our SEO audit", "Every weekday at 9, email 10 new gyms in Denver"],
   },
   {
+    icon: GlobeIcon,
+    title: "Start from a website",
+    note: "Quotes the site for who to look for.",
+    examples: ["Find customers for shopmonkey.io in Austin", "Find more like northwind-dental.com"],
+  },
+  {
     icon: MessageCircleQuestionIcon,
     title: "Ask about your workspace",
     note: "Answered from your own data.",
@@ -30,6 +38,14 @@ const STARTERS = [
 
 export function Ask() {
   const turns = useTurns();
+  const { params } = useRoute();
+  const q = params.get("q") ?? "";
+  // "#/ask?q=find more like acme.com" (a company's "Find more like this"): plan it once.
+  useEffect(() => {
+    if (!q) return;
+    window.history.replaceState(null, "", "#/ask");
+    void ask(q);
+  }, [q]);
   const recent = useRequests();
   const busy = turns.some((t) => t.status === "reading" || t.status === "running");
   const empty = turns.length === 0;
@@ -56,7 +72,7 @@ export function Ask() {
               <p className="mt-1 text-[15px] text-muted-foreground">Say it in a sentence. You see the plan first, and emails wait for your yes.</p>
             </div>
             <Composer onAsk={ask} busy={busy} autoFocus />
-            <div className="grid gap-x-4 gap-y-5 sm:grid-cols-3">
+            <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
               {STARTERS.map((s) => (
                 <section key={s.title}>
                   <h3 className="flex items-center gap-1.5 text-[13px] font-medium">
