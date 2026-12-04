@@ -20,11 +20,15 @@ Done today:
       since January), ccplugins (PRs and issues turned off).
 - [x] Fixed: "HVAC companies in Austin" returned every trade; each trade now searches
       its own tag.
+- [x] Later the same day: 5.26.1 (Find more like this on a company, a website starter
+      in Ask), 5.27.1 (`openleads customers-of competitor.com`, "who uses X" in Ask
+      and the demo, MCP prompts, `/openleads:lookalike`). New GIF:
+      `docs/assets/customers-of.gif` (`customers-of.tape`).
 
 Waiting on you:
 - [ ] **Show HN**, text in `queue/2026-12-04.md` (replaces the 12-02 draft).
 - [ ] X and Bluesky posts in the same file, with `docs/assets/customers.gif`.
-- [ ] npm: publish 5.26.0 by hand with your passkey.
+- [ ] npm: publish the latest (5.27.1) by hand with your passkey.
 - [ ] At 100 stars: awesome-claude-code's web form (by hand).
 - [ ] Claude plugin directory: submit at claude.ai/directory/manage, fields in
       `queue/2026-12-04.md`.
