@@ -26,6 +26,9 @@ Waiting on you:
 - [ ] X and Bluesky posts in the same file, with `docs/assets/customers.gif`.
 - [ ] npm: publish 5.26.0 by hand with your passkey.
 - [ ] At 100 stars: awesome-claude-code's web form (by hand).
+- [ ] Claude plugin directory: submit at claude.ai/directory/manage, fields in
+      `queue/2026-12-04.md`.
+- [x] Also opened: MobinX/awesome-mcp-list#1687.
 
 ## Status (2026-12-02)
 
