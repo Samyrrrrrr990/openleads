@@ -34,9 +34,29 @@ can't talk its way past. **No account, no API keys, nothing to pay.**
 
 ```bash
 pipx install "openleads[all]"            # or: pip install "openleads[all]"
+openleads customers yoursite.com         # who buys what you sell, and their emails
 openleads find "dentists in Austin"      # ten leads, every email labeled
 openleads web --demo                     # the app, on an invented workspace
 ```
+
+Don't know who your customer is yet? Give it your website. It reads the page, names
+who buys from you with the line on your site that says so, and finds them:
+
+```text
+$ openleads customers shopmonkey.io --in Austin
+Who buys it
+  1. auto repair shops
+     "Shopmonkey helps independent and multi-location auto repair shops
+     streamline operations, manage repairs, and grow their business."
+Plan
+  1. Find      10 auto repair shops in Austin, deliverable emails only
+  2. Save      them to the list "Customers for shopmonkey.io"
+Find them? [Y/n]
+```
+
+With your Claude or ChatGPT subscription connected, the model reads the site instead,
+and any buyer whose quote isn't really on your page is thrown out.
+[Start from your website](./docs/customers.md)
 
 Or just say what you want. OpenLeads shows the plan, and nothing runs until you say yes:
 
@@ -265,7 +285,7 @@ print(leads.report.summary())      # which sources ran, what failed, why it stop
 [Python API](./docs/python-api.md). There's also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.23.1
+- uses: Samyrrrrrr990/openleads@v5.24.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -309,6 +329,7 @@ and why. [Architecture](./docs/architecture.md)
 
 ```bash
 # start
+openleads customers yoursite.com                       # who buys from you, then find them
 openleads "find 30 rust devs in Berlin and email them"   # see the plan, run it on a yes
 openleads today                                        # what needs you
 openleads web                                          # the app (--demo: invented data)

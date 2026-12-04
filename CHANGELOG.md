@@ -6,6 +6,32 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.24.0] - 2026-12-04
+
+**Start from your website.**
+
+- `openleads customers acme.com` reads your homepage and up to two pages it links to
+  about who it's for (industries, customers, solutions, pricing), names up to three
+  kinds of buyer, and turns each into a search: "dentists in Austin", "AI startup
+  founders", "python developers". Say yes and it finds them, labels every email, and
+  saves everyone to the list "Customers for acme.com".
+- Every buyer is shown with the words on your site that point to it, copied exactly.
+  With a model connected, the model reads the site, and any buyer whose quote isn't
+  really on the page is dropped (the plan says how many). Without one, built-in rules
+  read who your site says it's for ("built for dental practices", "the real estate
+  CRM", "everything your studio or gym needs") and ignore you describing yourself.
+- Local buyers search near `--in PLACE`, else the address on your site, else it asks.
+- `--write` also queues a first email to each person, about what your site says you
+  offer (your own pitch from `openleads setup` wins), for your approval. Nothing sends
+  from here; opt-outs, people already talking to you and anyone emailed in the last
+  two weeks are skipped.
+- Or just say it: `openleads "find customers for acme.com in Austin"`, or `openleads
+  acme.com`.
+- MCP: a `customers_for_site` tool (scope `find`), so Claude, Cursor or Claude Code can
+  answer "who should I sell to?" with the plan and its quotes, and find them with
+  `run=true`.
+- New guide: [Start from your website](docs/customers.md).
+
 ## [5.23.1] - 2026-12-02
 
 **Fixed**

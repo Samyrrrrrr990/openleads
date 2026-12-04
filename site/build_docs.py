@@ -34,6 +34,7 @@ NAV = [
         ("web", "Web dashboard", "The local app: search, CRM, workflows, and analytics in your browser."),
     ]),
     ("Guides", [
+        ("customers", "Start from your website", "Give it your site: it says who buys what you sell, quoting your own page, then finds them."),
         ("finding", "Finding leads", "How one sentence is routed across the free sources, and what to do when a search comes back short."),
         ("workspace", "Workspace", "People, companies, lists, tasks, deals and data health."),
         ("sequences", "Sequences", "Multi-step email, call and LinkedIn cadences that run themselves."),

@@ -1026,6 +1026,7 @@ def _add_query_flags(p, with_output=True):
 
 # The top-level help lists commands by what they're for, not alphabetically.
 QUICK_START = (
+    ("openleads customers yoursite.com", "who buys what you sell, and their emails"),
     ('openleads find "dentists in Austin"', "find people + verified emails"),
     ('openleads find "fintech founders" -n 25 -o leads.csv', "save them as a CSV"),
     ('openleads find "agencies in Miami" --format json | jq', "pipe clean JSON"),
@@ -1033,7 +1034,8 @@ QUICK_START = (
     ("openleads", "chat: just type what you want"),
 )
 COMMAND_GROUPS = (
-    ("Find", ("find", "company", "verify", "enrich", "sources", "commons", "signals")),
+    ("Find", ("customers", "find", "company", "verify", "enrich", "sources", "commons",
+              "signals")),
     ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt", "receipt", "erase",
                   "optout")),
     ("Automate", ("workflow", "recipe", "watch", "schedule", "runs", "assistant",
@@ -1072,7 +1074,7 @@ class _Registrar:
 # 5.3: about ten commands up front. Everything else still works, listed under
 # `openleads help all`, and points at its new home the first time you use it.
 VISIBLE = (("Start", ("today", "web")),
-           ("Find", ("find", "verify", "signals")),
+           ("Find", ("customers", "find", "verify", "signals")),
            ("Reach out", ("write", "send")),
            ("Work", ("people", "workflow")),
            ("Setup", ("setup", "mcp")))
@@ -1086,6 +1088,7 @@ RELATED = {"find": ("company", "enrich", "sources", "commons"),
 HOME_OF = {old: new for new, olds in RELATED.items() for old in olds}
 HOME_OF.update({"assistant": '"..."', "chat": '"..."'})
 SHORT_START = (
+    ("openleads customers yoursite.com", "who buys what you sell, and their emails"),
     ('openleads "find 30 rust devs in Berlin and email them"', "say it; see the plan; run it"),
     ("openleads today", "replies, emails to approve, tasks"),
     ('openleads find "dentists in Austin" -o leads.csv', "people + verified emails"),
@@ -1204,7 +1207,8 @@ def build_parser() -> argparse.ArgumentParser:
     cli_glassbox.add_parser(sub)
     from openleads import cli_commons
     cli_commons.add_parser(sub)
-    from openleads import cli_signals
+    from openleads import cli_customers, cli_signals
+    cli_customers.add_parser(sub)
     cli_signals.add_parser(sub)
     from openleads import cli_autopilot
     cli_autopilot.add_parser(sub)

@@ -37,6 +37,7 @@ TOOLS = {
     "workspace_stats": "read", "list_workflows": "read", "today": "read",
     # find
     "find_leads": "find", "find_email": "find", "verify_email": "find",
+    "customers_for_site": "find",
     # draft
     "draft_email": "draft", "draft_from_signal": "draft",
     # workspace
