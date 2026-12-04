@@ -124,10 +124,53 @@ product.
 
 Or just say it: `openleads "find more like northwind-dental.com in Dallas"`.
 
+## Who a competitor names as customers
+
+Most companies show off their customers: a logo wall under "Trusted by", case studies
+at `/customers/acme`, testimonials. `customers-of` reads them, and tells you where each
+one came from:
+
+```text
+$ openleads customers-of linear.app
+
+  ◆ Customers linear.app names on its site
+  OpenAI                        openai.com                case study   linear.app/customers/openai
+  Vercel                        vercel.com*               logo         linear.app
+  Boom                          boomsupersonic.com        case study   linear.app/customers/boom
+  Oscar                         -                         case study   linear.app/customers/oscar
+  ...
+
+  23 named, 22 with a website: linked from the case study or logo, or (*) that site's own title says the name.
+```
+
+It reads the homepage and the customers page it links to (and up to 24 case studies).
+A company gets a website only one of four ways, and `--json` says which in
+`domain_from`:
+
+- **case study link**: the case study links to that company's own site ("Boom" is
+  `boomsupersonic.com` because Linear's story about Boom links there).
+- **logo link**: the logo links to it.
+- **its name**: the name is a domain, like Crypto.com or Frame.io.
+- **its own site's title** (marked `*`): `<name>.com` opens and its title says the
+  name. Only for names that can't be anyone else's: two or three words, or one word
+  that isn't in the dictionary. "Oscar", "Boom" and "October" are never checked this
+  way. `--no-check` turns this off, so no other site is opened.
+
+Otherwise it says "-" rather than guess. Logos after "Backed by", "As seen in",
+"Integrates with" or "Partners" are investors, press or integrations, not customers,
+and are left out. Logos drawn without a name (an image with no alt text) can't be read.
+
+`--save` saves the ones with a website as companies on the list "Named by <site>",
+each with a note saying where it was named. From there,
+`openleads find "emails at openai.com"` finds people at any of them.
+
+Or just ask: `openleads "who uses linear.app"`, or "who uses linear.app" in the app's
+Ask, which lists them with a button to save them.
+
 ## From your AI assistant
 
-The [MCP server](mcp.md) has a `customers_for_site` tool, and `find_lookalikes` for
-more like one customer. Ask Claude, Cursor or Claude
+The [MCP server](mcp.md) has a `customers_for_site` tool, `find_lookalikes` for
+more like one customer, and `named_customers` for who a company names as customers. Ask Claude, Cursor or Claude
 Code "who should I sell to? my site is acme.com" and it gets the plan with its
 quotes; with `run=true` it also finds the people and saves the list.
 

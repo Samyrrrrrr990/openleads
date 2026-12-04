@@ -45,7 +45,7 @@
 </nav></div>
 <div class="docs__body">
 <main class="docs__main" id="main" tabindex="-1"><article class="prose">
-<div class="dmeta"><nav class="dmeta__crumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span aria-hidden="true">/</span><span>Guides</span></nav><span class="dmeta__time">4 min read</span></div><h1 id="start-from-your-website">Start from your website</h1>
+<div class="dmeta"><nav class="dmeta__crumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span aria-hidden="true">/</span><span>Guides</span></nav><span class="dmeta__time">6 min read</span></div><h1 id="start-from-your-website">Start from your website</h1>
 <p class="lede">Most lead tools start with a filter panel: pick an industry, a title, a company size. That assumes you already know who buys from you. <code>openleads customers</code> starts from the one thing you definitely have, your website:</p>
 <div class="codeblock"><pre class="code"><code>$ openleads customers shopmonkey.io --in Austin
 Reading shopmonkey.io...
@@ -96,8 +96,25 @@ Plan
 <p>It reads their site for what kind of business it is (its own words, or its schema.org type) and where (its address, or the city its pages name), finds more of the same and saves them to "Like &lt;their site&gt;". <code>--in Dallas</code> looks somewhere else.</p>
 <p>A site that talks about dentists as who it serves ("online booking for dental practices") sells to dentists rather than being one, so it isn't counted as a dentist. Software companies rarely say what they are in words the rules know, so for those it says it can't tell rather than guess. <code>--write</code> drafts a first email to each about what <em>you</em> offer (your pitch from <code>openleads setup</code>), never about the customer's own product.</p>
 <p>Or just say it: <code>openleads &quot;find more like northwind-dental.com in Dallas&quot;</code>.</p>
+<h2 id="who-a-competitor-names-as-customers" class="anchored"><a class="hlink" href="#who-a-competitor-names-as-customers">#</a>Who a competitor names as customers</h2>
+<p>Most companies show off their customers: a logo wall under "Trusted by", case studies at <code>/customers/acme</code>, testimonials. <code>customers-of</code> reads them, and tells you where each one came from:</p>
+<div class="codeblock"><pre class="code"><code>$ openleads customers-of linear.app
+
+  ◆ Customers linear.app names on its site
+  OpenAI                        openai.com                case study   linear.app/customers/openai
+  Vercel                        vercel.com*               logo         linear.app
+  Boom                          boomsupersonic.com        case study   linear.app/customers/boom
+  Oscar                         -                         case study   linear.app/customers/oscar
+  ...
+
+  23 named, 22 with a website: linked from the case study or logo, or (*) that site&#x27;s own title says the name.</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<p>It reads the homepage and the customers page it links to (and up to 24 case studies). A company gets a website only one of four ways, and <code>--json</code> says which in <code>domain_from</code>:</p>
+<ul><li><strong>case study link</strong>: the case study links to that company's own site ("Boom" is <code>boomsupersonic.com</code> because Linear's story about Boom links there).</li><li><strong>logo link</strong>: the logo links to it.</li><li><strong>its name</strong>: the name is a domain, like Crypto.com or Frame.io.</li><li><strong>its own site's title</strong> (marked <code>*</code>): <code>&lt;name&gt;.com</code> opens and its title says the name. Only for names that can't be anyone else's: two or three words, or one word that isn't in the dictionary. "Oscar", "Boom" and "October" are never checked this way. <code>--no-check</code> turns this off, so no other site is opened.</li></ul>
+<p>Otherwise it says "-" rather than guess. Logos after "Backed by", "As seen in", "Integrates with" or "Partners" are investors, press or integrations, not customers, and are left out. Logos drawn without a name (an image with no alt text) can't be read.</p>
+<p><code>--save</code> saves the ones with a website as companies on the list "Named by &lt;site&gt;", each with a note saying where it was named. From there, <code>openleads find &quot;emails at openai.com&quot;</code> finds people at any of them.</p>
+<p>Or just ask: <code>openleads &quot;who uses linear.app&quot;</code>, or "who uses linear.app" in the app's Ask, which lists them with a button to save them.</p>
 <h2 id="from-your-ai-assistant" class="anchored"><a class="hlink" href="#from-your-ai-assistant">#</a>From your AI assistant</h2>
-<p>The <a href="mcp.html">MCP server</a> has a <code>customers_for_site</code> tool, and <code>find_lookalikes</code> for more like one customer. Ask Claude, Cursor or Claude Code "who should I sell to? my site is acme.com" and it gets the plan with its quotes; with <code>run=true</code> it also finds the people and saves the list.</p>
+<p>The <a href="mcp.html">MCP server</a> has a <code>customers_for_site</code> tool, <code>find_lookalikes</code> for more like one customer, and <code>named_customers</code> for who a company names as customers. Ask Claude, Cursor or Claude Code "who should I sell to? my site is acme.com" and it gets the plan with its quotes; with <code>run=true</code> it also finds the people and saves the list.</p>
 <h2 id="from-python" class="anchored"><a class="hlink" href="#from-python">#</a>From Python</h2>
 <div class="codeblock"><pre class="code"><code>from openleads import customers
 
@@ -108,7 +125,7 @@ for buyer in plan.audiences:
 result = customers.find(plan, count=10)        # Leads, labeled; nothing is sent</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
 <nav class="prevnext" aria-label="Previous and next page"><a class="pn pn--prev" href="web.html" rel="prev"><span class="pn__dir"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg>Previous</span><span class="pn__title">Web dashboard</span></a><a class="pn pn--next" href="finding.html" rel="next"><span class="pn__dir">Next<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></span><span class="pn__title">Finding leads</span></a></nav>
 </article></main>
-<nav class="dtoc" aria-label="On this page"><p class="dtoc__h">On this page</p><ul class="dtoc__list"><li><a class="dtoc__l2" href="#every-buyer-comes-with-a-quote">Every buyer comes with a quote</a></li><li><a class="dtoc__l2" href="#places">Places</a></li><li><a class="dtoc__l2" href="#write-the-first-emails-too">Write the first emails too</a></li><li><a class="dtoc__l2" href="#options">Options</a></li><li><a class="dtoc__l2" href="#more-like-your-best-customer">More like your best customer</a></li><li><a class="dtoc__l2" href="#from-your-ai-assistant">From your AI assistant</a></li><li><a class="dtoc__l2" href="#from-python">From Python</a></li></ul><p class="dtoc__edit"><a href="https://github.com/Samyrrrrrr990/openleads/edit/main/docs/customers.md" rel="noopener">Edit this page<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></p></nav>
+<nav class="dtoc" aria-label="On this page"><p class="dtoc__h">On this page</p><ul class="dtoc__list"><li><a class="dtoc__l2" href="#every-buyer-comes-with-a-quote">Every buyer comes with a quote</a></li><li><a class="dtoc__l2" href="#places">Places</a></li><li><a class="dtoc__l2" href="#write-the-first-emails-too">Write the first emails too</a></li><li><a class="dtoc__l2" href="#options">Options</a></li><li><a class="dtoc__l2" href="#more-like-your-best-customer">More like your best customer</a></li><li><a class="dtoc__l2" href="#who-a-competitor-names-as-customers">Who a competitor names as customers</a></li><li><a class="dtoc__l2" href="#from-your-ai-assistant">From your AI assistant</a></li><li><a class="dtoc__l2" href="#from-python">From Python</a></li></ul><p class="dtoc__edit"><a href="https://github.com/Samyrrrrrr990/openleads/edit/main/docs/customers.md" rel="noopener">Edit this page<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></p></nav>
 <footer class="footer dfoot">
   <div class="footer__inner">
     <div class="footer__brand">

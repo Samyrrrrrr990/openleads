@@ -1,15 +1,17 @@
-import { ArrowUpIcon, CheckIcon, CircleAlertIcon, CornerDownRightIcon, ListChecksIcon, SparklesIcon } from "lucide-react";
+import { ArrowUpIcon, CheckIcon, CircleAlertIcon, CornerDownRightIcon, ExternalLinkIcon, ListChecksIcon, SparklesIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
 import { BrandIcon } from "~/components/app/Mark";
+import { api } from "~/lib/api";
 import { onAsk } from "~/lib/requests";
 import { href } from "~/lib/router";
 import { PROVIDER_BRAND, PROVIDER_NAME, switchModel, useSetup } from "~/lib/setup";
 import { fail, toast } from "~/lib/toast";
 import { cn } from "~/lib/utils";
 
+import type { NamedResult } from "~/lib/types";
 import type { Turn } from "./useAsk";
 
 /** The ask box. Enter sends, Shift+Enter breaks the line. */
@@ -282,6 +284,68 @@ function Said({ children, tone }: { children: React.ReactNode; tone?: "error" })
   );
 }
 
+const SHORT = 12;
+
+/** The customers a site names, each with where it was found; save the ones with a website. */
+function NamedList({ named }: { named: NamedResult }) {
+  const [all, setAll] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<{ list: string; saved: number; new: number } | null>(null);
+  const shown = all ? named.names : named.names.slice(0, SHORT);
+  const withSite = named.names.filter((n) => n.domain).length;
+  const save = async () => {
+    setSaving(true);
+    try {
+      const r = await api.post<{ list: string; saved: number; new: number }>("/api/named/save", { site: named.site });
+      setSaved(r);
+      toast(`Saved ${r.saved} to \u201c${r.list}\u201d`);
+    } catch (e) {
+      fail(e);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <div className="ms-8 flex flex-col gap-3">
+      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+        {shown.map((n) => (
+          <li key={n.name} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3.5 py-2 text-[14px]">
+            <span className="font-medium">{n.name}</span>
+            {n.domain ? (
+              <a className="text-primary-ink hover:underline" href={`https://${n.domain}`} target="_blank" rel="noopener noreferrer" title={`Website from: ${n.domain_from}`}>
+                {n.domain}
+              </a>
+            ) : (
+              <span className="text-muted-foreground" title="No link to its site on the page">no website on the page</span>
+            )}
+            <a className="ms-auto inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" href={n.source} target="_blank" rel="noopener noreferrer" title={n.context || n.source}>
+              {n.found}
+              <ExternalLinkIcon className="size-3" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-center gap-2">
+        {withSite > 0 &&
+          (saved ? (
+            <Button size="sm" variant="outline" render={<a href={href("people", "companies")} />}>
+              <CheckIcon /> Saved to “{saved.list}”
+            </Button>
+          ) : (
+            <Button size="sm" onClick={save} disabled={saving}>
+              {saving && <Spinner className="size-3.5" />} Save the {withSite} with a website
+            </Button>
+          ))}
+        {named.names.length > SHORT && (
+          <Button size="sm" variant="ghost" onClick={() => setAll(!all)}>
+            {all ? "Show fewer" : `Show all ${named.names.length}`}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Everything you asked this session, oldest first: your words, then what OpenLeads made of them. */
 export function Thread({
   turns,
@@ -319,6 +383,7 @@ export function Thread({
           )}
           {t.status === "running" && <Progress turn={t} />}
           {t.status === "answer" && <Said>{t.answer}</Said>}
+          {t.status === "answer" && t.named && <NamedList named={t.named} />}
           {t.status === "done" && <Outcome turn={t} />}
           {t.status === "error" && <Said tone="error">{t.error}</Said>}
         </article>

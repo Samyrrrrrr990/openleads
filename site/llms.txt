@@ -8,7 +8,7 @@ Source: https://github.com/Samyrrrrrr990/openleads · PyPI: https://pypi.org/pro
 ## Start
 
 - [Quickstart](https://samyrrrrrr990.github.io/openleads/docs/quickstart.html): install, find leads, send a first campaign
-- [Start from your website](https://samyrrrrrr990.github.io/openleads/docs/customers.html): `openleads customers acme.com`, who buys from you with quotes from your site; `openleads lookalike customer.com`, more like one customer
+- [Start from your website](https://samyrrrrrr990.github.io/openleads/docs/customers.html): `openleads customers acme.com`, who buys from you with quotes from your site; `openleads lookalike customer.com`, more like one customer; `openleads customers-of competitor.com`, the customers a company names on its own site, each with where it was found
 - [Today](https://samyrrrrrr990.github.io/openleads/docs/today.html): replies, approvals, tasks and signals
 - [Web app](https://samyrrrrrr990.github.io/openleads/docs/web.html): `openleads web`
 

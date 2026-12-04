@@ -11,6 +11,7 @@ Tools:
 * ``find_leads``   — "dentists in Austin" → people + verified emails
 * ``customers_for_site`` — a website → who buys from it (with quotes), and optionally them
 * ``find_lookalikes`` — a customer's website → more businesses like it
+* ``named_customers`` — a company's website → the customers it names there, with sources
 * ``find_email``   — a name + company domain → the most likely address, with evidence
 * ``verify_email`` — check one address: safe / risky / bad, and why
 * ``list_sources`` — what OpenLeads can search
@@ -127,6 +128,27 @@ TOOLS = [
             },
             "required": ["site"],
         },
+    },
+    {
+        "name": "named_customers",
+        "description": (
+            "The customers a company names on its own website: its logo wall ('Trusted "
+            "by ...'), case studies and testimonials. Each comes with the page it was found "
+            "on; a website is given only when the case study or logo links to it, the name "
+            "is a domain, or that site's own title says the name (domain_from says which). "
+            "Investor, press and integration logos are left out. With save=true the ones "
+            "with a website are saved as companies on the list 'Named by <site>'. Use it "
+            "for 'who uses competitor.com' or 'who are acme.com's customers'. Never sends."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "site": {"type": "string", "description": "The company's website, e.g. 'linear.app'."},
+                "save": {"type": "boolean", "default": False,
+                         "description": "Save the ones with a website as companies on a list."},
+            },
+            "required": ["site"],
+        },
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
     },
     {
         "name": "find_email",
@@ -343,6 +365,18 @@ def _call_tool(name: str, args: dict) -> dict:
             return _customers(args, cache, db)
         if name == "find_lookalikes":
             return _customers(args, cache, db, like=True)
+        if name == "named_customers":
+            from openleads import named
+            site = str(args.get("site") or "").strip()
+            if not site:
+                raise ValueError("site is required")
+            res = named.read(site, cache=cache)
+            out = res.to_dict()
+            out["saved"] = named.save(res, db) if args.get("save") and res.names else None
+            if not res.names and not res.error:
+                out["hint"] = ("It names no customers that can be read: logos drawn without "
+                               "a name can't be. Try its /customers page in a browser.")
+            return out
         if name == "find_email":
             from openleads.emails.resolve import find_email
             nm, dom = str(args.get("name") or ""), str(args.get("domain") or "")

@@ -44,6 +44,7 @@ signals, and lets an AI agent send inside limits it can't talk its way past.
 pipx install "openleads[all]"            # or: pip install "openleads[all]"
 openleads customers yoursite.com         # who buys what you sell, and their emails
 openleads lookalike bestcustomer.com     # ten more like your best customer
+openleads customers-of competitor.com    # the customers they name: logos, case studies
 openleads find "dentists in Austin"      # ten leads, every email labeled
 openleads web --demo                     # the app, on an invented workspace
 ```
@@ -52,6 +53,12 @@ Don't know who your customer is yet? Give it your website (the GIF above). It na
 buys from you with the line on your site that says so, then finds them. With your Claude
 or ChatGPT subscription connected, the model reads the site instead, and any buyer whose
 quote isn't really on your page is thrown out. [Start from your website](./docs/customers.md)
+
+Point it at a competitor instead and it lists the customers they name on their own
+site: the logo wall, the case studies, the testimonials. Each one says where it was
+found, and a website only when the page links to it or that site's own title says the
+name. `openleads customers-of linear.app` finds 23, with 22 websites, in a few
+seconds. [Who a competitor names](./docs/customers.md#who-a-competitor-names-as-customers)
 
 Or just say what you want. OpenLeads shows the plan, and nothing runs until you say yes:
 
@@ -295,7 +302,7 @@ print(leads.report.summary())      # which sources ran, what failed, why it stop
 [Python API](./docs/python-api.md). There's also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.26.1
+- uses: Samyrrrrrr990/openleads@v5.27.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -341,6 +348,7 @@ and why. [Architecture](./docs/architecture.md)
 # start
 openleads customers yoursite.com                       # who buys from you, then find them
 openleads lookalike bestcustomer.com                   # more like one customer, same city
+openleads customers-of competitor.com                  # the customers a company names, with sources
 openleads "find 30 rust devs in Berlin and email them"   # see the plan, run it on a yes
 openleads today                                        # what needs you
 openleads web                                          # the app (--demo: invented data)

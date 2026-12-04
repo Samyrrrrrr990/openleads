@@ -30,6 +30,7 @@ current folder. Use a scratch directory and a throwaway `OPENLEADS_HOME`.
 | `openleads/sources/` | one file per public source; see `docs/sources.md` to add one |
 | `openleads/emails/` | email finding and verification (found / pattern / guessed) |
 | `openleads/customers.py` | start from a website: who buys it, with quotes; lookalikes of a customer |
+| `openleads/named.py` | `customers-of`: the customers a company names on its own site, each with its source |
 | `openleads/signals/` | hiring, news, new sites, repos, stack changes |
 | `openleads/autopilot/` | constitution.toml limits, agent scopes, the hash-chained ledger |
 | `openleads/mcp.py`, `mcp_workspace.py` | the MCP server; scopes in `autopilot/scopes.py` |

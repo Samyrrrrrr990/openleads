@@ -129,7 +129,10 @@ def ask_plan(db, p):
         raise ValueError("type what you want first")
     if len(text) > 2000:
         raise ValueError("that request is too long")
-    from openleads import cli_customers
+    from openleads import cli_customers, cli_named
+    named_site = cli_named.named_request(text)
+    if named_site:
+        return _named_answer(named_site)
     like = cli_customers.like_request(text)
     if like:
         return _customers_plan(text, *like, like=True)
@@ -174,6 +177,47 @@ def ask_run(db, p, emit):
 
 
 CUSTOMERS_PER_BUYER = 10
+
+
+def _read_named(domain: str):
+    from openleads import named
+    from openleads.cache.store import Cache
+    cache = Cache()
+    try:
+        return named.read(domain, cache=cache)
+    finally:
+        cache.close()
+
+
+def _named_answer(domain: str) -> dict:
+    """"who uses linear.app": the customers that site names, each with its source."""
+    res = _read_named(domain)
+    if res.error:
+        return {"kind": "answer", "answer": f"{res.error.capitalize()}. Some sites block "
+                                            "automated reads."}
+    if not res.names:
+        return {"kind": "answer", "answer": (
+            f"{res.site} doesn't name any customers that OpenLeads can read, on its homepage"
+            + (" or customers page" if len(res.pages) > 1 else "")
+            + ". Logos drawn without a name can't be read.")}
+    sites = sum(1 for n in res.names if n.domain)
+    return {"kind": "answer", "named": res.to_dict(), "answer": (
+        f"{res.site} names {len(res.names)} customers on its site, {sites} with a website: "
+        "linked from the case study or logo, the name itself, or that site's own title. "
+        "Nothing is saved until you say so.")}
+
+
+@route(POST, "/api/named/save")
+def named_save(db, p):
+    """Save the customers a site names (the ones with a website) as companies on a list."""
+    from openleads import customers, named
+    domain = customers.clean_domain(str(p.get("site") or ""))
+    if not domain:
+        raise ValueError("which site?")
+    res = _read_named(domain)
+    if not res.names:
+        raise ValueError(res.error or f"{domain} names no customers that can be read")
+    return named.save(res, db)
 
 
 def _customers_plan(text: str, domain: str, place: str, like: bool = False) -> dict:

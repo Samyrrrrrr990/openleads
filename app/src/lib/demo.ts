@@ -25,6 +25,8 @@ interface Bundle {
   /** Searches the app sends as POST, keyed by path + "\u0000" + the JSON body. */
   post: Record<string, unknown>;
   replays: Replay[];
+  /** "who uses linear.app": a recorded answer per site. */
+  named?: Record<string, unknown>;
 }
 
 let bundle: Promise<Bundle> | null = null;
@@ -49,6 +51,10 @@ export async function demoGet<T>(path: string, query: string): Promise<T> {
 const plans = new Map<string, Replay>();
 let planCount = 0;
 
+// "who uses linear.app", "intercom.com's customers" (openleads/cli_named.py has the full rule)
+const NAMED_RE =
+  /^(?:(?:find|show|list|get)\s+(?:me\s+)?)?(?:(?:who|which companies|what companies)\s+(?:uses?|is using|are using|pays? for)\s+(\S+?)|(?:who are\s+)?(\S+?)['\u2019]s?\s+(?:customers|clients))[.!?]*$/i;
+
 const SITE_RE = /\b(?:customers?|clients?|buyers?)\b|\b[a-z0-9-]+\.(?:com|io|co|app|dev|ai|net|org|so|xyz)\b/i;
 
 export async function demoPost<T>(path: string, body: unknown): Promise<T> {
@@ -62,6 +68,18 @@ export async function demoPost<T>(path: string, body: unknown): Promise<T> {
   if (path === "/api/ask/plan") {
     const text = String((body as { text?: string })?.text ?? "").trim();
     const b = await load();
+    const named = NAMED_RE.exec(text);
+    if (named) {
+      const site = (named[1] || named[2] || "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+      if (b.named?.[site]) return copy(b.named[site]) as T;
+      return {
+        kind: "answer",
+        answer:
+          `The demo can't read websites from your browser. Install OpenLeads (${INSTALL}) and run ` +
+          `openleads customers-of ${site || "competitor.com"}: it lists the customers that site names on its own ` +
+          `pages, each with where it was found. To see a recorded one here, ask \u201cwho uses linear.app\u201d.`,
+      } as T;
+    }
     const hit = b.replays.find((r) => new RegExp(r.match, "i").test(text));
     if (hit) {
       const id = `demo-${++planCount}`;

@@ -86,8 +86,25 @@ export interface Plan {
   notes?: string[];
 }
 
+/** A customer a site names on its own pages ("who uses linear.app"). */
+export interface NamedCompany {
+  name: string;
+  domain: string;
+  found: "case study" | "logo" | "testimonial" | string;
+  source: string;
+  context: string;
+  domain_from: string;
+}
+
+export interface NamedResult {
+  site: string;
+  names: NamedCompany[];
+  pages: string[];
+  error: string;
+}
+
 export type PlanReply =
-  | { kind: "answer"; answer: string }
+  | { kind: "answer"; answer: string; named?: NamedResult }
   | { kind: "plan"; id: string; plan: Plan; runnable: boolean };
 
 export interface RunResult {

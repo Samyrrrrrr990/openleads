@@ -6,6 +6,21 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.27.0] - 2026-12-04
+
+- **`openleads customers-of competitor.com`: the customers a company names on its own
+  site.** It reads the homepage and its customers page for the logo wall ("Trusted
+  by ..."), case studies and testimonials, and lists each company with the page it was
+  found on. A company gets a website only when the case study or logo links to it, the
+  name is a domain (Crypto.com), or `<name>.com`'s own title says the name, and that
+  last check runs only for names that can't be anyone else's (not "Oscar" or "Boom").
+  Investor, press and integration logos are left out. `--save` puts the ones with a
+  website on the company list "Named by <site>", each with a note saying where it was
+  named. On linear.app it finds 23 customers, 22 with a website.
+- Say it: `openleads "who uses linear.app"`, or in the app's Ask, which lists them with
+  a Save button. The live demo has a recorded one. MCP tool `named_customers` (scope
+  `find`), and the find-customers skill uses it for "who uses <competitor>".
+
 - The Claude Code plugin gains `/openleads:lookalike bestcustomer.com`.
 
 - **MCP prompts.** `openleads mcp` now offers four ready-made requests

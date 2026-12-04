@@ -26,7 +26,7 @@ const STARTERS = [
     icon: GlobeIcon,
     title: "Start from a website",
     note: "Quotes the site for who to look for.",
-    examples: ["Find customers for shopmonkey.io in Austin", "Find more like northwind-dental.com"],
+    examples: ["Find customers for shopmonkey.io in Austin", "Who uses linear.app"],
   },
   {
     icon: MessageCircleQuestionIcon,

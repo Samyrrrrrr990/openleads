@@ -1034,7 +1034,7 @@ QUICK_START = (
     ("openleads", "chat: just type what you want"),
 )
 COMMAND_GROUPS = (
-    ("Find", ("customers", "lookalike", "find", "company", "verify", "enrich", "sources",
+    ("Find", ("customers", "lookalike", "customers-of", "find", "company", "verify", "enrich", "sources",
               "commons", "signals")),
     ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt", "receipt", "erase",
                   "optout")),
@@ -1079,7 +1079,7 @@ VISIBLE = (("Start", ("today", "web")),
            ("Work", ("people", "workflow")),
            ("Setup", ("setup", "mcp")))
 RELATED = {"find": ("company", "enrich", "sources", "commons"),
-           "customers": ("lookalike",),
+           "customers": ("lookalike", "customers-of"),
            "send": ("run", "drip", "inbox", "campaign", "outreach-txt", "optout"),
            "people": ("receipt", "erase", "companies", "lists", "seq", "tasks", "deals",
                       "import", "export", "dedupe", "stats", "backup", "crm"),
@@ -1208,8 +1208,9 @@ def build_parser() -> argparse.ArgumentParser:
     cli_glassbox.add_parser(sub)
     from openleads import cli_commons
     cli_commons.add_parser(sub)
-    from openleads import cli_customers, cli_signals
+    from openleads import cli_customers, cli_named, cli_signals
     cli_customers.add_parser(sub)
+    cli_named.add_parser(sub)
     cli_signals.add_parser(sub)
     from openleads import cli_autopilot
     cli_autopilot.add_parser(sub)

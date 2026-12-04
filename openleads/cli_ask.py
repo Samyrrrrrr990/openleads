@@ -69,7 +69,14 @@ def cmd_ask(argv: list) -> int:
     yes = "-y" in argv or "--yes" in argv
     as_json = "--json" in argv
     text = " ".join(a for a in argv if a not in FLAGS).strip()
-    from openleads import cli_customers
+    from openleads import cli_customers, cli_named
+    named_site = cli_named.named_request(text)
+    if named_site and not live:
+        # "who uses linear.app", "who are intercom.com's customers": what that site names.
+        from openleads import cli
+        args = cli.build_parser().parse_args(
+            ["customers-of", named_site, *(["--json"] if as_json else [])])
+        return args.func(args)
     like = cli_customers.like_request(text)
     site = like or cli_customers.from_request(text)
     if site and not live:

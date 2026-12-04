@@ -317,6 +317,22 @@ def test_more_like_a_customer_plans_a_lookalike_search(base, monkeypatch):
     assert r["kind"] == "answer" and "couldn't tell" in r["answer"]
 
 
+def test_who_uses_a_site_answers_with_the_customers_it_names(base, monkeypatch):
+    from openleads import named
+    home = ('<title>Acme</title><p>Trusted by 500+ studios</p><img alt="Orangetheory">'
+            '<img alt="Drybar"><a href="/customers/northwind-dental">Story</a>')
+    story = '<p>Northwind Dental</p><a href="https://northwinddental.com">site</a>'
+    pages = {"https://acme.com": home, "https://acme.com/customers/northwind-dental": story}
+    real = named.read
+    monkeypatch.setattr(named, "read", lambda d, cache=None, check_titles=True:
+                        real(d, fetch=lambda u: pages.get(u, ""), check_titles=False))
+    _, r = post(base, "/api/ask/plan", {"text": "who uses acme.com"})
+    assert r["kind"] == "answer" and "names 3 customers" in r["answer"]
+    assert [n["name"] for n in r["named"]["names"]] == ["Orangetheory", "Drybar", "Northwind Dental"]
+    _, saved = post(base, "/api/named/save", {"site": "acme.com"})
+    assert saved == {"list": "Named by acme.com", "saved": 1, "new": 1}
+
+
 def test_an_unreadable_site_is_answered_not_planned(base, monkeypatch):
     from openleads import customers
     monkeypatch.setattr(customers, "read_site", lambda d, cache=None, timeout=10:

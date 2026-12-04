@@ -39,6 +39,7 @@ TOOLS = {
     "find_leads": "find", "find_email": "find", "verify_email": "find",
     "customers_for_site": "find",
     "find_lookalikes": "find",
+    "named_customers": "find",
     # draft
     "draft_email": "draft", "draft_from_signal": "draft",
     # workspace
