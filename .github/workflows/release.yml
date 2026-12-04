@@ -99,9 +99,22 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v4
         with: { name: dist, path: dist }
+      - name: Notes from CHANGELOG.md
+        run: |
+          python3 - <<'PY'
+          import os, re
+          v = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"## \[" + re.escape(v) + r"\][^\n]*\n(.*?)(?=\n## \[|\Z)", text, re.S)
+          body = (m.group(1).strip() if m else "") + (
+              '\n\n```bash\npipx install --upgrade "openleads[all]"\n```\n')
+          open("release-notes.md", "w", encoding="utf-8").write(body)
+          print(body)
+          PY
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
+          body_path: release-notes.md
           generate_release_notes: true
           files: dist/*
 
