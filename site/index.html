@@ -28,6 +28,7 @@
 <header class="nav" id="nav">
   <a class="brand" href="#top" aria-label="OpenLeads home"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
   <nav class="nav__links" aria-label="Primary">
+    <a href="#customers">From your website</a>
     <a href="#labels">How it labels</a>
     <a href="#benchmark">Benchmark</a>
     <a href="#signals">Signals</a>
@@ -82,6 +83,24 @@
         <span class="note">An example. The people and domains are invented.</span>
       </figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="section" id="customers">
+  <div class="container section__grid">
+    <h2>Give it your website. It says who buys.</h2>
+    <div class="section__body">
+      <p class="section__lead">Most lead tools start with a filter panel, which assumes you already know your customer. OpenLeads starts with your homepage. It names up to three kinds of buyer, quotes the sentence on your site behind each one, and finds them. With a model connected, any buyer whose quote isn't really on your page is thrown out, so it can't invent a market you never mentioned.</p>
+<pre class="code">$ openleads customers mindbodyonline.com --in Austin
+<span class="c">Who buys it</span>
+  1. gyms
+     <span class="c">“We have everything your studio or gym needs: class check-in,
+     staffing tools, marketing, reporting, and lead management.”</span>
+<span class="c">Plan</span>
+  1. Find  10 gyms in Austin, deliverable emails only
+  2. Save  them to the list "Customers for mindbodyonline.com"</pre>
+      <p class="section__lead">Already have a customer you'd like ten more of? <code>openleads lookalike bestcustomer.com</code> reads their site, says what kind of business it is and where, and finds more like it. Both work from Claude Code too: <code>/plugin marketplace add Samyrrrrrr990/openleads</code>. <a href="docs/customers.html">Start from your website</a> or <a href="demo/">try the app in your browser</a>.</p>
+    </div>
   </div>
 </section>
 

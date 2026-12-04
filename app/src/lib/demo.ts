@@ -68,6 +68,14 @@ export async function demoPost<T>(path: string, body: unknown): Promise<T> {
       plans.set(id, hit);
       return { kind: "plan", id, plan: { ...(hit.plan as object), text }, runnable: true } as T;
     }
+    if (/\b(?:like|lookalikes?|similar to)\b/i.test(text) && SITE_RE.test(text))
+      return {
+        kind: "answer",
+        answer:
+          `The demo can't read websites from your browser. Install OpenLeads (${INSTALL}) and run ` +
+          `openleads lookalike yourbestcustomer.com: it reads their site, says what kind of business ` +
+          `it is and where, quoting the page, and finds more like it.`,
+      } as T;
     if (SITE_RE.test(text))
       return {
         kind: "answer",
