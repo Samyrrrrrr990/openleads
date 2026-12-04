@@ -3,6 +3,30 @@
 Everything needed to launch OpenLeads publicly. Nothing here is posted automatically:
 each post goes out from your own accounts, and you edit it first.
 
+## Status (2026-12-04)
+
+83 stars, 19 forks. Shipped 5.24.0 (`openleads customers yoursite.com`), 5.25.0 (Claude
+Code plugin, customers in the app, AGENTS.md, llms.txt), 5.25.1 (cleaner quotes, new
+README GIF) and 5.26.0 (`openleads lookalike`). npm is still 5.6.1 (EOTP).
+
+Done today:
+- [x] Live demo of the app on the website: https://samyrrrrrr990.github.io/openleads/demo/
+      (invented data; linked from the README and the landing page).
+- [x] README: leads with "give it your website", a new GIF (`launch/customers.tape`),
+      live demo, Claude Code plugin and Add to Cursor buttons.
+- [x] Repo description and topics: `claude-code`, `ai-agents` in; `python`, `gdpr` out.
+- [x] List PRs: karanb192/awesome-claude-skills#913, BehiSecc/awesome-claude-skills#1789.
+      Skipped: ComposioHQ (2,000+ open PRs, no merges since May), travisvn (no merges
+      since January), ccplugins (PRs and issues turned off).
+- [x] Fixed: "HVAC companies in Austin" returned every trade; each trade now searches
+      its own tag.
+
+Waiting on you:
+- [ ] **Show HN**, text in `queue/2026-12-04.md` (replaces the 12-02 draft).
+- [ ] X and Bluesky posts in the same file, with `docs/assets/customers.gif`.
+- [ ] npm: publish 5.26.0 by hand with your passkey.
+- [ ] At 100 stars: awesome-claude-code's web form (by hand).
+
 ## Status (2026-12-02)
 
 82 stars, 19 forks. Shipped 5.22.0 (Hacker News signals), 5.23.0 (morning signals
