@@ -32,9 +32,9 @@ signals, and lets an AI agent send inside limits it can't talk its way past.
 [**Roadmap**](./ROADMAP.md) ·
 [**Changelog**](./CHANGELOG.md)
 
-<img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/demo.gif" alt="A terminal running openleads find &quot;dentists in Austin&quot;: six practices come back with their emails, each labeled safe or risky and found or guessed. Then openleads signals news shows which companies in the workspace were on Hacker News this week, and a plain-English request is turned into a four-step plan that waits for a yes." width="100%" />
+<img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/customers.gif" alt="A terminal running openleads customers mindbodyonline.com --in Austin: it reads the site, names gyms as the buyer with the line from Mindbody's page that says so, shows a two-step plan, and after a yes finds six gyms and yoga studios in Austin, each email labeled safe and found, saved to a list." width="100%" />
 
-<sub>Real output, recorded with <a href="./launch/demo.tape">launch/demo.tape</a>. The minute the search spends on live sources is cut.</sub>
+<sub>Real output, recorded with <a href="./launch/customers.tape">launch/customers.tape</a>. The wait on live sources is cut.</sub>
 
 </div>
 
@@ -47,24 +47,10 @@ openleads find "dentists in Austin"      # ten leads, every email labeled
 openleads web --demo                     # the app, on an invented workspace
 ```
 
-Don't know who your customer is yet? Give it your website. It reads the page, names
-who buys from you with the line on your site that says so, and finds them:
-
-```text
-$ openleads customers shopmonkey.io --in Austin
-Who buys it
-  1. auto repair shops
-     "Shopmonkey helps independent and multi-location auto repair shops
-     streamline operations, manage repairs, and grow their business."
-Plan
-  1. Find      10 auto repair shops in Austin, deliverable emails only
-  2. Save      them to the list "Customers for shopmonkey.io"
-Find them? [Y/n]
-```
-
-With your Claude or ChatGPT subscription connected, the model reads the site instead,
-and any buyer whose quote isn't really on your page is thrown out.
-[Start from your website](./docs/customers.md)
+Don't know who your customer is yet? Give it your website (the GIF above). It names who
+buys from you with the line on your site that says so, then finds them. With your Claude
+or ChatGPT subscription connected, the model reads the site instead, and any buyer whose
+quote isn't really on your page is thrown out. [Start from your website](./docs/customers.md)
 
 Or just say what you want. OpenLeads shows the plan, and nothing runs until you say yes:
 
@@ -157,6 +143,10 @@ terminal and in your AI assistant.
 
 One sentence fans out across the sources that fit it. You never have to pick one, but
 `-s name` pins a source.
+
+<img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/demo.gif" alt="A terminal running openleads find &quot;dentists in Austin&quot;: six practices come back with their emails, each labeled safe or risky and found or guessed. Then openleads signals news shows which companies in the workspace were on Hacker News this week, and a plain-English request is turned into a four-step plan that waits for a yes." width="100%" />
+
+<sub>Search, then signals, then a plan. Real output, recorded with <a href="./launch/demo.tape">launch/demo.tape</a>. The minute the search spends on live sources is cut.</sub>
 
 | Ask for | Searched | Example |
 |---|---|---|
@@ -303,7 +293,7 @@ print(leads.report.summary())      # which sources ran, what failed, why it stop
 [Python API](./docs/python-api.md). There's also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.25.0
+- uses: Samyrrrrrr990/openleads@v5.25.1
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 

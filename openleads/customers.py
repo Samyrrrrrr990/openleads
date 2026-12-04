@@ -163,6 +163,20 @@ def extra_pages(page: str, domain: str) -> list:
     return out[:MAX_EXTRA_PAGES]
 
 
+def brand(name: str, domain: str = "") -> str:
+    """"Housecall Pro - The #1 all-in-one solution for..." -> "Housecall Pro"."""
+    name = " ".join((name or "").split())
+    parts = [p.strip() for p in re.split(r"\s[|\-\u2013\u2014:\u00b7]\s", name) if p.strip()]
+    if len(parts) < 2 or len(name) <= 30:
+        return name
+    stem = re.sub(r"[^a-z0-9]", "", domain.split(".")[0].lower())
+    for p in parts:
+        flat = re.sub(r"[^a-z0-9]", "", p.lower())
+        if stem and flat and (flat in stem or stem in flat):
+            return p
+    return min(parts, key=len) if len(parts[0]) > 40 else parts[0]
+
+
 def parse_site(domain: str, pages: dict) -> Site:
     """A :class:`Site` from ``{url: html}``, the homepage first (pure)."""
     from openleads.insights.company import parse_profile
@@ -172,7 +186,7 @@ def parse_site(domain: str, pages: dict) -> Site:
     home = pages[urls[0]] or ""
     prof = parse_profile(home, domain)
     title_m = re.search(r"<title[^>]*>(.*?)</title>", home, re.I | re.S)
-    site = Site(domain, name=prof.get("name") or "", description=prof.get("description") or "",
+    site = Site(domain, name=brand(prof.get("name") or "", domain), description=prof.get("description") or "",
                 title=_plain(title_m.group(1)) if title_m else "", pages=urls,
                 city=(prof.get("address") or {}).get("city", ""),
                 industry=prof.get("industry") or "")
@@ -317,7 +331,7 @@ def _score(site: Site) -> list:
                     elif _PRODUCT_AFTER.match(line[m.start():]) or _YOUR.search(before):
                         w = 5
                     if w > best_w:
-                        best, best_w = line, w
+                        best, best_w = _sentence_at(line, m.start()), w
                     if w == 5:
                         score += 5
                     elif w:
@@ -340,6 +354,28 @@ def _language(site: Site) -> str:
             best, n = lang, c
     best = {"golang": "go", "c\\+\\+": "c++"}.get(best, best)
     return best if n >= 2 else ""
+
+
+_SENTENCE_END = re.compile(r"(?<=[a-z0-9)%])[.!?](?=\s+[A-Z0-9\"\u201c(]|\s*$)")
+
+
+def _sentences(text: str) -> list:
+    """``[(start, end)]`` of each sentence in ``text``, its end mark included."""
+    spans, start = [], 0
+    for m in _SENTENCE_END.finditer(text):
+        spans.append((start, m.end()))
+        start = m.end()
+    if text[start:].strip():
+        spans.append((start, len(text)))
+    return spans
+
+
+def _sentence_at(line: str, pos: int) -> str:
+    """The sentence of ``line`` around ``pos``: the quote, without the call to action after it."""
+    for start, end in _sentences(line):
+        if start <= pos < end:
+            return line[start:end].strip()
+    return line
 
 
 def _quote(line: str, limit: int = 160) -> str:
@@ -370,7 +406,13 @@ def _product_line(site: Site) -> str:
     for text in (site.description, site.headings[0] if site.headings else "", site.title):
         text = " ".join((text or "").split())
         if len(text) >= 12:
-            return _quote(text, 140)
+            kept = ""
+            for start, end in _sentences(text):
+                more = (kept + " " + text[start:end].strip()).strip()
+                if kept and len(more) > 200:
+                    break
+                kept = more
+            return _quote(kept, 200)
     return ""
 
 

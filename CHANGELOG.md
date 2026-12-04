@@ -6,11 +6,22 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.25.1] - 2026-12-04
+
 - **A live demo of the app** at https://samyrrrrrr990.github.io/openleads/demo/: the real
   app, running in your browser on the invented demo workspace. Every screen reads from
   a recording of `openleads web --demo`; two requests replay real runs and say so;
   anything that would change data or reach the internet points you to the install.
   Rebuild it with `npm run build:demo` in `app/` (`app/demo/record.mjs` re-records).
+- **`customers` quotes the sentence, not the paragraph.** A buyer's quote now ends at
+  the sentence that names them, so "Book a free demo today." no longer rides along.
+  The product line under your site's name keeps whole sentences instead of stopping
+  mid-word.
+- **A short name for your site.** A page title like "Housecall Pro - The #1 all-in-one
+  solution for your home services business" now shows as "Housecall Pro".
+- Fixed: a cut-off line in a box printed a stray color code when output wasn't a
+  terminal.
+- **A new README GIF** of `openleads customers` (`launch/customers.tape`).
 
 ## [5.25.0] - 2026-12-04
 

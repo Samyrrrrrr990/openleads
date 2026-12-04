@@ -374,3 +374,36 @@ def test_mcp_tool_is_a_find_capability():
     from openleads.autopilot import scopes
     assert scopes.capability("customers_for_site") == "find"
     assert any(t["name"] == "customers_for_site" for t in mcp.all_tools())
+
+
+def test_rule_quote_is_the_sentence_that_names_the_buyer():
+    from openleads.customers import _sentence_at
+    line = ("Shopmonkey helps independent and multi-location auto repair shops streamline "
+            "operations, manage repairs, and grow their business. Book a free demo today.")
+    assert _sentence_at(line, line.index("auto repair")).endswith("grow their business.")
+    assert _sentence_at("Trusted by U.S. dentists. Call us.", 11) == "Trusted by U.S. dentists."
+
+
+def test_product_line_keeps_whole_sentences():
+    from openleads.customers import Site, _product_line
+    first = ("Shopmonkey helps independent and multi-location auto repair shops streamline "
+             "operations, manage repairs, and grow their business.")
+    site = Site(domain="x.com", description=first + " Book a free demo today.")
+    assert _product_line(site) == first + " Book a free demo today."
+    site = Site(domain="x.com", description=first + " " + "Long words here. " * 6)
+    line = _product_line(site)
+    assert line.startswith(first) and line.endswith("here.") and len(line) <= 200
+
+
+def test_brand_takes_the_name_out_of_a_long_title():
+    from openleads.customers import brand
+    assert brand("Housecall Pro - The #1 all-in-one solution for your home services business",
+                 "housecallpro.com") == "Housecall Pro"
+    assert brand("NexHealth | Software for Dental and Medical Practices", "nexhealth.com") == \
+        "NexHealth"
+    assert brand("Shopmonkey", "shopmonkey.io") == "Shopmonkey"
+
+
+def test_box_truncation_adds_no_escape_codes_to_plain_text():
+    from openleads import ui
+    assert "\033" not in ui._truncate_visible("x" * 80, 20)

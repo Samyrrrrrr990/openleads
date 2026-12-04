@@ -108,7 +108,7 @@ def _truncate_visible(s: str, limit: int) -> str:
         out.append(s[i])
         vis += 1
         i += 1
-    return "".join(out) + "…" + RESET
+    return "".join(out) + "…" + (RESET if "\033[" in s else "")
 
 
 def status_line(items: list[tuple[str, str]]) -> str:
