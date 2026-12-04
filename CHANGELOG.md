@@ -6,6 +6,8 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.26.1] - 2026-12-04
+
 - **Find more like this** on a company in the app opens Ask with "find more like
   <their site>". Ask's starters gain "Start from a website", and `#/ask?q=...` opens
   Ask with a request already planned (nothing runs until you say yes).

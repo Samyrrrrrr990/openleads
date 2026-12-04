@@ -294,7 +294,7 @@ print(leads.report.summary())      # which sources ran, what failed, why it stop
 [Python API](./docs/python-api.md). There's also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.26.0
+- uses: Samyrrrrrr990/openleads@v5.26.1
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
