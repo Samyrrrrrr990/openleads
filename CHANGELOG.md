@@ -6,6 +6,11 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- An OpenStreetMap mirror that is down answers with an HTML page; the search report
+  now says "its database is unavailable" or "rate limited" instead of a JSON error.
+- `lookalike` asks each search for one extra result, so leaving out the customer
+  itself doesn't cost a slot.
+
 ## [5.26.0] - 2026-12-04
 
 - **`openleads lookalike bestcustomer.com`: more like your best customer.** It reads a

@@ -87,3 +87,11 @@ def test_osm_social_address_and_state_tags_are_kept():
                                     "twitter": "https://x.com/acme_tx"}
     ld = entity_to_lead(ent, EmailResult(email="info@acmedental.example", tier="safe"))
     assert ld.socials["facebook"].endswith("/acmedental") and ld.phone == "+15125550100"
+
+
+def test_a_mirror_that_is_down_says_so():
+    page = ("<html><body><p><strong style=\"color:#FF0000\">Error</strong>: runtime error: "
+            "open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base "
+            "Unix_Socket::7 </p></body></html>")
+    assert local.html_error(page) == "server error: its database is unavailable"
+    assert local.html_error(b"<p>Error: rate_limited</p>") == "server error: rate limited"

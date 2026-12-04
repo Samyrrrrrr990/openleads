@@ -538,3 +538,11 @@ def test_not_your_average_studio_is_a_studio():
             "average yoga studio.</h2>")
     p = customers.lookalike_plan(site_of(html, "wildheart.com"))
     assert [a.search for a in p.audiences] == ["gyms in Austin"]
+
+
+def test_lookalike_asks_for_one_more_so_the_customer_itself_costs_nothing(db, monkeypatch):
+    p = customers.lookalike_plan(site_of(CLINIC, "northwind-dental.com"))
+    seen = fake_leads(monkeypatch, {"dentists in Austin": [
+        lead("me@northwind-dental.com"), lead("a@one.com"), lead("b@two.com")]})
+    res = customers.find(p, 2, db=db)
+    assert seen[0][2] == 3 and [x.email for x in res["leads"]] == ["a@one.com", "b@two.com"]

@@ -358,6 +358,19 @@ HEDGE_MAX = 2
 HEDGE_DELAY = 1.0
 
 
+def html_error(body) -> str:
+    """"server error: runtime error: open64: ... osm3s_osm_base": an HTML error page, short."""
+    text = body if isinstance(body, str) else bytes(body or b"").decode("utf-8", "replace")
+    plain = " ".join(re.sub(r"<[^>]+>", " ", text).split())
+    m = re.search(r"Error\s*:\s*(.+?)(?:$|\s{2,})", plain)
+    msg = (m.group(1) if m else plain[-120:]).strip()
+    if "osm3s_osm_base" in msg or "No such file" in msg:
+        msg = "its database is unavailable"
+    elif "rate_limited" in msg or "Too Many Requests" in msg:
+        msg = "rate limited"
+    return f"server error: {msg[:100]}" if msg else "server error (not JSON)"
+
+
 def _overpass_attempt(host: str, url: str, timeout: float, out: queue.Queue) -> None:
     """One Overpass request on its own thread; the outcome goes to ``out``.
 
@@ -366,8 +379,14 @@ def _overpass_attempt(host: str, url: str, timeout: float, out: queue.Queue) -> 
     """
     data, problem, exc = None, None, None
     try:
-        data = json.loads(_http.request(url, _UA, timeout, retries=0))
-        problem = overpass_problem(data)
+        body = _http.request(url, _UA, timeout, retries=0)
+        try:
+            data = json.loads(body)
+        except ValueError:
+            # A mirror that is down answers 200 with an HTML page: say what it said.
+            data, problem = None, html_error(body)
+        else:
+            problem = overpass_problem(data)
     except _http.FETCH_ERRORS as e:
         exc, problem = e, _http._reason(e)
         if not _http.is_transient(e) and not isinstance(e, _concurrency.BudgetExhausted):

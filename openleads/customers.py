@@ -738,12 +738,16 @@ def find(p: CustomerPlan, count: int = 10, *, verified_only: bool = True, budget
     for a in p.runnable():
         if on_progress:
             on_progress("audience", a)
-        q = build_query(a.search, count=count, verified_only=verified_only, budget=budget)
+        # A lookalike search can find the customer itself, which is left out: ask for one more.
+        want = count + (1 if p.kind == "lookalike" else 0)
+        q = build_query(a.search, count=want, verified_only=verified_only, budget=budget)
         got = build_leads(q, cache=cache, db=db,
                           on_progress=(lambda k, v: on_progress(k, v)) if on_progress else
                           (lambda k, v: None))
         n = 0
         for ld in got:
+            if n >= count:
+                break
             email = (ld.email or "").lower()
             if not email or email in seen or email.endswith("@" + p.domain) or \
                     email.endswith("." + p.domain):
