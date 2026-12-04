@@ -6,6 +6,21 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.26.0] - 2026-12-04
+
+- **`openleads lookalike bestcustomer.com`: more like your best customer.** It reads a
+  customer's website, says what kind of business it is (its own words or its
+  schema.org type, quoted) and where, then finds more of the same and saves them to
+  the list "Like <their site>". A site that talks about dentists as who it serves is
+  a vendor to dentists, not a dentist, so it isn't counted as one; software companies
+  get an honest "can't tell" instead of a guess. Also: `openleads "find more like
+  acme.com in Dallas"`, Ask in the app, and the `find_lookalikes` MCP tool, which the
+  Claude Code plugin's find-customers skill now uses.
+- **A city from the page.** When a site has no structured address, "Yoga classes in
+  Austin, TX" or "based in Denver, CO" is now read as its city, for `customers` and
+  `lookalike` both.
+- `customers --write` with no pitch of yours and none on the site now says to set one
+  (`openleads setup`) instead of writing an email about nothing in particular.
 - **One trade means that trade.** `openleads find "HVAC companies in Austin"` searched
   every trade at once and came back with cabinet makers and fence builders. Plumbers,
   electricians, HVAC companies, roofers and landscapers now each search their own

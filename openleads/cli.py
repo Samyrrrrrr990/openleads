@@ -1034,8 +1034,8 @@ QUICK_START = (
     ("openleads", "chat: just type what you want"),
 )
 COMMAND_GROUPS = (
-    ("Find", ("customers", "find", "company", "verify", "enrich", "sources", "commons",
-              "signals")),
+    ("Find", ("customers", "lookalike", "find", "company", "verify", "enrich", "sources",
+              "commons", "signals")),
     ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt", "receipt", "erase",
                   "optout")),
     ("Automate", ("workflow", "recipe", "watch", "schedule", "runs", "assistant",
@@ -1079,6 +1079,7 @@ VISIBLE = (("Start", ("today", "web")),
            ("Work", ("people", "workflow")),
            ("Setup", ("setup", "mcp")))
 RELATED = {"find": ("company", "enrich", "sources", "commons"),
+           "customers": ("lookalike",),
            "send": ("run", "drip", "inbox", "campaign", "outreach-txt", "optout"),
            "people": ("receipt", "erase", "companies", "lists", "seq", "tasks", "deals",
                       "import", "export", "dedupe", "stats", "backup", "crm"),

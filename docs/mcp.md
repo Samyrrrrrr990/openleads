@@ -64,6 +64,7 @@ the CLI and the app use.
 |---|---|
 | `find_leads` | Plain-English search ("fintech founders", "law firms in London"). Returns people and companies with an email, a deliverability tier (`safe`/`risky`) and evidence (`found`, `pattern`, `guessed`). Takes `count`, `verified_only`, `budget_seconds` (default 45), optional `location`, `source`, `seniority` and `department` filters, and `save_to_list` to also save the results into a workspace list. |
 | `customers_for_site` | A website gives who buys from it: up to three kinds of buyer, each with the exact words on the site that point to it, as searches. With `run=true` it also finds them (`count` per buyer, `budget_seconds` shared) and saves them to the list "Customers for <site>". See [Start from your website](customers.md). |
+| `find_lookalikes` | A customer's website gives more like it: what kind of business it is (with the words on its site that say so) and where, as one search. With `run=true` it finds them and saves the list "Like <site>". |
 | `find_email` | A name plus a company domain gives the most likely address, with evidence. |
 | `verify_email` | Checks one address: `safe`, `risky` or `bad`, and why. |
 | `list_sources` | Lists what OpenLeads can search. |

@@ -95,9 +95,39 @@ openleads "find customers for acme.com in Austin"
 openleads acme.com
 ```
 
+## More like your best customer
+
+Already have a customer you'd like ten more of? Give OpenLeads their website instead:
+
+```text
+$ openleads lookalike wildheartyogaaustin.com
+What it is
+  1. gyms
+     "Wild Heart Yoga is a warm yoga studio in Austin offering yoga classes..."
+  · Searching near Austin, the city on its site. Use --in to look somewhere else.
+
+Plan
+  1. Find      10 gyms in Austin, deliverable emails only
+  2. Save      them to the list "Like wildheartyogaaustin.com"
+```
+
+It reads their site for what kind of business it is (its own words, or its schema.org
+type) and where (its address, or the city its pages name), finds more of the same and
+saves them to "Like <their site>". `--in Dallas` looks somewhere else.
+
+A site that talks about dentists as who it serves ("online booking for dental
+practices") sells to dentists rather than being one, so it isn't counted as a dentist.
+Software companies rarely say what they are in words the rules know, so for those it
+says it can't tell rather than guess. `--write` drafts a first email to each about
+what *you* offer (your pitch from `openleads setup`), never about the customer's own
+product.
+
+Or just say it: `openleads "find more like northwind-dental.com in Dallas"`.
+
 ## From your AI assistant
 
-The [MCP server](mcp.md) has a `customers_for_site` tool. Ask Claude, Cursor or Claude
+The [MCP server](mcp.md) has a `customers_for_site` tool, and `find_lookalikes` for
+more like one customer. Ask Claude, Cursor or Claude
 Code "who should I sell to? my site is acme.com" and it gets the plan with its
 quotes; with `run=true` it also finds the people and saves the list.
 

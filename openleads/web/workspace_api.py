@@ -130,6 +130,9 @@ def ask_plan(db, p):
     if len(text) > 2000:
         raise ValueError("that request is too long")
     from openleads import cli_customers
+    like = cli_customers.like_request(text)
+    if like:
+        return _customers_plan(text, *like, like=True)
     site = cli_customers.from_request(text)
     if site:
         return _customers_plan(text, *site)
@@ -173,31 +176,38 @@ def ask_run(db, p, emit):
 CUSTOMERS_PER_BUYER = 10
 
 
-def _customers_plan(text: str, domain: str, place: str) -> dict:
-    """"find customers for acme.com": read the site, show who buys it with quotes."""
+def _customers_plan(text: str, domain: str, place: str, like: bool = False) -> dict:
+    """"find customers for acme.com": read the site, show who buys it with quotes.
+    "find more like acme.com": what kind of business it is, and more of them."""
     from openleads import customers
     from openleads.cache.store import Cache
     cache = Cache()
     try:
-        plan = customers.plan(domain, place=place, use_model=True, cache=cache)
+        plan = customers.lookalike(domain, place=place, cache=cache) if like else \
+            customers.plan(domain, place=place, use_model=True, cache=cache)
     finally:
         cache.close()
     if plan.error:
         return {"kind": "answer", "answer": (
-            f"I couldn't read {domain}. Some sites block automated reads. Describe your "
-            "customer instead, like \"dentists in Austin\".")}
-    steps = [f"Find {CUSTOMERS_PER_BUYER} {a.search}, deliverable emails only"
-             for a in plan.runnable()]
+            f"I couldn't read {domain}. Some sites block automated reads. Describe the "
+            "business instead, like \"dentists in Austin\".")}
+    if like and not plan.audiences:
+        return {"kind": "answer", "answer": (
+            f"I couldn't tell what kind of business {domain} is from its site. Describe it "
+            "instead, like \"dentists in Austin\".")}
+    steps = [f"Find {CUSTOMERS_PER_BUYER} {'more ' if like else ''}{a.search}, deliverable "
+             "emails only" for a in plan.runnable()]
     if steps:
-        steps.append(f"Save them to the list \u201c{customers.list_name(plan.domain)}\u201d")
+        steps.append(f"Save them to the list \u201c{customers.plan_list(plan)}\u201d")
     notes = list(plan.notes)
     if any(a.needs_place for a in plan.audiences):
         notes = [n for n in notes if not n.startswith("Local businesses need a place")]
+        ask_again = f"more like {domain} in Austin" if like else f"customers for {domain} in Austin"
         notes.append(f"Local businesses need a place. Ask again with one: "
-                     f"\u201ccustomers for {domain} in Austin\u201d.")
+                     f"\u201c{ask_again}\u201d.")
     shown = {"text": text, "kind": "customers", "steps": steps, "confirm": False,
              "suggestion": "", "schedule": "", "by": plan.by, "needs_yes": False,
-             "product": plan.product, "notes": notes, "site": plan.domain,
+             "product": plan.product, "notes": notes, "site": plan.domain, "like": like,
              "buyers": [{"who": a.who, "search": a.search, "quote": a.quote,
                          "needs_place": a.needs_place} for a in plan.audiences]}
     return {"kind": "plan", "id": _keep_plan(plan), "plan": shown,
@@ -224,7 +234,7 @@ def _customers_run(db, plan, emit) -> None:
         cache.close()
     leads = res["leads"]
     parts = [f"{n} {who}" for who, n in res["by_audience"].items() if n]
-    name = customers.list_name(plan.domain)
+    name = customers.plan_list(plan)
     answer = (f"Found {len(leads)} {'person' if len(leads) == 1 else 'people'}: "
               f"{', '.join(parts)}. They're in the list \u201c{name}\u201d." if leads else
               "Nobody came back this time. Try another place, or describe your customer "

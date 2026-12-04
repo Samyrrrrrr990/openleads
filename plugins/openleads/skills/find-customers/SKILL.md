@@ -1,6 +1,6 @@
 ---
 name: find-customers
-description: Use when someone asks who they should sell to, wants customers or leads for their product, startup or website, or says "find me customers" or "who buys this". Reads their website with OpenLeads, names who buys from it with quotes from the site, then finds those people with labeled emails.
+description: Use when someone asks who they should sell to, wants customers or leads for their product, startup or website, says "find me customers" or "who buys this", or wants more customers like one they already have. Reads their website (or a customer's) with OpenLeads, names who to look for with quotes from the site, then finds those people with labeled emails.
 ---
 
 # Find customers from a website
@@ -31,3 +31,11 @@ the site behind each one. Use its `customers_for_site` MCP tool.
 
 If the site can't be read (some block automated reads), ask the user to describe their
 customer in one line and use `find_leads` instead.
+
+## More like a customer they already have
+
+If they name a customer ("find more like northwind-dental.com", "lookalikes of our best
+client"), use `find_lookalikes` instead, the same way: plan first, show what kind of
+business it is with its quote and where it'll search, then `run: true` on a yes. The
+list is "Like <site>". If it can't tell what kind of business the site is (software
+companies usually), say so and ask them to describe it.

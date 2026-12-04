@@ -194,13 +194,13 @@ function Buyers({ plan }: { plan: NonNullable<Turn["plan"]> }) {
   const buyers = plan.buyers ?? [];
   // The site's one-liner often is the quote: say it once.
   const head = (plan.product ?? "").replace(/\u2026$/, "").slice(0, 60);
-  const showProduct = !!head && !buyers.some((b) => b.quote.startsWith(head));
+  const showProduct = !plan.like && !!head && !buyers.some((b) => b.quote.startsWith(head));
   return (
     <div className="flex flex-col gap-2.5 border-b border-border px-3.5 py-3">
       {plan.site && (
         <p className="text-[13px] leading-5 text-muted-foreground">
           <span className="font-medium text-foreground">{plan.site}</span>
-          {showProduct ? ` ${plan.product}` : " says who it's for:"}
+          {showProduct ? ` ${plan.product}` : plan.like ? " says what it is:" : " says who it's for:"}
         </p>
       )}
       {buyers.length > 0 && (

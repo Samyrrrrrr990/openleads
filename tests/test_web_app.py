@@ -294,6 +294,29 @@ def test_customers_for_a_site_comes_back_as_buyers_with_quotes(base, monkeypatch
     assert "Customers for toothbook.com" in done["answer"]
 
 
+def test_more_like_a_customer_plans_a_lookalike_search(base, monkeypatch):
+    from openleads import customers
+    from openleads.models import Lead
+    html = ("<title>Northwind Dental | Family dentistry in Austin, TX</title>"
+            "<h1>Your neighborhood dentist</h1>")
+    monkeypatch.setattr(customers, "read_site", lambda d, cache=None, timeout=10:
+                        customers.parse_site(d, {f"https://{d}": html}))
+    _, r = post(base, "/api/ask/plan", {"text": "find more like northwind-dental.com"})
+    assert r["kind"] == "plan" and r["plan"]["like"] and r["runnable"]
+    assert r["plan"]["buyers"][0]["who"] == "dentists"
+    assert r["plan"]["steps"] == ["Find 10 more dentists in Austin, deliverable emails only",
+                                  "Save them to the list \u201cLike northwind-dental.com\u201d"]
+    monkeypatch.setattr("openleads.engine.build_leads", lambda q, **kw: [
+        Lead(first_name="Ada", email="ada@smile.com", tier="safe")])
+    done = stream(base, "/api/ask/run", {"id": r["id"]})[-1]
+    assert done["result"]["list"] == "Like northwind-dental.com"
+    html2 = "<title>Acme</title><p>Online booking built for dental practices.</p>"
+    monkeypatch.setattr(customers, "read_site", lambda d, cache=None, timeout=10:
+                        customers.parse_site(d, {f"https://{d}": html2}))
+    _, r = post(base, "/api/ask/plan", {"text": "companies like acme.com"})
+    assert r["kind"] == "answer" and "couldn't tell" in r["answer"]
+
+
 def test_an_unreadable_site_is_answered_not_planned(base, monkeypatch):
     from openleads import customers
     monkeypatch.setattr(customers, "read_site", lambda d, cache=None, timeout=10:

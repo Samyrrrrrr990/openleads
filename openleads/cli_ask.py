@@ -70,13 +70,16 @@ def cmd_ask(argv: list) -> int:
     as_json = "--json" in argv
     text = " ".join(a for a in argv if a not in FLAGS).strip()
     from openleads import cli_customers
-    site = cli_customers.from_request(text)
+    like = cli_customers.like_request(text)
+    site = like or cli_customers.from_request(text)
     if site and not live:
         # "find customers for acme.com" (or just "acme.com"): start from that website.
+        # "find more like acme.com": more of the kind of business acme.com is.
         from openleads import cli
         rest = ["--in", site[1]] if site[1] else []
         rest += [f for f in ("--yes", "--json") if f in argv or (f == "--yes" and yes)]
-        args = cli.build_parser().parse_args(["customers", site[0], *rest])
+        args = cli.build_parser().parse_args(
+            ["lookalike" if like else "customers", site[0], *rest])
         return args.func(args)
     from openleads import ai
     if ask.is_question(text) and not live:

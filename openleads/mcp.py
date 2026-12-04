@@ -10,6 +10,7 @@ Tools:
 
 * ``find_leads``   — "dentists in Austin" → people + verified emails
 * ``customers_for_site`` — a website → who buys from it (with quotes), and optionally them
+* ``find_lookalikes`` — a customer's website → more businesses like it
 * ``find_email``   — a name + company domain → the most likely address, with evidence
 * ``verify_email`` — check one address: safe / risky / bad, and why
 * ``list_sources`` — what OpenLeads can search
@@ -96,6 +97,33 @@ TOOLS = [
                 "budget_seconds": {"type": "integer", "minimum": 10, "maximum": 300,
                                    "default": DEFAULT_BUDGET,
                                    "description": "Total time limit, shared by the searches."},
+            },
+            "required": ["site"],
+        },
+    },
+    {
+        "name": "find_lookalikes",
+        "description": (
+            "More like one customer: read a customer's website, say what kind of business "
+            "it is (with the exact words on its site that say so) and where, and turn that "
+            "into a search for more like it. With run=true it also finds them (deliverable "
+            "emails only) and saves them to the list 'Like <site>'. Never sends anything. Use "
+            "it for 'find more customers like acme.com' or 'lookalikes of my best client'."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "site": {"type": "string",
+                         "description": "The customer's website, e.g. 'northwind-dental.com'."},
+                "place": {"type": "string",
+                          "description": "Where to look, e.g. 'Dallas' (default: the city on "
+                                         "their site)."},
+                "run": {"type": "boolean", "default": False,
+                        "description": "Also find them (otherwise only the plan)."},
+                "count": {"type": "integer", "minimum": 1, "maximum": 25, "default": 10,
+                          "description": "How many to find."},
+                "budget_seconds": {"type": "integer", "minimum": 10, "maximum": 300,
+                                   "default": DEFAULT_BUDGET,
+                                   "description": "Time limit for the search."},
             },
             "required": ["site"],
         },
@@ -202,12 +230,14 @@ def _save_found(db, leads, list_name: str) -> dict:
     return {"list": lst["name"], "saved": len(emails), "new": new}
 
 
-def _customers(args: dict, cache, db) -> dict:
+def _customers(args: dict, cache, db, like: bool = False) -> dict:
     from openleads import customers
     site = customers.clean_domain(str(args.get("site") or ""))
     if not site:
         raise ValueError("site is required")
-    p = customers.plan(site, place=str(args.get("place") or ""), cache=cache)
+    place = str(args.get("place") or "")
+    p = customers.lookalike(site, place=place, cache=cache) if like else \
+        customers.plan(site, place=place, cache=cache)
     out = {"plan": p.to_dict()}
     if p.error or not args.get("run"):
         if p.runnable() and not p.error:
@@ -215,10 +245,10 @@ def _customers(args: dict, cache, db) -> dict:
         return out
     jobs = p.runnable()
     if not jobs:
-        out["hint"] = "These buyers are local businesses: give a place."
+        out["hint"] = "These are local businesses: give a place."
         return out
     total = max(10, min(int(args.get("budget_seconds") or DEFAULT_BUDGET), 300))
-    res = customers.find(p, count=max(1, min(int(args.get("count") or 5), 25)),
+    res = customers.find(p, count=max(1, min(int(args.get("count") or (10 if like else 5)), 25)),
                          budget=max(10, total // len(jobs)), cache=cache, db=db)
     out.update(count=len(res["leads"]), by_audience=res["by_audience"], saved=res["saved"],
                leads=[_lead_dict(x) for x in res["leads"]])
@@ -311,6 +341,8 @@ def _call_tool(name: str, args: dict) -> dict:
             return out
         if name == "customers_for_site":
             return _customers(args, cache, db)
+        if name == "find_lookalikes":
+            return _customers(args, cache, db, like=True)
         if name == "find_email":
             from openleads.emails.resolve import find_email
             nm, dom = str(args.get("name") or ""), str(args.get("domain") or "")

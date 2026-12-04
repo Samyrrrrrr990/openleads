@@ -43,6 +43,7 @@ signals, and lets an AI agent send inside limits it can't talk its way past.
 ```bash
 pipx install "openleads[all]"            # or: pip install "openleads[all]"
 openleads customers yoursite.com         # who buys what you sell, and their emails
+openleads lookalike bestcustomer.com     # ten more like your best customer
 openleads find "dentists in Austin"      # ten leads, every email labeled
 openleads web --demo                     # the app, on an invented workspace
 ```
@@ -293,7 +294,7 @@ print(leads.report.summary())      # which sources ran, what failed, why it stop
 [Python API](./docs/python-api.md). There's also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.25.1
+- uses: Samyrrrrrr990/openleads@v5.26.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -338,6 +339,7 @@ and why. [Architecture](./docs/architecture.md)
 ```bash
 # start
 openleads customers yoursite.com                       # who buys from you, then find them
+openleads lookalike bestcustomer.com                   # more like one customer, same city
 openleads "find 30 rust devs in Berlin and email them"   # see the plan, run it on a yes
 openleads today                                        # what needs you
 openleads web                                          # the app (--demo: invented data)

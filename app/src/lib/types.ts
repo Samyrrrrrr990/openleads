@@ -79,6 +79,8 @@ export interface Plan {
   needs_yes: boolean;
   /** "customers" plans: the site read, who buys from it, and anything to know. */
   site?: string;
+  /** A lookalike plan: buyers holds what kind of business the site is. */
+  like?: boolean;
   product?: string;
   buyers?: Buyer[];
   notes?: string[];

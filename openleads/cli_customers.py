@@ -9,6 +9,7 @@ import textwrap
 from openleads import ui
 
 HELP = "start from your website: who buys what you sell, and their emails"
+LIKE_HELP = "more like your best customer: same kind of business, same place"
 
 # `openleads "find customers for acme.com in Austin"` and `openleads acme.com` land here.
 _ASK_RE = re.compile(
@@ -17,6 +18,12 @@ _ASK_RE = re.compile(
     r"(?P<site>\S+?)(?:\s+in\s+(?P<place>.+?))?[.!?]*$", re.I)
 _WHO_RE = re.compile(r"^who (?:would|will|might|should|could) (?:buy|use|pay for)\s+(?:from\s+)?"
                      r"(?P<site>\S+?)(?:\s+in\s+(?P<place>.+?))?[.!?]*$", re.I)
+# "find more like acme.com", "companies like acme.com in Dallas", "lookalikes of acme.com"
+_LIKE_RE = re.compile(
+    r"^(?:please\s+)?(?:find|get|show)?\s*(?:me\s+)?(?:\d+\s+)?(?:more\s+)?"
+    r"(?:customers|clients|companies|businesses|leads|prospects|ones|places)?\s*"
+    r"(?:like|similar to|lookalikes?(?:\s+(?:of|for|to))?)\s+"
+    r"(?P<site>\S+?)(?:\s+in\s+(?P<place>.+?))?[.!?]*$", re.I)
 _SITE_RE = re.compile(r"^(?:https?://)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/?\S*$", re.I)
 
 
@@ -33,6 +40,17 @@ def from_request(text: str) -> tuple | None:
         site = clean_domain(text)
         return (site, "") if is_probable_domain(site) else None
     return None
+
+
+def like_request(text: str) -> tuple | None:
+    """``(site, place)`` if ``text`` asks for more businesses like one site."""
+    from openleads.customers import clean_domain
+    from openleads.emails.permute import is_probable_domain
+    m = _LIKE_RE.match(" ".join((text or "").split()))
+    if not m:
+        return None
+    site = clean_domain(m.group("site"))
+    return (site, (m.group("place") or "").strip()) if is_probable_domain(site) else None
 
 
 def add_parser(sub) -> None:
@@ -61,6 +79,28 @@ def add_parser(sub) -> None:
     p.add_argument("--json", action="store_true", help="print JSON")
     p.set_defaults(func=cmd_customers)
 
+    p = sub.add_parser(
+        "lookalike", help=LIKE_HELP,
+        description="Read one of your best customers' websites, say what kind of business "
+                    "it is (with the words on its site that say so) and where, then find "
+                    "more like it and save them to the list \"Like <their site>\". Nothing "
+                    "is ever sent from here.")
+    p.add_argument("site", help="a customer's website, e.g. northwind-dental.com")
+    p.add_argument("--in", dest="place", default="",
+                   help="where to look (default: the city on their site)")
+    p.add_argument("-n", "--count", type=int, default=10, help="how many to find (default 10)")
+    p.add_argument("-y", "--yes", action="store_true", help="run without asking")
+    p.add_argument("--plan", action="store_true", help="only show what it would look for")
+    p.add_argument("--write", action="store_true",
+                   help="also write a first email to each about what you offer (your "
+                        "pitch from openleads setup), for your approval")
+    p.add_argument("--all-tiers", action="store_true",
+                   help="keep risky emails too (default: deliverable only)")
+    p.add_argument("--budget", type=int, default=60, help="seconds for the search (default 60)")
+    p.add_argument("-o", "--out", default="", help="also write the leads to a CSV or JSON file")
+    p.add_argument("--json", action="store_true", help="print JSON")
+    p.set_defaults(func=cmd_lookalike, no_model=True)
+
 
 def _interactive() -> bool:
     try:
@@ -79,13 +119,13 @@ def _ask(prompt: str) -> str:
 
 def plan_lines(plan, count: int, verified: bool, write: bool) -> list:
     """The numbered steps, in the same voice as `openleads "..."`."""
-    from openleads.customers import list_name
+    from openleads.customers import plan_list
     steps = []
     for a in plan.runnable():
         steps.append(f"Find      {count} {a.search}" + (", deliverable emails only" if verified
                                                          else ""))
     if steps:
-        steps.append(f"Save      them to the list \"{list_name(plan.domain)}\"")
+        steps.append(f"Save      them to the list \"{plan_list(plan)}\"")
         if write:
             steps.append("Write     a first email to each, for your approval (nothing sends)")
             if plan.pitch:
@@ -101,7 +141,8 @@ def _show(plan, args, out=None) -> None:
     print(ui.box(head, title=f"✦ {plan.domain}", width=72), file=out)
     by = "" if plan.by == "rules" else ui.c(f"  (read by {plan.by})", ui.FAINT)
     if plan.audiences:
-        print(ui.c("Who buys it", ui.BOLD) + by, file=out)
+        label = "What it is" if plan.kind == "lookalike" else "Who buys it"
+        print(ui.c(label, ui.BOLD) + by, file=out)
         for i, a in enumerate(plan.audiences, 1):
             where = " (needs a place)" if a.needs_place else ""
             print(f"  {i}. {a.who}{where}", file=out)
@@ -118,6 +159,18 @@ def _show(plan, args, out=None) -> None:
 
 def cmd_customers(args) -> int:
     from openleads import customers
+    return _cmd(args, lambda domain, cache: customers.plan(
+        domain, place=args.place, use_model=not args.no_model, cache=cache))
+
+
+def cmd_lookalike(args) -> int:
+    from openleads import customers
+    return _cmd(args, lambda domain, cache: customers.lookalike(
+        domain, place=args.place, cache=cache))
+
+
+def _cmd(args, make_plan) -> int:
+    from openleads import customers
     from openleads.cache.store import Cache
     args.count = max(1, min(int(args.count or 10), 100))
     out = sys.stderr if args.json else sys.stdout
@@ -126,9 +179,9 @@ def cmd_customers(args) -> int:
         print(ui.c(f"Reading {domain}...", ui.FAINT), file=out, flush=True)
     cache = Cache()
     try:
-        plan = customers.plan(domain, place=args.place, use_model=not args.no_model, cache=cache)
+        plan = make_plan(domain, cache)
         if plan.error:
-            msg = (f"{plan.error}. Some sites block automated reads. Describe your customer "
+            msg = (f"{plan.error}. Some sites block automated reads. Describe the business "
                    "instead, e.g.: openleads find \"dentists in Austin\"")
             if args.json:
                 print(json.dumps({"plan": plan.to_dict(), "result": None, "error": msg}))
@@ -218,7 +271,7 @@ def _run(plan, args, cache, out) -> int:
         print(ui.c(f"  ↳ wrote {len(leads)} leads → {args.out}", ui.GREY), file=out)
     if drafted:
         print(f"  {drafted['message']}", file=out)
-    name = customers.list_name(plan.domain)
+    name = customers.plan_list(plan)
     print(ui.c(f"\n  Next: openleads people --list \"{name}\"  ·  openleads web", ui.FAINT),
           file=out)
     return 0

@@ -25,6 +25,7 @@ MAX_TEXT = 12_000           # characters of page text kept for reading
 MAX_EXTRA_PAGES = 2         # pricing / industries / customers pages, beyond the homepage
 MIN_QUOTE = 12              # a model's quote shorter than this proves nothing
 LIST_PREFIX = "Customers for "
+LIKE_PREFIX = "Like "
 
 
 @dataclass
@@ -69,6 +70,7 @@ class CustomerPlan:
     notes: list = field(default_factory=list)
     pages: list = field(default_factory=list)
     error: str = ""
+    kind: str = "customers"          # "customers": who buys from it; "lookalike": more like it
 
     def runnable(self) -> list:
         return [a for a in self.audiences if not a.needs_place]
@@ -177,6 +179,24 @@ def brand(name: str, domain: str = "") -> str:
     return min(parts, key=len) if len(parts[0]) > 40 else parts[0]
 
 
+_STATES = ("AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|"
+           "MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|"
+           "Alabama|Arizona|California|Colorado|Florida|Georgia|Illinois|Massachusetts|"
+           "Michigan|Minnesota|Missouri|Nevada|New Jersey|New York|North Carolina|Ohio|"
+           "Oregon|Pennsylvania|Tennessee|Texas|Utah|Virginia|Washington|Wisconsin")
+_CITY_RE = re.compile(r"\b(?:in|based in|located in|serving|near)\s+((?:[A-Z][a-z]+\.?\s){0,2}"
+                      r"[A-Z][a-z]+),\s*(?:" + _STATES + r")\b")
+
+
+def city_in_text(*texts: str) -> str:
+    """"Yoga classes in Austin, TX" -> "Austin": the city a site names for itself."""
+    for text in texts:
+        m = _CITY_RE.search(text or "")
+        if m:
+            return m.group(1)
+    return ""
+
+
 def parse_site(domain: str, pages: dict) -> Site:
     """A :class:`Site` from ``{url: html}``, the homepage first (pure)."""
     from openleads.insights.company import parse_profile
@@ -201,6 +221,7 @@ def parse_site(domain: str, pages: dict) -> Site:
                 break
             site.lines.append(line)
             used += len(line) + 1
+    site.city = site.city or city_in_text(site.title, site.description, *site.headings[:8])
     return site
 
 
@@ -254,13 +275,16 @@ AUDIENCES = (
       r"mechanics?\b")),
     # One trade, named with a cue ("Electrical Contractor Software"), beats "contractors".
     ("HVAC companies", "HVAC companies", True,
-     (r"hvac\b", r"heating (?:and|&) (?:air|cooling)\b", r"air conditioning (?:compan|business|contractor)")),
-    ("plumbers", "plumbers", True, (r"plumbers?\b", r"plumbing (?:compan|business|contractor)")),
+     (r"hvac\b", r"heating (?:and|&) (?:air|cooling)\b", r"air conditioning (?:compan|business|contractor)",
+      r"air conditioning (?:and|&) (?:heating|repair)\b", r"ac repair\b")),
+    ("plumbers", "plumbers", True, (r"plumbers?\b", r"plumbing (?:compan|business|contractor)",
+                                    r"plumbing services?\b")),
     ("electricians", "electricians", True,
-     (r"electricians?\b", r"electrical (?:contractors?|compan|business)")),
-    ("roofers", "roofers", True, (r"roofers?\b", r"roofing (?:compan|business|contractor)")),
+     (r"electricians?\b", r"electrical (?:contractors?|compan|business|services?\b)")),
+    ("roofers", "roofers", True, (r"roofers?\b", r"roofing (?:compan|business|contractor|services?\b)")),
     ("landscapers", "landscapers", True,
-     (r"landscapers?\b", r"landscaping (?:compan|business)", r"lawn ?care (?:compan|business)")),
+     (r"landscapers?\b", r"landscaping (?:compan|business|services?\b)",
+      r"lawn ?care (?:compan|business)")),
     ("contractors", "contractors", True,
      (r"contractors?\b", r"home services?\b", r"trades ?(?:people|businesses)", r"the trades\b")),
     ("marketing agencies", "marketing agencies", True,
@@ -562,7 +586,7 @@ def plan_from_site(site: Site, place: str = "", use_model: bool = True) -> Custo
     plan.pitch = plan.pitch or _pitch(site)
     _placed(plan.audiences, place)
     if site.city and place == site.city and any(a.local for a in plan.audiences):
-        plan.notes.insert(0, f"Searching near {site.city}, the address on your site. "
+        plan.notes.insert(0, f"Searching near {site.city}, the city on your site. "
                              "Use --in to pick another place.")
     if not plan.audiences:
         plan.notes.append("Your site doesn't say who it's for in words the rules know. "
@@ -592,9 +616,114 @@ def plan(domain: str, place: str = "", use_model: bool = True, cache=None) -> Cu
     return plan_from_site(read_site(domain, cache=cache), place=place, use_model=use_model)
 
 
+# --- more like this one ---------------------------------------------------------- #
+# A schema.org type on the site says outright what kind of business it is.
+_INDUSTRY_WHO = {
+    "Dental": "dentists", "Medical practice": "medical clinics", "Veterinary": "veterinarians",
+    "Legal services": "law firms", "Accounting": "accountants",
+    "Insurance": "insurance agencies", "Real estate": "real estate agents",
+    "Food & beverage": "restaurants", "Fitness": "gyms", "Beauty & wellness": "salons",
+    "Automotive": "auto repair shops", "Hospitality": "hotels",
+    "Construction & trades": "contractors", "Education": "schools",
+    "Staffing & recruiting": "recruiting agencies", "Nonprofit": "nonprofits",
+    "Software": "software companies", "Retail": "retail stores",
+}
+
+
+_NOT_YOUR = re.compile(r"(?:n['\u2019]t|\bnot)\s+your\s+(?:[\w-]+\s+)?$", re.I)   # "isn't your average gym"
+LIKE_MIN_SCORE = 3             # one line of its description is enough to say what it is
+# People, not a kind of business: "more like linear.app" isn't "AI startup founders".
+_PEOPLE = {"AI startup founders", "fintech founders", "startup founders", "developers",
+           "researchers"}
+
+
+def what_it_is(site: Site):
+    """``(Audience, score)`` for the kind of business ``site`` itself is, or ``None``.
+
+    The opposite of :func:`rule_audiences`: "software for dentists" is who a site
+    serves, so it doesn't count here; "Family dentistry in Austin" does."""
+    blocks = [(site.title, 4), (site.description, 3)] + [(h, 2) for h in site.headings[:12]] \
+        + [(ln, 1) for ln in site.lines[:200]]
+    scored = []
+    for who, search, local, pats in _COMPILED:
+        score, quote, quote_w, body, serves = 0, "", 0, 0, 0
+        for text, w in blocks:
+            if not text:
+                continue
+            for pat in pats:
+                m = pat.search(text)
+                if not m:
+                    continue
+                before = text[max(0, m.start() - _CUE_WINDOW):m.start()]
+                if _CUE_RE.search(before) or (_YOUR.search(before) and not
+                                              _NOT_YOUR.search(before)) or \
+                        _PRODUCT_AFTER.match(text[m.start():]):
+                    serves += w                       # who it serves, not what it is
+                    break
+                if w == 1:
+                    body += 1
+                else:
+                    score += w
+                if w > quote_w:
+                    quote, quote_w = _sentence_at(text, m.start()), w
+                break
+        score += min(body, 4)
+        if _INDUSTRY_WHO.get(site.industry) == who:
+            score += 6
+            quote = quote or site.title or site.description
+        # Talking about dentists as who it serves at least as much as calling itself one
+        # means it sells to dentists: "online booking for dental practices".
+        if score and serves < score:
+            scored.append((score, who, search, local, quote))
+    scored.sort(key=lambda t: -t[0])
+    best = [t for t in scored if t[0] >= LIKE_MIN_SCORE and t[1] not in _PEOPLE]
+    if not best:
+        return None
+    top = best[0]
+    if top[1] == "contractors":                       # a named trade is the better search
+        top = next((t for t in best if t[1] in _TRADES), top)
+    score, who, search, local, quote = top
+    return Audience(who=who, search=search, quote=_quote(quote or site.title), local=local), score
+
+
+def lookalike_plan(site: Site, place: str = "") -> CustomerPlan:
+    """More businesses like ``site``: what it is and where, as one search."""
+    plan = CustomerPlan(domain=site.domain, name=site.name, pages=list(site.pages),
+                        kind="lookalike")
+    if site.error:
+        plan.error = site.error
+        return plan
+    plan.product = _product_line(site)
+    place = " ".join((place or "").split()) or site.city
+    plan.place = place
+    found = what_it_is(site)
+    if not found:
+        plan.notes.append(f"Couldn't tell what kind of business {site.domain} is from its "
+                          "site. Describe it instead: openleads find \"dentists in Austin\".")
+        return plan
+    plan.audiences = _placed([found[0]], place)
+    if site.city and place == site.city and found[0].local:
+        plan.notes.append(f"Searching near {site.city}, the city on its site. Use --in "
+                          "to look somewhere else.")
+    if found[0].needs_place:
+        plan.notes.append("Local businesses need a place: add --in \"Austin\" (or any city "
+                          "or country).")
+    return plan
+
+
+def lookalike(domain: str, place: str = "", cache=None) -> CustomerPlan:
+    """Read ``domain`` (one of your best customers) and plan a search for more like it."""
+    return lookalike_plan(read_site(domain, cache=cache), place=place)
+
+
 # --- running it ------------------------------------------------------------------- #
-def list_name(domain: str) -> str:
-    return f"{LIST_PREFIX}{domain}"
+def list_name(domain: str, kind: str = "customers") -> str:
+    return f"{LIKE_PREFIX if kind == 'lookalike' else LIST_PREFIX}{domain}"
+
+
+def plan_list(p: CustomerPlan) -> str:
+    """The list a plan's people are saved to."""
+    return list_name(p.domain, p.kind)
 
 
 def find(p: CustomerPlan, count: int = 10, *, verified_only: bool = True, budget: int = 60,
@@ -625,7 +754,7 @@ def find(p: CustomerPlan, count: int = 10, *, verified_only: bool = True, budget
         by[a.who] = n
     saved = None
     if save and db is not None and leads:
-        saved = _save(db, leads, list_name(p.domain))
+        saved = _save(db, leads, plan_list(p))
     return {"leads": leads, "by_audience": by, "saved": saved}
 
 
@@ -654,13 +783,19 @@ def draft(p: CustomerPlan, db, limit: int = 25, now: float | None = None) -> dic
     from openleads.writing import write_email
     now = time.time() if now is None else now
     out = {"queued": [], "already": 0, "skipped": 0, "message": ""}
-    lst = lists.by_name(db, list_name(p.domain), "people")
+    lst = lists.by_name(db, plan_list(p), "people")
     if not lst:
         out["message"] = "Nobody saved for these customers yet. Find them first."
         return out
     from openleads import settings
-    # Your own pitch (openleads setup) wins; the site's one-liner is the fallback.
-    pitch = (settings.get("sender_context") or "").strip() or p.pitch
+    # Your own pitch (openleads setup) wins; the site's one-liner is the fallback. A
+    # lookalike's site is your customer's, so its one-liner is never your pitch.
+    pitch = (settings.get("sender_context") or "").strip() or (
+        p.pitch if p.kind == "customers" else "")
+    if not pitch:
+        out["message"] = ("Say what you offer first (openleads setup), so the emails are "
+                          "about you, then run it again with --write.")
+        return out
     waiting = {r["email"] for r in db.query("SELECT email FROM drafts WHERE status='waiting'")}
     for ref in lists.members(db, lst["id"]):
         if len(out["queued"]) >= max(1, int(limit)):
@@ -679,7 +814,7 @@ def draft(p: CustomerPlan, db, limit: int = 25, now: float | None = None) -> dic
         d = write_email(lead, settings={"sender_context": pitch} if pitch else None)
         row = drafts.enqueue(db, Draft(email=email, subject=d.subject, body=d.body,
                                        quality=d.quality or {}),
-                             "ask", {"campaign": list_name(p.domain), "step": 1})
+                             "ask", {"campaign": plan_list(p), "step": 1})
         waiting.add(email)
         out["queued"].append({"id": row["id"], "email": email})
     n = len(out["queued"])

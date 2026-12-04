@@ -12,7 +12,7 @@
       "name": "openleads",
       "source": "./plugins/openleads",
       "description": "Find customers from your website, leads with labeled emails, buying signals and cold email drafts, all local and free. MCP server plus skills for prospecting, signals and reviewing drafts.",
-      "version": "5.25.1",
+      "version": "5.26.0",
       "author": { "name": "Samyar Shafiee" },
       "homepage": "https://samyrrrrrr990.github.io/openleads/",
       "repository": "https://github.com/Samyrrrrrr990/openleads",

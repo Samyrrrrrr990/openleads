@@ -435,3 +435,106 @@ def test_one_trade_searches_that_trade_only():
     assert local.category_selectors("plumbers") == [("craft", "plumber")]
     assert local.category_selectors("electrical contractors") == [("craft", "electrician")]
     assert ("office", "construction_company") in local.category_selectors("contractors")
+
+
+# --- more like this one ------------------------------------------------------------ #
+CLINIC = """<html><head><title>Northwind Dental | Family dentistry in Austin, TX</title>
+<meta name="description" content="Gentle family dentistry, cleanings and implants."></head>
+<body><h1>Your neighborhood dentist</h1><p>Book a cleaning online.</p></body></html>"""
+
+
+def test_lookalike_says_what_the_business_is_and_where():
+    p = customers.lookalike_plan(site_of(CLINIC, "northwind-dental.com"))
+    assert p.kind == "lookalike" and p.place == "Austin"
+    assert [a.search for a in p.audiences] == ["dentists in Austin"]
+    assert "Family dentistry in Austin, TX" in p.audiences[0].quote
+    assert customers.plan_list(p) == "Like northwind-dental.com"
+
+
+def test_lookalike_of_software_for_dentists_is_not_dentists():
+    # ToothBook sells to dentists; it isn't one.
+    p = customers.lookalike_plan(site_of(DENTAL))
+    assert not p.audiences and "Couldn't tell" in p.notes[0]
+
+
+def test_lookalike_needs_a_place_without_one_and_takes_in():
+    html = CLINIC.replace(" in Austin, TX", "")
+    p = customers.lookalike_plan(site_of(html, "northwind-dental.com"))
+    assert p.audiences[0].needs_place
+    p = customers.lookalike_plan(site_of(html, "northwind-dental.com"), place="Dallas")
+    assert p.audiences[0].search == "dentists in Dallas"
+
+
+def test_lookalike_people_are_not_a_kind_of_business():
+    html = ("<title>Acme | The issue tracker for AI startups and developers</title>"
+            "<p>We are founders building for developers.</p>")
+    assert not customers.lookalike_plan(site_of(html, "acme.dev")).audiences
+
+
+@pytest.mark.parametrize("text,want", [
+    ("find more like northwind-dental.com", ("northwind-dental.com", "")),
+    ("companies like acme.com in Dallas", ("acme.com", "Dallas")),
+    ("lookalikes of https://www.acme.com", ("acme.com", "")),
+    ("find 20 more customers like acme.com", ("acme.com", "")),
+    ("find customers for acme.com", None),
+    ("I like pizza", None),
+])
+def test_requests_that_mean_more_like_this(text, want):
+    assert cli_customers.like_request(text) == want
+
+
+def test_city_in_text():
+    assert customers.city_in_text("Yoga Classes & Events in Austin, TX") == "Austin"
+    assert customers.city_in_text("Based in San Antonio, Texas") == "San Antonio"
+    assert customers.city_in_text("Built for teams in every city") == ""
+
+
+def test_cli_lookalike_finds_and_saves_to_its_own_list(monkeypatch, capsys, tmp_path):
+    from openleads import cli
+    monkeypatch.setenv("OPENLEADS_HOME", str(tmp_path))
+    stub_site(monkeypatch, CLINIC)
+    seen = fake_leads(monkeypatch, {"dentists in Austin": [lead("ada@smile.com"),
+                                                           lead("me@northwind-dental.com")]})
+    assert cli.main(["lookalike", "northwind-dental.com", "--yes", "--json"], _tips=False) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["plan"]["kind"] == "lookalike"
+    assert [x["email"] for x in out["result"]["leads"]] == ["ada@smile.com"]
+    assert out["result"]["saved"]["list"] == "Like northwind-dental.com"
+    assert seen[0][0].startswith("dentists in Austin")
+
+
+def test_lookalike_write_needs_your_own_pitch(db, monkeypatch):
+    p = customers.lookalike_plan(site_of(CLINIC, "northwind-dental.com"))
+    fake_leads(monkeypatch, {"dentists in Austin": [lead("ada@smile.com")]})
+    customers.find(p, 5, db=db)
+    out = customers.draft(p, db)
+    assert not out["queued"] and "openleads setup" in out["message"]
+
+
+def test_saying_more_like_routes_to_lookalike(monkeypatch, capsys):
+    from openleads import cli
+    stub_site(monkeypatch, CLINIC)
+    assert cli.main(["find more like northwind-dental.com"], _tips=False) == 0
+    out = capsys.readouterr().out
+    assert "What it is" in out and "Like northwind-dental.com" in out
+
+
+def test_mcp_lookalikes(monkeypatch, tmp_path):
+    from openleads import mcp
+    from openleads.autopilot import scopes
+    monkeypatch.setenv("OPENLEADS_HOME", str(tmp_path))
+    stub_site(monkeypatch, CLINIC)
+    out = mcp.call_tool("find_lookalikes", {"site": "northwind-dental.com"})
+    assert out["plan"]["audiences"][0]["search"] == "dentists in Austin"
+    fake_leads(monkeypatch, {"dentists in Austin": [lead("ada@smile.com")]})
+    out = mcp.call_tool("find_lookalikes", {"site": "northwind-dental.com", "run": True})
+    assert out["saved"]["list"] == "Like northwind-dental.com"
+    assert scopes.capability("find_lookalikes") == "find"
+
+
+def test_not_your_average_studio_is_a_studio():
+    html = ("<title>Wild Heart Yoga | Yoga Classes in Austin, TX</title><meta name='description' content='Wild Heart Yoga "
+            "is a warm yoga studio in Austin offering classes.'><h2>Wild Heart isn\u2019t your "
+            "average yoga studio.</h2>")
+    p = customers.lookalike_plan(site_of(html, "wildheart.com"))
+    assert [a.search for a in p.audiences] == ["gyms in Austin"]
