@@ -1,0 +1,24 @@
+{
+  "name": "openleads",
+  "owner": {
+    "name": "Samyar Shafiee",
+    "url": "https://github.com/Samyrrrrrr990"
+  },
+  "metadata": {
+    "description": "OpenLeads for Claude Code: find who buys from you, with every email labeled by how it was found, and a sales pipeline your agent can work inside limits it can't argue with."
+  },
+  "plugins": [
+    {
+      "name": "openleads",
+      "source": "./plugins/openleads",
+      "description": "Find customers from your website, leads with labeled emails, buying signals and cold email drafts, all local and free. MCP server plus skills for prospecting, signals and reviewing drafts.",
+      "version": "5.25.0",
+      "author": { "name": "Samyar Shafiee" },
+      "homepage": "https://samyrrrrrr990.github.io/openleads/",
+      "repository": "https://github.com/Samyrrrrrr990/openleads",
+      "license": "AGPL-3.0-or-later",
+      "keywords": ["sales", "leads", "lead-generation", "cold-email", "prospecting", "crm", "mcp", "intent-data"],
+      "category": "productivity"
+    }
+  ]
+}

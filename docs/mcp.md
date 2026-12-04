@@ -17,13 +17,30 @@ from your machine to the same public sources the CLI uses.
 
 ## Set it up
 
-Install OpenLeads (`pip install openleads`, or `pipx install openleads`), then
-add it to your client.
+**Claude Code: the plugin.** The MCP server plus four skills (find customers from
+your website, prospect, a morning signals briefing, reviewing drafts) and two
+commands, `/openleads:customers` and `/openleads:today`:
 
-**Claude Code**
+```text
+/plugin marketplace add Samyrrrrrr990/openleads
+/plugin install openleads@openleads
+```
+
+**One click:** [Add to Cursor](https://cursor.com/en/install-mcp?name=openleads&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJvcGVubGVhZHMiLCJtY3AiXX0=) ·
+[Install in VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=openleads&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22openleads%22%2C%22mcp%22%5D%7D). Both run `uvx openleads mcp`, so they need
+[uv](https://docs.astral.sh/uv/); with OpenLeads installed, `openleads mcp` works the
+same.
+
+**Claude Code, the server only**
 
 ```bash
-claude mcp add openleads -- openleads mcp
+claude mcp add openleads -- uvx openleads mcp       # or: -- openleads mcp
+```
+
+**Codex CLI**
+
+```bash
+codex mcp add openleads -- uvx openleads mcp
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`~/.cursor/mcp.json`),
@@ -32,13 +49,14 @@ claude mcp add openleads -- openleads mcp
 ```json
 {
   "mcpServers": {
-    "openleads": { "command": "openleads", "args": ["mcp"] }
+    "openleads": { "command": "uvx", "args": ["openleads", "mcp"] }
   }
 }
 ```
 
-No Python on the PATH? Use the npm wrapper instead:
-`{"command": "npx", "args": ["-y", "openleads", "mcp"]}`.
+Installed it with pip or pipx? Use `{"command": "openleads", "args": ["mcp"]}` instead.
+Everything runs on your machine, and the workspace in `~/.openleads` is the same one
+the CLI and the app use.
 
 ## Tools
 

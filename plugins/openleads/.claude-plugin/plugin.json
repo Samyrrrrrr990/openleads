@@ -1,0 +1,10 @@
+{
+  "name": "openleads",
+  "version": "5.25.0",
+  "description": "Find customers from your website, leads with labeled emails, buying signals and cold email drafts, all local and free.",
+  "author": { "name": "Samyar Shafiee", "url": "https://github.com/Samyrrrrrr990" },
+  "homepage": "https://samyrrrrrr990.github.io/openleads/",
+  "repository": "https://github.com/Samyrrrrrr990/openleads",
+  "license": "AGPL-3.0-or-later",
+  "keywords": ["sales", "leads", "cold-email", "prospecting", "crm", "mcp"]
+}

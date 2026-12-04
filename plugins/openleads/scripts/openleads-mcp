@@ -1,0 +1,16 @@
+#!/bin/sh
+# Start the OpenLeads MCP server with whatever this machine already has:
+# an installed openleads (unless it's older than 5.24 and uvx can fetch a newer one),
+# else uv's uvx, else pipx. Nothing else is installed.
+if command -v openleads >/dev/null 2>&1; then
+  v=$(openleads --version 2>/dev/null | awk '{print $2}')
+  case "$v" in
+    [0-4].*|5.[0-9].*|5.1[0-9].*|5.2[0-3].*) old=1 ;;
+  esac
+  if [ -z "$old" ] || ! command -v uvx >/dev/null 2>&1; then exec openleads mcp "$@"; fi
+fi
+if command -v uvx >/dev/null 2>&1; then exec uvx openleads mcp "$@"; fi
+if command -v pipx >/dev/null 2>&1; then exec pipx run openleads mcp "$@"; fi
+echo "OpenLeads needs Python 3.8+. Install it with: pipx install 'openleads[all]'" >&2
+echo "(or install uv from https://docs.astral.sh/uv/ and restart Claude Code)" >&2
+exit 1

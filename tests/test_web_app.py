@@ -264,3 +264,39 @@ def test_mail_presets_carry_the_inbox_host(base):
     _, _, body = get(base, "/api/providers")
     presets = json.loads(body)["presets"]
     assert presets["gmail"]["imap"] == "imap.gmail.com"
+
+
+def test_customers_for_a_site_comes_back_as_buyers_with_quotes(base, monkeypatch):
+    from openleads import customers
+    from openleads.models import Lead
+    html = ("<title>ToothBook | Online booking for dental practices</title>"
+            "<p>Trusted by 2,000+ dental practices.</p>")
+    monkeypatch.setattr(customers, "read_site", lambda d, cache=None, timeout=10:
+                        customers.parse_site(d, {f"https://{d}": html}))
+    _, r = post(base, "/api/ask/plan", {"text": "find customers for toothbook.com"})
+    assert r["kind"] == "plan" and r["plan"]["kind"] == "customers" and not r["runnable"]
+    assert r["plan"]["buyers"][0]["who"] == "dentists"
+    assert r["plan"]["buyers"][0]["quote"] == "ToothBook | Online booking for dental practices"
+    assert any("Ask again with one" in n for n in r["plan"]["notes"])
+    _, r = post(base, "/api/ask/plan", {"text": "customers for toothbook.com in Austin"})
+    assert r["runnable"] and r["plan"]["steps"][0] == \
+        "Find 10 dentists in Austin, deliverable emails only"
+
+    def build(q, cache=None, db=None, on_progress=None, **kw):
+        on_progress("lead", None)
+        return [Lead(first_name="Ada", email="ada@smile.com", tier="safe")]
+    monkeypatch.setattr("openleads.engine.build_leads", build)
+    events = stream(base, "/api/ask/run", {"id": r["id"]})
+    assert events[0] == {"type": "phase", "message": "Looking for dentists in Austin"}
+    assert {"type": "lead"} in events
+    done = events[-1]
+    assert done["type"] == "done" and done["result"]["leads"] == 1
+    assert "Customers for toothbook.com" in done["answer"]
+
+
+def test_an_unreadable_site_is_answered_not_planned(base, monkeypatch):
+    from openleads import customers
+    monkeypatch.setattr(customers, "read_site", lambda d, cache=None, timeout=10:
+                        customers.Site(d, error="couldn't read"))
+    _, r = post(base, "/api/ask/plan", {"text": "blocked.com"})
+    assert r["kind"] == "answer" and "dentists in Austin" in r["answer"]

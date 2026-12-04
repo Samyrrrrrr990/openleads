@@ -129,6 +129,10 @@ def ask_plan(db, p):
         raise ValueError("type what you want first")
     if len(text) > 2000:
         raise ValueError("that request is too long")
+    from openleads import cli_customers
+    site = cli_customers.from_request(text)
+    if site:
+        return _customers_plan(text, *site)
     if ask.is_question(text):
         reply = ask.question(text, db)
         if reply:
@@ -150,6 +154,10 @@ def ask_run(db, p, emit):
     if plan is None:
         emit({"type": "error", "message": "That plan is gone. Ask again to get a fresh one."})
         return
+    from openleads import customers
+    if isinstance(plan, customers.CustomerPlan):
+        _customers_run(db, plan, emit)
+        return
     if plan.kind == "unsupported":
         emit({"type": "error", "message": f"Use: {plan.suggestion}"})
         return
@@ -160,6 +168,72 @@ def ask_run(db, p, emit):
     result = ask.run_plan(plan, live=False, db=db, emit=emit)
     emit({"type": "done", "result": result, "answer": ask.answer(result, web=True),
           "counts": _today_counts(db)})
+
+
+CUSTOMERS_PER_BUYER = 10
+
+
+def _customers_plan(text: str, domain: str, place: str) -> dict:
+    """"find customers for acme.com": read the site, show who buys it with quotes."""
+    from openleads import customers
+    from openleads.cache.store import Cache
+    cache = Cache()
+    try:
+        plan = customers.plan(domain, place=place, use_model=True, cache=cache)
+    finally:
+        cache.close()
+    if plan.error:
+        return {"kind": "answer", "answer": (
+            f"I couldn't read {domain}. Some sites block automated reads. Describe your "
+            "customer instead, like \"dentists in Austin\".")}
+    steps = [f"Find {CUSTOMERS_PER_BUYER} {a.search}, deliverable emails only"
+             for a in plan.runnable()]
+    if steps:
+        steps.append(f"Save them to the list \u201c{customers.list_name(plan.domain)}\u201d")
+    notes = list(plan.notes)
+    if any(a.needs_place for a in plan.audiences):
+        notes = [n for n in notes if not n.startswith("Local businesses need a place")]
+        notes.append(f"Local businesses need a place. Ask again with one: "
+                     f"\u201ccustomers for {domain} in Austin\u201d.")
+    shown = {"text": text, "kind": "customers", "steps": steps, "confirm": False,
+             "suggestion": "", "schedule": "", "by": plan.by, "needs_yes": False,
+             "product": plan.product, "notes": notes, "site": plan.domain,
+             "buyers": [{"who": a.who, "search": a.search, "quote": a.quote,
+                         "needs_place": a.needs_place} for a in plan.audiences]}
+    return {"kind": "plan", "id": _keep_plan(plan), "plan": shown,
+            "runnable": bool(plan.runnable())}
+
+
+def _customers_run(db, plan, emit) -> None:
+    from openleads import customers
+    from openleads.cache.store import Cache
+
+    def progress(kind, payload):
+        if kind == "audience":
+            emit({"type": "phase", "message": f"Looking for {payload.search}"})
+        elif kind == "phase":
+            emit({"type": "phase", "message": str(payload)})
+        elif kind == "lead":
+            emit({"type": "lead"})
+
+    cache = Cache()
+    try:
+        res = customers.find(plan, CUSTOMERS_PER_BUYER, cache=cache, db=db,
+                             on_progress=progress)
+    finally:
+        cache.close()
+    leads = res["leads"]
+    parts = [f"{n} {who}" for who, n in res["by_audience"].items() if n]
+    name = customers.list_name(plan.domain)
+    answer = (f"Found {len(leads)} {'person' if len(leads) == 1 else 'people'}: "
+              f"{', '.join(parts)}. They're in the list \u201c{name}\u201d." if leads else
+              "Nobody came back this time. Try another place, or describe your customer "
+              "in your own words.")
+    result = {"ok": bool(leads), "leads": len(leads),
+              "verified": sum(1 for x in leads if getattr(x, "tier", "") == "safe"),
+              "drafts_waiting": 0, "sent": 0, "workflow": "", "message": "",
+              "list": name if leads else ""}
+    emit({"type": "done", "result": result, "answer": answer, "counts": _today_counts(db)})
 
 
 @route(GET, "/api/today/line")

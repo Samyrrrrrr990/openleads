@@ -6,6 +6,29 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.25.0] - 2026-12-04
+
+**OpenLeads in your agent, and your website in the app.**
+
+- **A Claude Code plugin.** `/plugin marketplace add Samyrrrrrr990/openleads`, then
+  `/plugin install openleads@openleads`. It adds the MCP server and four skills Claude
+  uses on its own: `find-customers` (who should I sell to? from your website, with
+  quotes), `prospect` (leads with every email labeled), `morning-signals` (Today plus
+  hiring, launches, new sites and repos, each with its source) and
+  `cold-email-review` (checks drafts against what's known, sends only what you
+  approve). Plus `/openleads:customers yoursite.com` and `/openleads:today`. The
+  server starts with what your machine has: an installed `openleads`, else `uvx`,
+  else `pipx run`.
+- **One-click installs** for Cursor and VS Code, and `codex mcp add` for Codex, in
+  [the MCP guide](docs/mcp.md). They run `uvx openleads mcp`, so the newest version
+  is used without a separate install.
+- **Customers in the app.** Type "find customers for acme.com in Austin" (or just your
+  site) in Ask or Today: the plan shows who buys from you with the words on your site
+  that say so, and Find them saves everyone to "Customers for acme.com". A site that
+  can't be read gets an answer saying so, not an empty plan.
+- `AGENTS.md` for coding agents working on OpenLeads, and `llms.txt` on the website
+  for AI search.
+
 ## [5.24.0] - 2026-12-04
 
 **Start from your website.**

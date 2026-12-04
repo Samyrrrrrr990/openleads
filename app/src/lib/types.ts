@@ -60,15 +60,28 @@ export interface Briefing {
   counts: Counts;
 }
 
+export interface Buyer {
+  who: string;
+  search: string;
+  /** The words on the site that point to this buyer, copied exactly. */
+  quote: string;
+  needs_place: boolean;
+}
+
 export interface Plan {
   text: string;
-  kind: "find" | "workflow" | "unsupported";
+  kind: "find" | "workflow" | "unsupported" | "customers";
   steps: string[];
   confirm: boolean;
   suggestion: string;
   schedule: string;
   by: string;
   needs_yes: boolean;
+  /** "customers" plans: the site read, who buys from it, and anything to know. */
+  site?: string;
+  product?: string;
+  buyers?: Buyer[];
+  notes?: string[];
 }
 
 export type PlanReply =

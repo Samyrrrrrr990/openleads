@@ -1,0 +1,38 @@
+# OpenLeads
+
+> Open-source lead finder and cold email workspace that runs on your own machine. Give it your website and it says who buys from you (quoting your own page), or describe a customer ("dentists in Austin"); it finds the businesses and people in free public sources, labels every email found, pattern or guessed, watches your accounts for buying signals (hiring, Hacker News launches, new sites and repos, stack changes), and runs outreach with an approval queue and limits an AI agent can't override. No account, no API keys, AGPL-3.0.
+
+Install: `pipx install "openleads[all]"`. Python 3.8+, macOS, Linux, Windows.
+Source: https://github.com/Samyrrrrrr990/openleads · PyPI: https://pypi.org/project/openleads/
+
+## Start
+
+- [Quickstart](https://samyrrrrrr990.github.io/openleads/docs/quickstart.html): install, find leads, send a first campaign
+- [Start from your website](https://samyrrrrrr990.github.io/openleads/docs/customers.html): `openleads customers acme.com`, who buys from you with quotes from your site
+- [Today](https://samyrrrrrr990.github.io/openleads/docs/today.html): replies, approvals, tasks and signals
+- [Web app](https://samyrrrrrr990.github.io/openleads/docs/web.html): `openleads web`
+
+## Finding
+
+- [Finding leads](https://samyrrrrrr990.github.io/openleads/docs/finding.html): how one sentence is routed across OpenStreetMap, Y Combinator, Hacker News, GitHub, Hugging Face, OpenAlex, SEC EDGAR, Wikidata, the NPI registry and company sites
+- [Deliverability](https://samyrrrrrr990.github.io/openleads/docs/deliverability.html): the found / pattern / guessed labels and the safe / risky / bad tiers
+- [Signals](https://samyrrrrrr990.github.io/openleads/docs/signals.html): free intent data, each signal linked to its source
+
+## Agents
+
+- [MCP server](https://samyrrrrrr990.github.io/openleads/docs/mcp.html): tools for Claude, Cursor, Claude Code, Codex; Claude Code plugin with skills
+- [Autopilot](https://samyrrrrrr990.github.io/openleads/docs/autopilot.html): constitution.toml limits checked under every send, earned autonomy, a hash-chained ledger
+- [Your model](https://samyrrrrrr990.github.io/openleads/docs/ai.html): use a Claude or ChatGPT subscription, an API key, OpenRouter or Ollama
+
+## Outreach
+
+- [Sending and warm-up](https://samyrrrrrr990.github.io/openleads/docs/sending.html)
+- [Workflows](https://samyrrrrrr990.github.io/openleads/docs/workflows.html)
+- [outreach.txt](https://samyrrrrrr990.github.io/openleads/docs/outreach-txt.html): robots.txt for cold email
+- [Glass Box](https://samyrrrrrr990.github.io/openleads/docs/glass-box.html): receipts and real erasure
+
+## Optional
+
+- [Moving from Apollo](https://samyrrrrrr990.github.io/openleads/docs/from-apollo.html)
+- [Python API](https://samyrrrrrr990.github.io/openleads/docs/python-api.html)
+- [Architecture](https://samyrrrrrr990.github.io/openleads/docs/architecture.html)
