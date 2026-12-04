@@ -6,6 +6,14 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- **One trade means that trade.** `openleads find "HVAC companies in Austin"` searched
+  every trade at once and came back with cabinet makers and fence builders. Plumbers,
+  electricians, HVAC companies, roofers and landscapers now each search their own
+  OpenStreetMap tag; "contractors" still searches them all.
+- **`customers` names the trade.** A site with "Electrical Contractor Software" and
+  "HVAC Business Software" pages now plans electricians and HVAC companies, each with
+  its quote, instead of one generic "contractors".
+
 ## [5.25.1] - 2026-12-04
 
 - **A live demo of the app** at https://samyrrrrrr990.github.io/openleads/demo/: the real

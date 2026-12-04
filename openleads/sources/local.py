@@ -90,8 +90,15 @@ CATEGORY_TAGS: list[tuple[tuple[str, ...], list[tuple[str, str]]]] = [
      [("tourism", "hotel"), ("tourism", "motel"), ("tourism", "guest_house")]),
     (("dealership", "car dealer", "auto repair", "mechanic", "garage"),
      [("shop", "car"), ("shop", "car_repair"), ("craft", "car_repair")]),
-    (("plumber", "electrician", "contractor", "construction", "builder", "roofer",
-      "hvac", "handyman", "landscap"),
+    # One trade asked for by name searches that trade only: "HVAC companies" used to
+    # come back as cabinet makers and fence builders.
+    (("plumb",), [("craft", "plumber")]),
+    (("electrician", "electrical"), [("craft", "electrician")]),
+    (("hvac", "heating and air", "heating & air", "air condition", "heating and cooling"),
+     [("craft", "hvac"), ("craft", "heating_engineer")]),
+    (("roofer", "roofing"), [("craft", "roofer")]),
+    (("landscap", "lawn care", "lawncare", "gardener"), [("craft", "gardener")]),
+    (("contractor", "construction", "builder", "handyman", "trades"),
      [("craft", "plumber"), ("craft", "electrician"), ("craft", "carpenter"),
       ("office", "construction_company"), ("craft", "hvac"), ("craft", "roofer"),
       ("craft", "gardener")]),

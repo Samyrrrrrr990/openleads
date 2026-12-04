@@ -407,3 +407,31 @@ def test_brand_takes_the_name_out_of_a_long_title():
 def test_box_truncation_adds_no_escape_codes_to_plain_text():
     from openleads import ui
     assert "\033" not in ui._truncate_visible("x" * 80, 20)
+
+
+def test_a_named_trade_beats_contractors():
+    from openleads.customers import Site, rule_audiences
+    site = Site(domain="housecallpro.com", title="Home Services Business Management Software",
+                description="Housecall Pro is a top-rated software solution for home service "
+                            "businesses.",
+                headings=["Electrical Contractor Software", "HVAC Software"],
+                lines=["Electricians grow monthly revenue by an average of 38%.",
+                       "The HVAC software built for growing teams."])
+    who = [a.who for a in rule_audiences(site)]
+    assert "electricians" in who and "HVAC companies" in who
+    assert "contractors" not in who
+
+
+def test_home_services_alone_is_still_contractors():
+    from openleads.customers import Site, rule_audiences
+    site = Site(domain="x.com", description="Software built for home service businesses.")
+    assert [a.who for a in rule_audiences(site)] == ["contractors"]
+
+
+def test_one_trade_searches_that_trade_only():
+    from openleads.sources import local
+    assert local.category_selectors("HVAC companies") == [("craft", "hvac"),
+                                                          ("craft", "heating_engineer")]
+    assert local.category_selectors("plumbers") == [("craft", "plumber")]
+    assert local.category_selectors("electrical contractors") == [("craft", "electrician")]
+    assert ("office", "construction_company") in local.category_selectors("contractors")

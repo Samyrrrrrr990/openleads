@@ -252,9 +252,17 @@ AUDIENCES = (
     ("auto repair shops", "auto repair shops", True,
      (r"auto repair", r"auto shops?\b", r"body shops?\b", r"car dealer", r"dealerships?\b",
       r"mechanics?\b")),
+    # One trade, named with a cue ("Electrical Contractor Software"), beats "contractors".
+    ("HVAC companies", "HVAC companies", True,
+     (r"hvac\b", r"heating (?:and|&) (?:air|cooling)\b", r"air conditioning (?:compan|business|contractor)")),
+    ("plumbers", "plumbers", True, (r"plumbers?\b", r"plumbing (?:compan|business|contractor)")),
+    ("electricians", "electricians", True,
+     (r"electricians?\b", r"electrical (?:contractors?|compan|business)")),
+    ("roofers", "roofers", True, (r"roofers?\b", r"roofing (?:compan|business|contractor)")),
+    ("landscapers", "landscapers", True,
+     (r"landscapers?\b", r"landscaping (?:compan|business)", r"lawn ?care (?:compan|business)")),
     ("contractors", "contractors", True,
-     (r"contractors?\b", r"plumb", r"electricians?\b", r"roofers?\b", r"hvac\b",
-      r"home services?\b", r"trades ?(?:people|businesses)")),
+     (r"contractors?\b", r"home services?\b", r"trades ?(?:people|businesses)", r"the trades\b")),
     ("marketing agencies", "marketing agencies", True,
      (r"marketing agenc", r"digital agenc", r"creative agenc", r"agencies\b", r"web design")),
     ("consultants", "consulting firms", True, (r"consulting firms?\b", r"consultanc",
@@ -383,14 +391,21 @@ def _quote(line: str, limit: int = 160) -> str:
     return line if len(line) <= limit else line[:limit - 1].rsplit(" ", 1)[0] + "…"
 
 
+_TRADES = {"HVAC companies", "plumbers", "electricians", "roofers", "landscapers"}
+
+
 def rule_audiences(site: Site) -> list:
     picks = []
     taken: set = set()
-    for score, who, search, local, line in _score(site):
+    scored = _score(site)
+    trades = any(score >= MIN_SCORE and who in _TRADES for score, who, *_ in scored)
+    for score, who, search, local, line in scored:
         if score < MIN_SCORE or len(picks) >= MAX_AUDIENCES:
             continue
         if who == "startup founders" and taken & {"AI startup founders", "fintech founders"}:
             continue
+        if who == "contractors" and trades:
+            continue                                 # a named trade is the better search
         if who == "developers":
             lang = _language(site)
             if lang:
