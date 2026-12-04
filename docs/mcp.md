@@ -134,6 +134,23 @@ ask before such tools will ask you. See [Today](today.md).
 Read-only tools are annotated `readOnlyHint`, so clients that ask before running
 write tools will do so for the ones that change your data.
 
+### Prompts
+
+The server also offers four ready-made requests. Claude Desktop, Cursor, VS Code and
+other clients that support MCP prompts list them as slash commands or in a prompt
+picker, so starting is one click:
+
+| Prompt | Asks for | What it does |
+|---|---|---|
+| `find_customers` | `site`, optional `place` | Reads your site, shows each kind of buyer with the quote behind it, and runs only after you say yes. |
+| `more_like` | `site`, optional `place` | Says what kind of business a customer is and where, quoting its site, then finds more like it. |
+| `prospect` | `who` | Finds the people or businesses you describe and shows each email's evidence. |
+| `morning` | nothing | Replies to answer, drafts waiting, tasks due, and what changed at the companies you watch. |
+
+Each prompt only asks; the tools do the work, under the same scopes as everything
+else. Every prompt tells the model to label each email found, pattern or guessed and
+not to send anything you haven't approved.
+
 ### Limit what an agent may use
 
 Your constitution decides which kinds of tool an agent gets: `read`, `find`, `draft`,

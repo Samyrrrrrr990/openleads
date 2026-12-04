@@ -387,7 +387,8 @@ def handle(msg: dict) -> dict | None:
         version = asked if asked in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
         return ok({
             "protocolVersion": version,
-            "capabilities": {"tools": {"listChanged": False}},
+            "capabilities": {"tools": {"listChanged": False},
+                             "prompts": {"listChanged": False}},
             "serverInfo": {"name": "openleads", "version": __version__},
             "instructions": ("Use find_leads with a plain-English description of the "
                              "people or businesses wanted. Emails marked evidence="
@@ -404,6 +405,15 @@ def handle(msg: dict) -> dict | None:
         return ok({})
     if method == "tools/list":
         return ok({"tools": listed_tools()})
+    if method == "prompts/list":
+        from openleads import mcp_prompts
+        return ok({"prompts": mcp_prompts.listed()})
+    if method == "prompts/get":
+        from openleads import mcp_prompts
+        try:
+            return ok(mcp_prompts.get(str(params.get("name") or ""), params.get("arguments")))
+        except (KeyError, ValueError) as e:
+            return err(-32602, str(e).strip("'\""))
     if method == "tools/call":
         name = params.get("name", "")
         try:

@@ -67,3 +67,25 @@ def test_serve_loop_keeps_stdout_clean(monkeypatch):
     assert [ln.get("id") for ln in lines] == [1, None, 2]
     assert lines[1]["error"]["code"] == -32700
     assert "library chatter" not in out.getvalue()
+
+
+def test_prompts_are_offered_and_filled_in():
+    caps = _call("initialize", {"protocolVersion": "2025-06-18"})["result"]["capabilities"]
+    assert "prompts" in caps
+    prompts = _call("prompts/list")["result"]["prompts"]
+    names = [p["name"] for p in prompts]
+    assert names == ["find_customers", "more_like", "prospect", "morning"]
+    assert all("text" not in p for p in prompts)
+    r = _call("prompts/get", {"name": "find_customers",
+                              "arguments": {"site": "acme.com", "place": "Austin"}})["result"]
+    text = r["messages"][0]["content"]["text"]
+    assert "acme.com" in text and "Look in Austin." in text and "customers_for_site" in text
+    assert "approve_draft" in text
+    r = _call("prompts/get", {"name": "more_like", "arguments": {"site": "x.com"}})["result"]
+    assert "find_lookalikes" in r["messages"][0]["content"]["text"]
+    assert "Look in" not in r["messages"][0]["content"]["text"]
+
+
+def test_prompt_errors_are_invalid_params():
+    assert _call("prompts/get", {"name": "find_customers", "arguments": {}})["error"]["code"] == -32602
+    assert "unknown prompt" in _call("prompts/get", {"name": "nope"})["error"]["message"]
