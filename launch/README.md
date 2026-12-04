@@ -24,11 +24,14 @@ Done today:
       in Ask), 5.27.1 (`openleads customers-of competitor.com`, "who uses X" in Ask
       and the demo, MCP prompts, `/openleads:lookalike`). New GIF:
       `docs/assets/customers-of.gif` (`customers-of.tape`).
+- [x] 5.28.0: `customers-of linear.app --watch` turns a competitor's new logo, case
+      study or testimonial into a signal. A good third post: "know when your
+      competitor lands a customer".
 
 Waiting on you:
 - [ ] **Show HN**, text in `queue/2026-12-04.md` (replaces the 12-02 draft).
 - [ ] X and Bluesky posts in the same file, with `docs/assets/customers.gif`.
-- [ ] npm: publish the latest (5.27.1) by hand with your passkey.
+- [ ] npm: publish the latest (5.28.0) by hand with your passkey.
 - [ ] At 100 stars: awesome-claude-code's web form (by hand).
 - [ ] Claude plugin directory: submit at claude.ai/directory/manage, fields in
       `queue/2026-12-04.md`.
