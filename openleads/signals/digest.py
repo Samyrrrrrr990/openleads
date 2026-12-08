@@ -7,7 +7,7 @@ Microsoft Teams, ntfy, or anything that takes a webhook (Zapier, Make, n8n).
 
 The digest goes to ``notify_webhook``, the same address failed runs alert. Scheduled
 runs post one a day, at ``signals_digest_hour`` (8 by default) or the first run
-after it, and only when something new came in since the last one. Each line is a
+after it (one a week, on Monday, with ``signals_digest_every`` set to ``weekly``), and only when something new came in since the last one. Each line is a
 company, what changed, and the link it came from, so the digest is checkable from
 the chat without opening OpenLeads.
 """
@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import time
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from urllib.parse import urlparse
 
 from openleads import signals
@@ -129,11 +129,17 @@ def send(db, url: str = "", now: float | None = None, opener=None) -> dict:
             f"{'signal' if msg['count'] == 1 else 'signals'} to {_host(url) or 'the webhook'}."}
 
 
-def due(db, now: datetime, hour: int) -> bool:
-    """True once a day, at ``hour`` or the first run after it."""
-    if now.hour < hour:
+def due(db, now: datetime, hour: int, every: str = "daily") -> bool:
+    """True once a day (or, with ``every="weekly"``, once a week on Monday), at ``hour``
+    or the first run after it."""
+    if now.hour < hour and every != "weekly":
         return False
     last = float(db.kv_get(LAST, 0) or 0)
+    if every == "weekly":
+        slot = (now - timedelta(days=now.weekday())).replace(hour=hour, minute=0, second=0, microsecond=0)
+        if now < slot:                       # Monday before the hour: this week's slot is still ahead
+            slot -= timedelta(days=7)
+        return not last or last < slot.timestamp()
     if not last:
         return True
     return datetime.fromtimestamp(last).date() < now.date()
