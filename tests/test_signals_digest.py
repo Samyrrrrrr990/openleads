@@ -120,6 +120,19 @@ def test_it_is_due_once_a_day_from_the_hour(db):
     assert digest.due(db, datetime(2026, 12, 3, 8, 0), 8)
 
 
+def test_weekly_is_due_on_monday_from_the_hour_or_the_first_run_after(db):
+    monday = datetime(2026, 12, 7, 8, 0)                       # a Monday
+    assert datetime(2026, 12, 7).weekday() == 0
+    assert digest.due(db, monday, 8, "weekly")                 # never sent
+    db.kv_set(digest.LAST, monday.timestamp())
+    assert not digest.due(db, monday.replace(day=8, hour=9), 8, "weekly")
+    assert not digest.due(db, monday.replace(day=13, hour=23), 8, "weekly")   # Sunday
+    assert not digest.due(db, monday.replace(day=14, hour=7), 8, "weekly")    # next Monday, before the hour
+    assert digest.due(db, monday.replace(day=14), 8, "weekly")
+    assert digest.due(db, monday.replace(day=16, hour=10), 8, "weekly")       # missed Monday: first run after it
+    assert digest.due(db, monday.replace(day=8, hour=9), 8, "daily")
+
+
 def test_the_scheduler_posts_each_morning_and_can_be_turned_off(db, set_setting, monkeypatch):
     from openleads.automate import scheduler
     hook = Hook()
