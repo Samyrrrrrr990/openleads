@@ -262,6 +262,8 @@ Draft emails from any of them in Today, or: openleads signals draft <#>
 - It goes out at 8 in the morning, this computer's time, or with the first scheduled
   run after that (`openleads config set signals_digest_hour 7`), and only on a day
   with something new. A post that fails keeps the signals for the next one.
+- Prefer one post a week? `openleads config set signals_digest_every weekly` sends it on
+  Monday at `signals_digest_hour`, or with the first scheduled run after that.
 - In the app, People > Signals has the webhook box and a Send now button.
 - Off with `openleads config set signals_digest false`. The same webhook gets an alert
   when a scheduled run fails.
