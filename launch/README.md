@@ -3,6 +3,15 @@
 Everything needed to launch OpenLeads publicly. Nothing here is posted automatically:
 each post goes out from your own accounts, and you edit it first.
 
+## Status (2026-12-21)
+
+92 stars, 25 forks. 5.29.0: who you already know, a one-question first run, a shorter
+sidebar. Merged #46 (first PR from @devsoniclk) and Dependabot #42 to #45. Lists: osintrack
+is now the top referrer, awesome-osint#1296 is merged and MobinX added us (108b5e5);
+ronakganatra#103 was closed. npm is still 5.6.1.
+
+The next posts and the numbers behind them are in `queue/2026-12-21.md`.
+
 ## Status (2026-12-04)
 
 83 stars, 19 forks. Shipped 5.24.0 (`openleads customers yoursite.com`), 5.25.0 (Claude
