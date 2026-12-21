@@ -352,13 +352,14 @@ def news_step(db, now=None) -> dict | None:
 
 
 def digest_step(db, now=None) -> dict | None:
-    """Once a day from ``signals_digest_hour``, post new signals to ``notify_webhook``
+    """Once a day (or a week, ``signals_digest_every``) from ``signals_digest_hour``, post new signals to ``notify_webhook``
     (``signals_digest``). None when it isn't due, is off, or there's no webhook."""
     from openleads.signals import digest
     if not settings.get("signals_digest") or not settings.get("notify_webhook"):
         return None
     when = _as_datetime(now)
-    if not digest.due(db, when, int(settings.get("signals_digest_hour") or 0)):
+    every = settings.get("signals_digest_every") or "daily"
+    if not digest.due(db, when, int(settings.get("signals_digest_hour") or 0), every):
         return None
     out = digest.send(db, now=when.timestamp())
     return out if out["sent"] or out["count"] else None

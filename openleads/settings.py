@@ -123,6 +123,10 @@ SCHEMA: tuple[Setting, ...] = (
     Setting("signals_digest_hour", (), False, "int", 8,
             "discover", "The hour (0-23, this computer's time) the signals digest goes out, "
                         "or the first scheduled run after it."),
+    Setting("signals_digest_every", (), False, "str", "daily",
+            "discover", "How often the signals digest goes out: daily, or weekly (Monday, at "
+                        "signals_digest_hour or the first scheduled run after it).",
+            choices=("daily", "weekly")),
     Setting("commons_auto", (), False, "bool", True,
             "discover", "Refresh the Commons (open company email formats) once a week when a "
                         "search starts. It downloads the whole file, so it reveals nothing about "
