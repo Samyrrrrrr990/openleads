@@ -124,11 +124,10 @@ def cmd_know(args) -> int:
             return 1
         print(ui.c(f"\n  ◆ You know {len(people)} at {asked}", ui.WHITE, ui.BOLD))
         for k in people[:20]:
-            print(f"  {(k.name or k.email)[:26]:<26}  {known.how(k)}"
-                  + (ui.c(f"  {k.title}", ui.FAINT) if k.title else ""))
-            where = k.email or k.url
-            if where and where != k.name:
-                print(ui.c(f"  {'':<26}  {where}", ui.FAINT))
+            print(f"  {(k.name or k.email)[:26]:<26}  {known.how(k)}")
+            rest = ", ".join(x for x in (k.title, k.email or k.url) if x and x != k.name)
+            if rest:
+                print(ui.c(f"  {'':<26}  {rest}", ui.FAINT))
         if args.intro:
             _print_intro(db, people[0], asked)
         else:
@@ -164,7 +163,8 @@ def _sync(db, args, out) -> int:
             print(f"\n[!] {e}", file=sys.stderr)
             return 1
         n = known.store(db, "mail", people)
-        print(("\n" if ui_live(out) else "") + f"  {n:,} people you've traded email with.", file=out)
+        print(("\n" if ui_live(out) else "") + f"  {n:,} {'person' if n == 1 else 'people'} "
+              "you've traded email with.", file=out)
     for path in args.files:
         try:
             if path.lower().endswith((".mbox", "mbox")):
@@ -177,8 +177,10 @@ def _sync(db, args, out) -> int:
             print(f"[!] {e}", file=sys.stderr)
             return 1
         n = known.store(db, source, people)
-        what = {"mail": "people you've traded email with", "linkedin": "LinkedIn connections",
-                "contacts": "contacts"}[source]
+        what = {"mail": "person you've traded email with" if n == 1 else
+                "people you've traded email with",
+                "linkedin": "LinkedIn connection" + "s" * (n != 1),
+                "contacts": "contact" + "s" * (n != 1)}[source]
         print(f"  {n:,} {what} from {path}", file=out)
     return 0
 
@@ -194,7 +196,7 @@ def _show_all(db, known, out) -> int:
     rows = known.warm(db)
     s = known.summary(db)
     if not rows:
-        print(f"\n  {s['people']:,} people you know, none at a company you've saved yet.", file=out)
+        print(f"\n  {s['people']:,} {'person' if s['people'] == 1 else 'people'} you know, none at a company you've saved yet.", file=out)
         print(ui.c("  Next: openleads know acme.com   ·   openleads customers yoursite.com",
                    ui.FAINT), file=out)
         return 0

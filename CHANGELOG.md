@@ -6,6 +6,31 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [5.29.0] - 2026-12-21
+
+- **Who you already know.** `openleads know acme.com` checks for a warm introduction before
+  you email a stranger. It reads the From, To, Cc and Date lines of your own mailbox
+  (read-only, never subjects or messages), your LinkedIn `Connections.csv`, or your
+  contacts, and keeps the result on your computer. Someone counts only when mail went both
+  ways. `openleads know` lists every saved company where you know someone, `--intro` writes
+  a note asking who to talk to (never sent), and `--forget` deletes it all. It also shows
+  after a search, next to emails waiting for approval, on a person's page, under
+  **People, Who you know** in the app, and to agents as the MCP tool `who_do_i_know`.
+  [Docs](docs/known.md)
+- **The first run asks one question.** An empty workspace used to open on a page of zeros
+  and a request for your mailbox. Now the app and the terminal both ask "What's your
+  website?" and go straight to a plan.
+- **A shorter sidebar.** Sites, Workflows and Pipeline moved under More, which stays open
+  once you open it.
+- `openleads signals digest` can go out weekly: `openleads config set signals_digest_every
+  weekly` (Mondays, or the first run after). Thanks to @devsoniclk (#46).
+- Typing a website, "who uses linear.app" or "more like acme.com" in the `openleads` chat
+  now does what it does everywhere else. It used to be treated as a search.
+- Fixed: `openleads customers` looked for a software company's customers around its head
+  office (gyms in Missoula, for Mindbody). For software it now asks where to look.
+- After the first search that finds five or more people, the terminal asks once for a star
+  on GitHub. It never asks again, and never in scripts or CI.
+
 ## [5.28.0] - 2026-12-04
 
 - **Know when a competitor lands a customer.** `openleads customers-of linear.app

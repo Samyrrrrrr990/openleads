@@ -73,7 +73,7 @@ Ann,Free,https://www.linkedin.com/in/annf,,Self-employed,Coach,03 Jan 2020
 def test_linkedin_export_is_read_past_its_notes():
     source, people = known.parse_file("Connections.csv", LINKEDIN)
     assert source == "linkedin" and [k.name for k in people] == ["Priya Shah", "Tom Reed", "Ann Free"]
-    assert known.how(people[0]) == "LinkedIn connection since Feb 2021"
+    assert known.how(people[0]) == "LinkedIn connection since Feb 2021, listed at Acme, Inc."
     assert people[1].domain == "globex.com"
 
 
@@ -291,3 +291,16 @@ def test_first_run_asks_for_your_website(db, capsys, monkeypatch):
     lines = iter(["/quit"])
     chat.run()
     assert "What's your website?" not in capsys.readouterr().out
+
+
+def test_a_website_that_is_the_companys_name_matches_and_says_so(db):
+    known.store(db, "linkedin", known.parse_linkedin(LINKEDIN))
+    # Nothing saved about acme.com yet: the first thing anyone types.
+    got = known.at(db, "acme.com")
+    assert [k.name for k in got] == ["Priya Shah"]
+    assert "listed at Acme, Inc. (matched by name" in known.how(got[0])
+    assert [c["domain"] for c in known.among(db, [{"email": "a@acme.com"}])] == ["acme.com"]
+    # The exact name is a plain match, and near misses aren't matches at all.
+    assert not known.at(db, "acme.com", "Acme")[0].by_site_name
+    assert known.at(db, "acmerobotics.com") == [] and known.at(db, "acme-labs.com") == []
+    assert known.site_name("shop.acme.co.uk") == "acme" and known.site_name("localhost") == ""

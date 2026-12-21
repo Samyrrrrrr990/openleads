@@ -41,28 +41,26 @@ signals, and lets an AI agent send inside limits it can't talk its way past.
 ## Try it in 30 seconds
 
 ```bash
-pipx install "openleads[all]"            # or: pip install "openleads[all]"
-openleads customers yoursite.com         # who buys what you sell, and their emails
-openleads lookalike bestcustomer.com     # ten more like your best customer
-openleads customers-of competitor.com    # the customers they name: logos, case studies
-openleads find "dentists in Austin"      # ten leads, every email labeled
-openleads web --demo                     # the app, on an invented workspace
+pipx install "openleads[all]"     # or: pip install "openleads[all]"
+openleads yoursite.com            # who buys what you sell, and their emails
+openleads know acme.com           # who you already know there
+openleads web                     # the app (openleads web --demo for an invented workspace)
 ```
 
-Don't know who your customer is yet? Give it your website (the GIF above). It names who
-buys from you with the line on your site that says so, then finds them. With your Claude
-or ChatGPT subscription connected, the model reads the site instead, and any buyer whose
-quote isn't really on your page is thrown out. [Start from your website](./docs/customers.md)
+**Start from your website** (the GIF above). It names who buys from you with the line on
+your site that says so, then finds them. With your Claude or ChatGPT subscription
+connected, the model reads the site instead, and any buyer whose quote isn't really on
+your page is thrown out. [How it works](./docs/customers.md)
 
-Point it at a competitor instead and it lists the customers they name on their own
-site: the logo wall, the case studies, the testimonials. Each one says where it was
-found, and a website only when the page links to it or that site's own title says the
-name. `openleads customers-of linear.app` finds 23, with 22 websites, in a few
-seconds. [Who a competitor names](./docs/customers.md#who-a-competitor-names-as-customers)
+**Check who you already know before you email a stranger.** `openleads know` reads the
+From, To, Cc and Date lines of your own mailbox, or your LinkedIn export, and tells you
+where you have a warm way in. Other tools need your whole mailbox in their cloud for
+this. Here it never leaves your computer, and subjects and messages are never read.
+[Who you already know](./docs/known.md)
 
-<img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/customers-of.gif" alt="A terminal running openleads customers-of linear.app: a table of the customers Linear names on its own site, such as OpenAI, Vercel, Figma, Ramp and Boom, each with its website and the case study or logo it came from. 23 named, 22 with a website." width="100%" />
+<img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/app-known.webp" alt="The Who you know page in the OpenLeads app: saved companies where you already know someone, each with how you know them, such as 16 emails between you, last in Nov 2026, or a LinkedIn connection since Jan 2025, and an Ask for an intro button." width="100%" />
 
-<sub>Real output, recorded with <a href="./launch/customers-of.tape">launch/customers-of.tape</a>.</sub>
+<sub>The app on its invented demo workspace.</sub>
 
 Or just say what you want. OpenLeads shows the plan, and nothing runs until you say yes:
 
@@ -76,6 +74,24 @@ Plan
 
 Run it? [Y/n]
 ```
+
+<details>
+<summary><b>More ways to start: a customer you'd like ten more of, or a competitor</b></summary>
+
+`openleads lookalike bestcustomer.com` reads one of your customers' sites, says what kind
+of business it is and where, and finds more like it.
+
+`openleads customers-of competitor.com` lists the customers a company names on its own
+site: the logo wall, the case studies, the testimonials. Each one says where it was
+found, and a website only when the page links to it or that site's own title says the
+name. `openleads customers-of linear.app` finds 23, with 22 websites, in a few
+seconds. [Who a competitor names](./docs/customers.md#who-a-competitor-names-as-customers)
+
+<img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/customers-of.gif" alt="A terminal running openleads customers-of linear.app: a table of the customers Linear names on its own site, such as OpenAI, Vercel, Figma, Ramp and Boom, each with its website and the case study or logo it came from. 23 named, 22 with a website." width="100%" />
+
+<sub>Real output, recorded with <a href="./launch/customers-of.tape">launch/customers-of.tape</a>.</sub>
+
+</details>
 
 ## Why people use it
 
@@ -122,6 +138,7 @@ already pay for, or no model at all.
 | An email finder and verifier | `verify`: seven checks, most of which work without port 25 |
 | A sequencer with warm-up | sequences, an approval queue, and warm-up with seed inboxes and health gates |
 | Intent data | [signals](./docs/signals.md): hiring, new sites, new repos, Hacker News launches, stack changes and new places, each linked to its source |
+| A relationship map of your inbox | [`know`](./docs/known.md): who you already know at a company, worked out on your computer |
 | Workflow automation | workflows you describe in a sentence or wire on a canvas, with test runs that never send |
 | A CRM for outbound | people, companies, lists, tasks, a deal pipeline and ICP fit scoring |
 | An AI writer | your Claude or ChatGPT subscription, with a check that nothing in the email is invented |
@@ -306,7 +323,7 @@ print(leads.report.summary())      # which sources ran, what failed, why it stop
 [Python API](./docs/python-api.md). There's also a GitHub Action:
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.28.0
+- uses: Samyrrrrrr990/openleads@v5.29.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 
@@ -353,6 +370,7 @@ and why. [Architecture](./docs/architecture.md)
 openleads customers yoursite.com                       # who buys from you, then find them
 openleads lookalike bestcustomer.com                   # more like one customer, same city
 openleads customers-of competitor.com                  # the customers a company names, with sources
+openleads know acme.com                                # who you already know there (--intro: a note to them)
 openleads "find 30 rust devs in Berlin and email them"   # see the plan, run it on a yes
 openleads today                                        # what needs you
 openleads web                                          # the app (--demo: invented data)
@@ -438,7 +456,7 @@ work out the terms by email. [Details](./COMMERCIAL-LICENSE.md)
 The most useful contribution is a new source ([guide](./docs/sources.md)) or a new
 signal; the next is a query that `openleads bench` scores badly, with the fix. See
 [CONTRIBUTING.md](./CONTRIBUTING.md). Thanks to everyone who has sent a pull request,
-including @xmejl, @harrisonoconnorhover and @Shalinipks, and to
+including @xmejl, @harrisonoconnorhover, @Shalinipks and @devsoniclk, and to
 @gabrielaoimevbore-beep, whose PR started the pre-send hook.
 
 ## Thanks

@@ -19,7 +19,9 @@ The rules that keep it honest:
   wrote back. A newsletter you never answered and a cold email nobody answered are not
   people you know.
 * A LinkedIn row usually has a company name and no address, so it is matched by the
-  exact company name, and the answer says it came from LinkedIn.
+  exact company name, or by a website that is that name ("Stripe, Inc." and stripe.com).
+  The answer always repeats the company LinkedIn lists, and says when only the website's
+  name matched.
 * No-reply and shared addresses (``support@``), mailing lists, your own addresses, your
   colleagues, and anyone who unsubscribed or asked to be erased are left out.
 """
@@ -67,6 +69,7 @@ class Known:
     wrote: int = 0              # emails from you to them
     heard: int = 0              # emails from them to you
     last: float = 0.0           # the last email, or when you connected
+    by_site_name: bool = False  # matched only because the website is the company's name
 
     def to_dict(self) -> dict:
         out = asdict(self)
@@ -85,6 +88,15 @@ def company_key(name: str) -> str:
             break
         s = cut
     return "" if len(s) < 2 or s in _NOT_A_COMPANY else s
+
+
+def site_name(domain: str) -> str:
+    """"stripe.com" -> "stripe", "shop.acme.co.uk" -> "acme"."""
+    labels = (domain or "").lower().strip(".").split(".")
+    if len(labels) < 2:
+        return ""
+    second = labels[-2] in ("co", "com", "org", "net", "ac", "gov") and len(labels) > 2
+    return re.sub(r"[^a-z0-9]", "", labels[-3 if second else -2])
 
 
 def _domain(email: str) -> str:
@@ -116,9 +128,12 @@ def how(k: Known) -> str:
     if k.source == "mail":
         n = k.wrote + k.heard
         return f"{n} emails between you" + (f", last in {month(k.last)}" if k.last else "")
-    if k.source == "linkedin":
-        return "LinkedIn connection" + (f" since {month(k.last)}" if k.last else "")
-    return "in your contacts"
+    said = "LinkedIn connection" + (f" since {month(k.last)}" if k.last else "") \
+        if k.source == "linkedin" else "in your contacts"
+    if k.company:
+        said += f", listed at {k.company}"
+    return said + (" (matched by name, so check it's them)"
+                   if k.by_site_name else "")
 
 
 def strength(k: Known) -> tuple:
@@ -503,6 +518,7 @@ class Map:
     def __init__(self, db) -> None:
         self.by_domain: dict = {}
         self.by_company: dict = {}
+        self.by_compact: dict = {}
         self.size = 0
         for row in db.query(f"SELECT {', '.join(_COLS)} FROM known"):
             k = _load(row)
@@ -512,9 +528,12 @@ class Map:
                 self.by_domain.setdefault(".".join(labels[i:]), []).append(k)
             if row["company_key"]:
                 self.by_company.setdefault(row["company_key"], []).append(k)
+                compact = re.sub(r"[^a-z0-9]", "", row["company_key"])
+                self.by_compact.setdefault(compact, []).append(k)
 
     def at(self, domain: str = "", company: str = "") -> list:
-        """Who you know at a company: by its domain (and subdomains), or its exact name."""
+        """Who you know at a company: by its domain (and subdomains), its exact name, or a
+        website that is the name (marked ``by_site_name``)."""
         from openleads.emails.permute import is_free_provider
         domain = (domain or "").lower().strip()
         found = []
@@ -527,7 +546,15 @@ class Map:
             # card says: the address is newer than the card more often than not.
             found += [k for k in self.by_company.get(key, []) if (k.source, k.key) not in seen
                       and (not domain or not k.domain or k.domain == domain)]
-        return _merge([_load(asdict(k)) for k in found], one_company=True)
+        people = [_load(asdict(k)) for k in found]
+        name = "" if is_free_provider(domain) else site_name(domain)
+        if len(name) > 2:
+            seen = {(k.source, k.key) for k in found}
+            for k in self.by_compact.get(name, []):
+                if (k.source, k.key) not in seen and not k.domain:
+                    people.append(_load(asdict(k)))
+                    people[-1].by_site_name = True
+        return _merge(people, one_company=True)
 
 
 def at(db, domain: str = "", company: str = "") -> list:

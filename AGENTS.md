@@ -10,6 +10,7 @@ OpenLeads is a local-first lead finder and cold email workspace: a Python packag
 ```bash
 pip install -e ".[all]" pytest ruff
 pytest -q                                   # ~2,000 tests, about a minute, no network
+pytest -q -n 4                              # the same in ~20 seconds (pip install pytest-xdist)
 ruff check --select E9,F63,F7,F82 .         # what CI enforces
 python -m openleads --help
 ```
@@ -31,6 +32,7 @@ current folder. Use a scratch directory and a throwaway `OPENLEADS_HOME`.
 | `openleads/emails/` | email finding and verification (found / pattern / guessed) |
 | `openleads/customers.py` | start from a website: who buys it, with quotes; lookalikes of a customer |
 | `openleads/named.py` | `customers-of`: the customers a company names on its own site, each with its source |
+| `openleads/known.py` | `know`: who the user already knows, from mail headers and exports; never read subjects or bodies |
 | `openleads/signals/` | hiring, news, new sites, repos, stack changes |
 | `openleads/autopilot/` | constitution.toml limits, agent scopes, the hash-chained ledger |
 | `openleads/mcp.py`, `mcp_workspace.py` | the MCP server; scopes in `autopilot/scopes.py` |

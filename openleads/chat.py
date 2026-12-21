@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 import sys
 
-from openleads import __version__, intent, settings, ui, writers
+from openleads import __version__, intent, ui, writers
 from openleads.cache.store import Cache
 from openleads.config import openrouter_key
 from openleads.db import DB

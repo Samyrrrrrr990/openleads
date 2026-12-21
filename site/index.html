@@ -29,6 +29,7 @@
   <a class="brand" href="#top" aria-label="OpenLeads home"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
   <nav class="nav__links" aria-label="Primary">
     <a href="#customers">From your website</a>
+    <a href="#know">Who you know</a>
     <a href="#labels">How it labels</a>
     <a href="#benchmark">Benchmark</a>
     <a href="#signals">Signals</a>
@@ -56,7 +57,7 @@
       <button class="cmd" type="button" data-copy='pip install "openleads[all]"' aria-label='Copy the install command'>
         <span class="cmd__prompt" aria-hidden="true">$</span><code>pip install "openleads[all]"</code><span class="cmd__hint">Copy</span>
       </button>
-      <p class="install__alt"><a href="demo/"><strong>Try the app in your browser</strong></a>, no install. Or start from your site: <code>openleads customers yoursite.com</code>. <a href="docs/quickstart.html">Quickstart</a></p>
+      <p class="install__alt"><a href="demo/"><strong>Try the app in your browser</strong></a>, no install. Then start from your site: <code>openleads yoursite.com</code>. <a href="docs/quickstart.html">Quickstart</a></p>
     </div>
 
     <figure class="result" id="result" aria-label="Example search results">
@@ -100,6 +101,20 @@
   1. Find  10 gyms in Austin, deliverable emails only
   2. Save  them to the list "Customers for mindbodyonline.com"</pre>
       <p class="section__lead">Already have a customer you'd like ten more of? <code>openleads lookalike bestcustomer.com</code> reads their site, says what kind of business it is and where, and finds more like it. <code>openleads customers-of competitor.com</code> lists the customers a competitor names on its own site (logos, case studies, testimonials), each with the page it came from: <a href="demo/#/ask?q=who%20uses%20linear.app">see linear.app's</a>. All of it works from Claude Code too: <code>/plugin marketplace add Samyrrrrrr990/openleads</code>. <a href="docs/customers.html">Start from your website</a> or <a href="demo/">try the app in your browser</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="know">
+  <div class="container section__grid">
+    <h2>Check who you already know first.</h2>
+    <div class="section__body">
+      <p class="section__lead">A warm introduction beats a cold email. OpenLeads reads the From, To, Cc and Date lines of your own mailbox, or your LinkedIn export, and tells you where you already have a way in. Subjects and messages are never read, and none of it leaves your computer.</p>
+<pre class="code">$ openleads know heliopay.example
+<span class="c">You know 1 at heliopay.example</span>
+  Colin Mbeki    7 emails between you, last in Sep 2026
+                 <span class="c">Partnerships, colin@heliopay.example</span></pre>
+      <p class="section__lead">Someone counts only when mail went both ways, so newsletters and unanswered cold emails don't. It also shows next to every email waiting for your approval. (This one is from the invented demo workspace: <a href="demo/#/people/known">see it in the app</a>, or <a href="docs/known.html">read how it works</a>.)</p>
     </div>
   </div>
 </section>

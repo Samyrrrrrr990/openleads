@@ -15,6 +15,9 @@ registry and company websites) from the user's own machine.
   sales"). Add `save_to_list` when they want to keep the results.
 - **One person at one company:** `find_email` with `name` and `domain`.
 - **Is this address real?** `verify_email`.
+- **Before drafting to a stranger:** `who_do_i_know` with the company. If the user already
+  knows someone there, say who and how (use the tool's own words) and offer to ask for an
+  introduction instead.
 - **Before emailing a company:** `check_outreach_txt`. If the company published an
   outreach.txt saying no cold email, say so and don't draft one.
 

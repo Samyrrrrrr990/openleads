@@ -32,7 +32,7 @@ const STARTERS = [
     icon: MessageCircleQuestionIcon,
     title: "Ask about your workspace",
     note: "Answered from your own data.",
-    examples: ["Who replied this week and what do they want?", "Which deals have gone quiet?"],
+    examples: ["Who do I already know?", "Who replied this week and what do they want?"],
   },
 ];
 

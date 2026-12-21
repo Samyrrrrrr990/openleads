@@ -158,12 +158,13 @@ def seed(db, now: float | None = None, rng_seed: int = 7) -> dict:
 
     # Who you already know: a few people at companies in this workspace, all invented.
     from openleads import known
-    at = [COMPANIES[i] for i in (1, 3, 6, 9)]
+    at = [COMPANIES[i] for i in (1, 3, 6, 9, 7)]
     known.store(db, "mail", [
         known.Known(key=f"{n.split()[0].lower()}@{c[1]}", name=n, email=f"{n.split()[0].lower()}@{c[1]}",
                     domain=c[1], company=c[0], title=t, wrote=w, heard=h, last=now - ago * DAY)
         for c, n, t, w, h, ago in ((at[0], "Renata Osei", "Operations", 9, 7, 21),
-                                   (at[1], "Colin Mbeki", "Partnerships", 4, 3, 96))], now=now)
+                                   (at[1], "Colin Mbeki", "Partnerships", 4, 3, 96),
+                                   (at[4], "Ines Falk", "Customer Success", 5, 4, 40))], now=now)
     known.store(db, "linkedin", [
         known.Known(key=f"demo-{i}", source="linkedin", name=n, company=c[0], title=t,
                     last=now - ago * DAY)

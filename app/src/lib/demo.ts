@@ -27,6 +27,8 @@ interface Bundle {
   replays: Replay[];
   /** "who uses linear.app": a recorded answer per site. */
   named?: Record<string, unknown>;
+  /** "who do I already know": the recorded answer. */
+  known?: string;
 }
 
 let bundle: Promise<Bundle> | null = null;
@@ -65,9 +67,15 @@ export async function demoPost<T>(path: string, body: unknown): Promise<T> {
     const near = Object.keys(b.post).find((k) => k.split("\u0000")[0] === path);
     if (near) return copy(b.post[near]) as T;
   }
+  if (path === "/api/known/intro") {
+    const b = await load();
+    const key = path + "\u0000" + JSON.stringify(body ?? {});
+    if (key in b.post) return copy(b.post[key]) as T;
+  }
   if (path === "/api/ask/plan") {
     const text = String((body as { text?: string })?.text ?? "").trim();
     const b = await load();
+    if (b.known && /\b(?:i|we)\s+(?:already\s+)?know\b/i.test(text)) return { kind: "answer", answer: b.known } as T;
     const named = NAMED_RE.exec(text);
     if (named) {
       const site = (named[1] || named[2] || "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
