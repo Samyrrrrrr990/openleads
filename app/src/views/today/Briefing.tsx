@@ -146,6 +146,12 @@ export function DraftRow({ d, onChanged }: { d: Draft; onChanged: () => void }) 
             </a>
             <span className="truncate text-xs text-muted-foreground">{d.name ? d.organization || d.email : ""}</span>
             {/* A score is a number, not a status: it only takes a colour when it's a problem. */}
+            {d.known && (
+              <a className="shrink-0 text-xs font-medium text-primary-ink hover:underline" href={href("people", "known")} title={`${d.known.name}: ${d.known.how}. Ask for an intro first?`}>
+                You know {d.known.name}
+                {d.known.count > 1 ? ` and ${d.known.count - 1} more` : ""}
+              </a>
+            )}
             {d.quality < 60 && (
               <span className="ms-auto shrink-0 text-xs text-warning-foreground" title={`Draft score ${d.quality} out of 100`}>
                 Weak draft, worth a read

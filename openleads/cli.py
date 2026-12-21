@@ -200,6 +200,11 @@ def cmd_find(args) -> int:
     writers.write(leads, fmt=q.fmt, path=q.out)
     dest = q.out or writers.DEFAULT_PATHS.get(q.fmt, "stdout")
     say(ui.c(f"  ↳ wrote {len(leads)} leads → {dest}\n", ui.GREY))
+    if not quiet:
+        from openleads import cli_known, nudge
+        cli_known.after_search(leads, out=out)
+        if not to_stdout:
+            nudge.star_once(len(leads), out)
     return 0
 
 
@@ -1034,7 +1039,7 @@ QUICK_START = (
     ("openleads", "chat: just type what you want"),
 )
 COMMAND_GROUPS = (
-    ("Find", ("customers", "lookalike", "customers-of", "find", "company", "verify", "enrich", "sources",
+    ("Find", ("customers", "lookalike", "customers-of", "know", "find", "company", "verify", "enrich", "sources",
               "commons", "signals")),
     ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt", "receipt", "erase",
                   "optout")),
@@ -1074,7 +1079,7 @@ class _Registrar:
 # 5.3: about ten commands up front. Everything else still works, listed under
 # `openleads help all`, and points at its new home the first time you use it.
 VISIBLE = (("Start", ("today", "web")),
-           ("Find", ("customers", "find", "verify", "signals")),
+           ("Find", ("customers", "find", "know", "verify", "signals")),
            ("Reach out", ("write", "send")),
            ("Work", ("people", "workflow")),
            ("Setup", ("setup", "mcp")))
@@ -1092,7 +1097,8 @@ SIBLINGS = {"lookalike", "customers-of"}
 HOME_OF = {old: new for new, olds in RELATED.items() for old in olds if old not in SIBLINGS}
 HOME_OF.update({"assistant": '"..."', "chat": '"..."'})
 SHORT_START = (
-    ("openleads customers yoursite.com", "who buys what you sell, and their emails"),
+    ("openleads yoursite.com", "who buys what you sell, and their emails"),
+    ("openleads know acme.com", "who you already know there, before you email a stranger"),
     ('openleads "find 30 rust devs in Berlin and email them"', "say it; see the plan; run it"),
     ("openleads today", "replies, emails to approve, tasks"),
     ('openleads find "dentists in Austin" -o leads.csv', "people + verified emails"),
@@ -1211,9 +1217,10 @@ def build_parser() -> argparse.ArgumentParser:
     cli_glassbox.add_parser(sub)
     from openleads import cli_commons
     cli_commons.add_parser(sub)
-    from openleads import cli_customers, cli_named, cli_signals
+    from openleads import cli_customers, cli_known, cli_named, cli_signals
     cli_customers.add_parser(sub)
     cli_named.add_parser(sub)
+    cli_known.add_parser(sub)
     cli_signals.add_parser(sub)
     from openleads import cli_autopilot
     cli_autopilot.add_parser(sub)

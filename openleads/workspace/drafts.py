@@ -85,12 +85,20 @@ def waiting(db, limit: int = 50) -> list:
     rows = db.query("SELECT * FROM drafts WHERE status='waiting' ORDER BY created ASC, id ASC "
                     "LIMIT ?", (int(limit),))
     out = [_row(r) for r in rows]
+    from openleads import known
+    warm = known.Map(db) if out else None
     # Who each draft is for, so the queue can show a person and not just an address.
     for d in out:
         who = db.query_one("SELECT name, organization FROM leads WHERE email=?",
                            (d.get("email") or "",)) or {}
         d["name"] = who.get("name") or ""
         d["organization"] = who.get("organization") or ""
+        # Someone you know there already: worth a look before a stranger hears from you.
+        email = (d.get("email") or "").lower()
+        there = [k for k in warm.at(email.rpartition("@")[2], d["organization"])
+                 if k.email != email] if warm.size else []
+        d["known"] = {"name": there[0].name or there[0].email, "how": known.how(there[0]),
+                      "count": len(there)} if there else None
         d["footer"] = footer_for(db, d.get("email") or "").strip()
     return out
 

@@ -23,6 +23,18 @@ export interface Draft {
   name?: string;
   organization?: string;
   footer?: string;
+  /** Someone you already know at that company. */
+  known?: { name: string; how: string; count: number } | null;
+}
+
+export interface KnownPerson {
+  source: string;
+  name: string;
+  email: string;
+  company: string;
+  title: string;
+  url: string;
+  how: string;
 }
 
 export interface Task {

@@ -156,6 +156,21 @@ def seed(db, now: float | None = None, rng_seed: int = 7) -> dict:
                         "tier": "risky", "score": 52, "evidence": "guessed", "source": "import",
                         "phone": f"+1512555{3000 + i:04d}"})
 
+    # Who you already know: a few people at companies in this workspace, all invented.
+    from openleads import known
+    at = [COMPANIES[i] for i in (1, 3, 6, 9)]
+    known.store(db, "mail", [
+        known.Known(key=f"{n.split()[0].lower()}@{c[1]}", name=n, email=f"{n.split()[0].lower()}@{c[1]}",
+                    domain=c[1], company=c[0], title=t, wrote=w, heard=h, last=now - ago * DAY)
+        for c, n, t, w, h, ago in ((at[0], "Renata Osei", "Operations", 9, 7, 21),
+                                   (at[1], "Colin Mbeki", "Partnerships", 4, 3, 96))], now=now)
+    known.store(db, "linkedin", [
+        known.Known(key=f"demo-{i}", source="linkedin", name=n, company=c[0], title=t,
+                    last=now - ago * DAY)
+        for i, (c, n, t, ago) in enumerate(((at[0], "Jonah Pike", "Head of Growth", 700),
+                                            (at[2], "Mirela Costa", "Director", 1200),
+                                            (at[3], "Theo Lindqvist", "Manager", 400)))], now=now)
+
     # Company profiles (tech stack, phone) as if fetched from their homepages.
     from openleads.workspace import companies
     for ci, (name, domain, industry, emp, city, state, country, tech, _src) in enumerate(COMPANIES):

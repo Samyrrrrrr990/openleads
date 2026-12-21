@@ -35,6 +35,7 @@ TOOLS = {
     "contact_receipt": "read", "search_companies": "read", "get_company": "read",
     "list_tasks": "read", "pipeline": "read", "list_sequences": "read",
     "workspace_stats": "read", "list_workflows": "read", "today": "read",
+    "who_do_i_know": "read",
     # find
     "find_leads": "find", "find_email": "find", "verify_email": "find",
     "customers_for_site": "find",

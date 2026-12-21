@@ -21,7 +21,6 @@ from openleads import __version__, intent, settings, ui, writers
 from openleads.cache.store import Cache
 from openleads.config import openrouter_key
 from openleads.db import DB
-from openleads.emails import netcheck
 from openleads.engine import build_leads
 from openleads.models import Query
 from openleads.sources import get_source, list_sources
@@ -415,14 +414,6 @@ def _run_search(text: str, sess: Session, console):
 # --------------------------------------------------------------------------- #
 # Entry point                                                                 #
 # --------------------------------------------------------------------------- #
-def _status_items() -> list:
-    """The state strip shown under the welcome (source/mailbox/port-25/LLM/AI)."""
-    mailbox = settings.get("smtp_user") or "not set"
-    port25 = "open" if netcheck.port25_open() else "blocked (engine compensates)"
-    ai = "OpenRouter" if openrouter_key() else "rules only"
-    return [("brain", ai), ("mailbox", mailbox), ("port 25", port25)]
-
-
 def _today_line(db) -> str:
     """One line about what's waiting, or "" when nothing is."""
     try:
@@ -438,19 +429,31 @@ def _today_line(db) -> str:
 
 
 def _intro(console):
-    tui = "rich" if _HAS_RICH else "plain"
     body = [
-        ui.c("OpenLeads", ui.WHITE, ui.BOLD) + ui.c(f"  v{__version__}", ui.RED, ui.BOLD)
-        + ui.c("   the free Apollo", ui.FAINT),
-        ui.c("one box · federated search · find people · verify · write · send — local, $0", ui.GREY),
-        "",
-        ui.c("Type a request, or ", ui.GREY) + ui.kbd("/help") + ui.c(" for commands.", ui.GREY),
+        ui.c("OpenLeads", ui.WHITE, ui.BOLD) + ui.c(f"  v{__version__}", ui.FAINT),
+        ui.c("Say who you want, or give it your website.", ui.GREY),
+        ui.c("You see the plan before anything runs.", ui.GREY),
     ]
     print(ui.box(body, title="✦ welcome", width=64))
-    print(ui.status_line(_status_items() + [("ui", tui)]))
-    print(ui.c("  e.g. ", ui.FAINT) + ui.c("“send 30 emails to fintech founders for my SaaS at 9am”",
-                                            ui.GREY))
-    print()
+
+
+def _is_new(db) -> bool:
+    try:
+        return not db.scalar("SELECT 1 FROM leads LIMIT 1", default=0)
+    except Exception:  # noqa: BLE001 (the welcome must never stop chat from starting)
+        return False
+
+
+def _about_a_site(text: str) -> bool:
+    """A website, "more like acme.com", "who uses acme.com", "who do I know at acme.com":
+    the same answers `openleads "..."` gives. True when it was one of those."""
+    from openleads import cli_ask, cli_customers, cli_known, cli_named
+    if not any(read(text) is not None for read in (
+            cli_known.know_request, cli_named.named_request, cli_customers.like_request,
+            cli_customers.from_request)):
+        return False
+    cli_ask.cmd_ask([text])
+    return True
 
 
 def run() -> int:
@@ -460,6 +463,13 @@ def run() -> int:
     line = _today_line(session.db)
     if line:
         print(ui.c("  Today: ", ui.BOLD) + line + "\n")
+    if _is_new(session.db):
+        print(ui.c("  What's your website?", ui.BOLD) + " I'll read it and say who buys from you.")
+        print(ui.c("  No site? Describe who you want instead, like: dentists in Austin", ui.FAINT))
+    else:
+        print(ui.c("  Try: dentists in Austin  ·  acme.com  ·  who do I know at acme.com  ·  /help",
+                   ui.FAINT))
+    print()
 
     # Use prompt_toolkit only on a real terminal; pipes/CI fall back to input().
     use_ptk = _HAS_PTK and sys.stdin.isatty()
@@ -482,6 +492,8 @@ def run() -> int:
                     break
                 continue
             if _maybe_refine(text, session, console):
+                continue
+            if _about_a_site(text):
                 continue
             from openleads import ask
             reply = ask.question(text, session.db)

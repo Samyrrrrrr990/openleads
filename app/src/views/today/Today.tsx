@@ -19,6 +19,7 @@ import type { Briefing as BriefingData } from "~/lib/types";
 import { useApi } from "~/lib/use-api";
 
 import { HeadsUpList, Queue } from "./Briefing";
+import { FirstRun } from "./FirstRun";
 import { Signals } from "./Signals";
 import { onRan } from "./useAsk";
 
@@ -123,6 +124,18 @@ export function Today() {
     }
     setSwitching(false);
   };
+
+  // Nobody saved and nothing waiting: ask one question instead of showing zeros.
+  const fresh = !!h && !!b && h.contacts.total === 0 && b.counts.replies + b.counts.drafts + b.counts.tasks === 0;
+  if (fresh)
+    return (
+      <>
+        <PageHeader section={sectionOf("today")} />
+        <Body>
+          <FirstRun />
+        </Body>
+      </>
+    );
 
   const glance = h && (
 <Panel

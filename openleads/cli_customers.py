@@ -224,7 +224,7 @@ def _cmd(args, make_plan) -> int:
 
 
 def _run(plan, args, cache, out) -> int:
-    from openleads import customers, writers
+    from openleads import cli_known, customers, nudge, writers
     from openleads.db import DB
     db = DB()
     shown = {"n": 0, "who": ""}
@@ -272,6 +272,8 @@ def _run(plan, args, cache, out) -> int:
     if drafted:
         print(f"  {drafted['message']}", file=out)
     name = customers.plan_list(plan)
+    cli_known.after_search(leads, out=out)
     print(ui.c(f"\n  Next: openleads people --list \"{name}\"  ·  openleads web", ui.FAINT),
           file=out)
+    nudge.star_once(len(leads), out)
     return 0

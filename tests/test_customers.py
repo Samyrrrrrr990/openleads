@@ -350,7 +350,8 @@ def test_saying_it_routes_to_customers(monkeypatch, capsys):
 
 def test_customers_is_in_the_short_help():
     from openleads import cli
-    assert "openleads customers yoursite.com" in cli.build_parser().epilog
+    epilog = cli.build_parser().epilog
+    assert "openleads yoursite.com" in epilog and "\n  customers " in epilog
 
 
 # --- MCP ------------------------------------------------------------------------- #
@@ -546,3 +547,18 @@ def test_lookalike_asks_for_one_more_so_the_customer_itself_costs_nothing(db, mo
         lead("me@northwind-dental.com"), lead("a@one.com"), lead("b@two.com")]})
     res = customers.find(p, 2, db=db)
     assert seen[0][2] == 3 and [x.email for x in res["leads"]] == ["a@one.com", "b@two.com"]
+
+
+def test_a_software_companys_office_isnt_where_its_customers_are():
+    page = """<html><head><title>GymDesk | Gym management software</title>
+    <meta name="description" content="The all-in-one platform built for gyms.">
+    <script type="application/ld+json">{"@type":"Organization","name":"GymDesk","address":
+    {"@type":"PostalAddress","addressLocality":"Missoula","addressRegion":"MT"}}</script></head>
+    <body><h1>Run your gym</h1><p>Everything your gym needs in one place.</p></body></html>"""
+    p = customers.plan_from_site(site_of(page, "gymdesk.com"), use_model=False)
+    assert p.audiences and p.audiences[0].needs_place and "Missoula" not in " ".join(p.notes)
+    # A local agency does sell near home.
+    agency = page.replace("Gym management software", "Marketing agency for gyms").replace(
+        "The all-in-one platform built for gyms.", "Marketing built for gyms.")
+    p = customers.plan_from_site(site_of(agency, "gymads.com"), use_model=False)
+    assert p.place == "Missoula"

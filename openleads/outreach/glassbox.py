@@ -229,6 +229,7 @@ def erase(db, email: str, reason: str = "erased at their request") -> dict:
         ("drafts", "DELETE FROM drafts WHERE email=?"),
         ("sequences", "DELETE FROM enrollments WHERE email=?"),
         ("emails", "DELETE FROM touches WHERE email=?"),
+        ("known", "DELETE FROM known WHERE email=?"),
         ("deals", "UPDATE deals SET contact='' WHERE contact=?"),
         ("suppression", "DELETE FROM suppression WHERE email=?"),
     )

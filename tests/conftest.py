@@ -33,7 +33,11 @@ def _no_live_http(monkeypatch):
     monkeypatch.setattr("openleads.commons._fetch", refuse)
     # Overpass mirror state is per process: start every test with closed breakers
     # and never really pause between mirror rounds.
+    from openleads import sources
     from openleads.sources import local
+    # Tests add fake sources with get_registry(reload=True)["fake"] = ...; put the real
+    # registry back, or whichever test lists sources next (/api/state) breaks on it.
+    monkeypatch.setattr(sources, "_registry", sources.get_registry())
     local.BREAKER.reset()
     monkeypatch.setattr(local, "_sleep", lambda s: None)
     # What's installed on the machine running the tests (a claude or codex CLI, an

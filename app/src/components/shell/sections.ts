@@ -25,6 +25,8 @@ export interface Section {
   /** Keyboard: "g" then this letter. */
   jump: string;
   pages: Page[];
+  /** Under "More" in the sidebar: worth having, not where a day starts. */
+  more?: boolean;
 }
 
 // The sections (5.6 added Sites: demo websites built in Studio). Everything the old sidebar had lives under one of them.
@@ -40,6 +42,7 @@ export const SECTIONS: Section[] = [
       { key: "people", label: "People" },
       { key: "companies", label: "Companies" },
       { key: "lists", label: "Lists" },
+      { key: "known", label: "Who you know" },
       { key: "signals", label: "Signals" },
       { key: "find", label: "Find people", classic: "prospect" },
       { key: "import", label: "Import & enrich", classic: "import" },
@@ -59,13 +62,14 @@ export const SECTIONS: Section[] = [
       { key: "compose", label: "Compose & send", classic: "compose" },
     ],
   },
-  { key: "sites", label: "Sites", icon: GlobeIcon, jump: "b", pages: [] },
-  { key: "workflows", label: "Workflows", icon: WorkflowIcon, jump: "w", pages: [] },
+  { key: "sites", label: "Sites", icon: GlobeIcon, jump: "b", pages: [], more: true },
+  { key: "workflows", label: "Workflows", icon: WorkflowIcon, jump: "w", pages: [], more: true },
   {
     key: "pipeline",
     label: "Pipeline",
     icon: KanbanSquareIcon,
     jump: "d",
+    more: true,
     pages: [
       { key: "deals", label: "Deals" },
       { key: "tasks", label: "Tasks" },

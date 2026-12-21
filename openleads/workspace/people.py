@@ -345,8 +345,11 @@ def detail(db, email: str) -> dict | None:
         account["people"] = db.scalar("SELECT COUNT(*) FROM leads WHERE domain=?",
                                       (row["domain"],), default=0)
         outreach = _outreach(db, email, account.pop("outreach", "") or "")
+    from openleads import known
     return {
         "contact": row,
+        "known": [k.to_dict() for k in known.at(db, row["domain"] or "",
+                                                row.get("organization") or "")[:5]],
         "outreach": outreach,
         "reasons": data.get("reasons") or [],
         "signals": data.get("signals") or {},

@@ -16,6 +16,7 @@ import { Approvals, Sequences, Templates } from "~/views/outreach/Outreach";
 import { Warmup } from "~/views/outreach/Warmup";
 import { Sites } from "~/views/sites/Sites";
 import { Companies } from "~/views/people/Companies";
+import { KnownPage } from "~/views/people/Known";
 import { Lists } from "~/views/people/Lists";
 import { People } from "~/views/people/People";
 import { SignalsPage } from "~/views/people/Signals";
@@ -51,6 +52,8 @@ function Screen() {
       return <Companies />;
     case "people/lists":
       return <Lists open={arg} person={route.rest[2]} />;
+    case "people/known":
+      return <KnownPage />;
     case "people/signals":
       return <SignalsPage kind={arg} />;
     case "outreach/approvals":

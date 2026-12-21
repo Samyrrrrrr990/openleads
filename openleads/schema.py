@@ -445,3 +445,19 @@ def _m10_ledger(conn):
             detail_hash TEXT NOT NULL, prev TEXT NOT NULL, hash TEXT NOT NULL
         );
     """)
+
+
+@register(11, "who you already know: one row per person per source")
+def _m11_known(conn):
+    conn.executescript("""
+        CREATE TABLE IF NOT EXISTS known (
+            source TEXT NOT NULL, key TEXT NOT NULL, name TEXT DEFAULT '',
+            email TEXT DEFAULT '', domain TEXT DEFAULT '', company TEXT DEFAULT '',
+            company_key TEXT DEFAULT '', title TEXT DEFAULT '', url TEXT DEFAULT '',
+            wrote INTEGER NOT NULL DEFAULT 0, heard INTEGER NOT NULL DEFAULT 0,
+            last REAL NOT NULL DEFAULT 0, PRIMARY KEY (source, key)
+        );
+        CREATE INDEX IF NOT EXISTS idx_known_domain ON known (domain);
+        CREATE INDEX IF NOT EXISTS idx_known_company ON known (company_key);
+        CREATE INDEX IF NOT EXISTS idx_known_email ON known (email);
+    """)

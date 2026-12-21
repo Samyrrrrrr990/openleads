@@ -561,13 +561,25 @@ def _placed(auds: list, place: str) -> list:
     return auds
 
 
+_SOFTWARE_RE = re.compile(r"\b(?:software|saas|platform|crm|api|sdk|all-in-one|"
+                          r"(?:web|mobile|desktop|booking|scheduling)\s+app)\b", re.I)
+
+
+def sells_anywhere(site: Site) -> bool:
+    """True for software and platforms: the address on the site is an office, and says
+    nothing about where its customers are. (An agency or a shop does sell near home.)"""
+    return site.industry == "Software" or bool(
+        _SOFTWARE_RE.search(" ".join([site.title, site.description, *site.headings[:3]])))
+
+
 def plan_from_site(site: Site, place: str = "", use_model: bool = True) -> CustomerPlan:
     """Who buys from ``site``, as searches. Never runs anything."""
     plan = CustomerPlan(domain=site.domain, name=site.name, pages=list(site.pages))
     if site.error:
         plan.error = site.error
         return plan
-    place = " ".join((place or "").split()) or site.city
+    home = "" if sells_anywhere(site) else site.city
+    place = " ".join((place or "").split()) or home
     plan.place = place
     read = _model_read(site) if use_model else None
     if read and read[2]:
@@ -585,8 +597,8 @@ def plan_from_site(site: Site, place: str = "", use_model: bool = True) -> Custo
         plan.audiences = rule_audiences(site)
     plan.pitch = plan.pitch or _pitch(site)
     _placed(plan.audiences, place)
-    if site.city and place == site.city and any(a.local for a in plan.audiences):
-        plan.notes.insert(0, f"Searching near {site.city}, the city on your site. "
+    if home and place == home and any(a.local for a in plan.audiences):
+        plan.notes.insert(0, f"Searching near {home}, the city on your site. "
                              "Use --in to pick another place.")
     if not plan.audiences:
         plan.notes.append("Your site doesn't say who it's for in words the rules know. "

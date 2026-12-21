@@ -12,6 +12,7 @@ Tools:
 * ``customers_for_site`` — a website → who buys from it (with quotes), and optionally them
 * ``find_lookalikes`` — a customer's website → more businesses like it
 * ``named_customers`` — a company's website → the customers it names there, with sources
+* ``who_do_i_know`` — a company → the people you already know there, for a warm intro
 * ``find_email``   — a name + company domain → the most likely address, with evidence
 * ``verify_email`` — check one address: safe / risky / bad, and why
 * ``list_sources`` — what OpenLeads can search
@@ -153,6 +154,24 @@ TOOLS = [
             "required": ["site"],
         },
         "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True},
+    },
+    {
+        "name": "who_do_i_know",
+        "description": (
+            "People the user already knows at a company, from their own mailbox headers, "
+            "LinkedIn export or contacts (kept on their computer). Check this before "
+            "drafting a cold email: a warm introduction is better. Each person says how "
+            "they're known ('12 emails between you, last in Mar 2026'). Without a company it "
+            "lists every saved company where the user knows someone. Repeat only what 'how' "
+            "says; never describe the relationship beyond it. Searches nothing, sends nothing."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "company": {"type": "string",
+                            "description": "A website ('acme.com') or exact company name."},
+            },
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
     },
     {
         "name": "find_email",
@@ -385,6 +404,19 @@ def _call_tool(name: str, args: dict) -> dict:
                 out["hint"] = ("It names no customers that can be read: logos drawn without "
                                "a name can't be. Try its /customers page in a browser.")
             return out
+        if name == "who_do_i_know":
+            from openleads import cli_known, known
+            asked = str(args.get("company") or "").strip()
+            have = known.summary(db)
+            if not have["people"]:
+                return {"people": [], "hint": "Nothing imported yet. The user can run `openleads "
+                        "know --mail` or `openleads know --import Connections.csv`."}
+            if asked:
+                return {"company": asked,
+                        "people": [k.to_dict() for k in cli_known._lookup(db, asked)[:25]]}
+            return {"companies": [{"domain": c["domain"], "name": c["name"],
+                                   "people": [k.to_dict() for k in c["people"][:3]]}
+                                  for c in known.warm(db, limit=50)]}
         if name == "find_email":
             from openleads.emails.resolve import find_email
             nm, dom = str(args.get("name") or ""), str(args.get("domain") or "")

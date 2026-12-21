@@ -11,7 +11,7 @@ import { ago, due, safeUrl } from "~/lib/format";
 import { useMeta } from "~/lib/meta";
 import { classic, href } from "~/lib/router";
 import { fail, toast } from "~/lib/toast";
-import type { Activity, Person, Task } from "~/lib/types";
+import type { Activity, KnownPerson, Person, Task } from "~/lib/types";
 import { useApi } from "~/lib/use-api";
 import { cn } from "~/lib/utils";
 
@@ -20,6 +20,7 @@ import { OutreachTxt, type OutreachView } from "./OutreachTxt";
 
 interface Detail {
   contact: Person;
+  known?: KnownPerson[];
   reasons?: { label: string; points: number }[];
   notes: { id: number; body: string; pinned: number; created: number }[];
   tasks: Task[];
@@ -122,6 +123,21 @@ function Content({ email, onChanged, onClose }: { email: string; onChanged: () =
           Full record
         </Button>
       </div>
+
+      {(detail.data.known?.length ?? 0) > 0 && (
+        <div className="border-b border-border px-5 py-4">
+          <Heading>You already know someone here</Heading>
+          {detail.data.known!.map((k) => (
+            <p key={k.email || k.url || k.name} className="text-[13px] leading-6">
+              {k.email === c.email ? "This person" : k.name || k.email}
+              <span className="text-muted-foreground">: {k.how}</span>
+            </p>
+          ))}
+          <a className="text-xs font-medium text-primary-ink hover:underline" href={href("people", "known")}>
+            Ask for an intro
+          </a>
+        </div>
+      )}
 
       <div className="grid gap-2 border-b border-border px-5 py-4 sm:grid-cols-2">
         {c.organization && <Fact icon={BuildingIcon}>{c.organization}{c.industry && !c.organization.toLowerCase().includes(c.industry.toLowerCase()) ? ` (${c.industry})` : ""}</Fact>}

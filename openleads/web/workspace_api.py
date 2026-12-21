@@ -129,7 +129,10 @@ def ask_plan(db, p):
         raise ValueError("type what you want first")
     if len(text) > 2000:
         raise ValueError("that request is too long")
-    from openleads import cli_customers, cli_named
+    from openleads import cli_customers, cli_known, cli_named
+    who = cli_known.know_request(text)
+    if who is not None:
+        return {"kind": "answer", "answer": cli_known.answer(db, who)}
     named_site = cli_named.named_request(text)
     if named_site:
         return _named_answer(named_site)
@@ -529,6 +532,60 @@ def named_watch(db, p):
         raise ValueError(res.error)
     rivals.watch(db, res)
     return {"ok": True, "site": domain, "names": len(res.names), "watched": rivals.watched(db)}
+
+
+# --- who you already know ------------------------------------------------------------ #
+@route(GET, "/api/known")
+def known_get(db, p):
+    """What the map holds, and your saved companies where you already know someone."""
+    from openleads import known
+    from openleads.outreach import providers
+    cfg = providers.imap_config()
+    rows = known.warm(db)
+    return {**known.summary(db), "total": len(rows),
+            "mailbox": bool(cfg.get("host") and cfg.get("user") and cfg.get("password")),
+            "companies": [{"domain": c["domain"], "name": c["name"],
+                           "people": [k.to_dict() for k in c["people"][:8]]} for c in rows[:100]]}
+
+
+@route(POST, "/api/known/import")
+def known_import(db, p):
+    """A LinkedIn Connections.csv, contacts CSV or .vcf, sent as text."""
+    from openleads import known
+    source, people = known.parse_file(str(p.get("name") or "")[:200], str(p.get("text") or ""))
+    return {"ok": True, "source": source, "people": known.store(db, source, people)}
+
+
+@route(POST, "/api/known/mail")
+def known_mail(db, p):
+    """Read the connected mailbox's From, To, Cc and Date lines, read-only."""
+    from openleads import known
+    try:
+        people = known.read_mailbox()
+    except Exception as e:  # noqa: BLE001 (login, network, or a server's own refusal)
+        raise ValueError(str(e) or "The mailbox didn't answer.") from e
+    return {"ok": True, "source": "mail", "people": known.store(db, "mail", people)}
+
+
+@route(POST, "/api/known/intro")
+def known_intro(db, p):
+    """A note to someone you know, to edit and send yourself."""
+    from openleads import known, settings
+    domain = str(p.get("domain") or "").lower().strip()
+    acc = db.query_one("SELECT name FROM accounts WHERE domain=?", (domain,)) or {}
+    people = known.at(db, domain, acc.get("name") or "")
+    want = str(p.get("name") or "")
+    k = next((x for x in people if x.name == want), people[0] if people else None)
+    if k is None:
+        raise ValueError("nobody you know there")
+    return known.intro(k, acc.get("name") or domain, str(settings.get("sender_context") or ""),
+                       str(settings.get("sender_name") or ""))
+
+
+@route(POST, "/api/known/forget")
+def known_forget(db, p):
+    from openleads import known
+    return {"ok": True, "forgotten": known.forget(db)}
 
 
 @route(GET, "/api/signals/digest")

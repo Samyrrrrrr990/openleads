@@ -1,4 +1,5 @@
-import { ExternalLinkIcon, MoonIcon, SearchIcon, SunIcon } from "lucide-react";
+import { ChevronRightIcon, ExternalLinkIcon, MoonIcon, SearchIcon, SunIcon } from "lucide-react";
+import { useState } from "react";
 
 import { Logo } from "~/components/app/Mark";
 import { Kbd } from "~/components/ui/kbd";
@@ -9,7 +10,17 @@ import { useSetup } from "~/lib/setup";
 import { toggleTheme, useTheme } from "~/lib/theme";
 import { cn, IS_MAC } from "~/lib/utils";
 
-import { SECTIONS } from "./sections";
+import { SECTIONS, type Section } from "./sections";
+
+const MORE_KEY = "ol-nav-more";
+
+function moreWasOpen(): boolean {
+  try {
+    return localStorage.getItem(MORE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function Sidebar({
   active,
@@ -24,6 +35,43 @@ export function Sidebar({
   const setup = useSetup();
   const theme = useTheme();
   const waiting = counts.replies + counts.drafts + counts.tasks;
+  const [more, setMore] = useState(moreWasOpen);
+  // A section you're in is always listed, whether or not More was opened.
+  const showMore = more || !!SECTIONS.find((s) => s.key === active)?.more;
+  const toggleMore = () => {
+    setMore(!showMore);
+    try {
+      localStorage.setItem(MORE_KEY, showMore ? "0" : "1");
+    } catch {
+      /* private mode: it just isn't remembered */
+    }
+  };
+
+  const link = (s: Section) => {
+    const on = s.key === active;
+    const Icon = s.icon;
+    return (
+      <a
+        key={s.key}
+        href={href(s.key)}
+        aria-current={on ? "page" : undefined}
+        className={cn(
+          "group flex h-8 items-center gap-2.5 rounded-lg border border-transparent px-2.5 text-[13px] font-medium text-sidebar-muted-foreground transition-colors",
+          "hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+          on && "border-sidebar-border bg-sidebar-row-active text-sidebar-foreground shadow-xs/5 dark:border-transparent",
+        )}
+      >
+        <Icon className={cn("size-4", on ? "text-sidebar-foreground" : "text-sidebar-muted-foreground")} />
+        <span>{s.label}</span>
+        {s.key === "today" && waiting > 0 && (
+          <span className="ms-auto rounded-full bg-primary px-1.5 text-2xs font-semibold leading-4 text-primary-foreground tabular-nums">
+            {waiting}
+            <span className="sr-only"> waiting on you</span>
+          </span>
+        )}
+      </a>
+    );
+  };
 
   return (
     <aside
@@ -53,31 +101,18 @@ export function Sidebar({
       </div>
 
       <nav className="mt-3 flex flex-col gap-px px-2" aria-label="Sections">
-        {SECTIONS.map((s) => {
-          const on = s.key === active;
-          const Icon = s.icon;
-          return (
-            <a
-              key={s.key}
-              href={href(s.key)}
-              aria-current={on ? "page" : undefined}
-              className={cn(
-                "group flex h-8 items-center gap-2.5 rounded-lg border border-transparent px-2.5 text-[13px] font-medium text-sidebar-muted-foreground transition-colors",
-                "hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
-                on && "border-sidebar-border bg-sidebar-row-active text-sidebar-foreground shadow-xs/5 dark:border-transparent",
-              )}
-            >
-              <Icon className={cn("size-4", on ? "text-sidebar-foreground" : "text-sidebar-muted-foreground")} />
-              <span>{s.label}</span>
-              {s.key === "today" && waiting > 0 && (
-                <span className="ms-auto rounded-full bg-primary px-1.5 text-2xs font-semibold leading-4 text-primary-foreground tabular-nums">
-                  {waiting}
-                  <span className="sr-only"> waiting on you</span>
-                </span>
-              )}
-            </a>
-          );
-        })}
+        {SECTIONS.filter((s) => !s.more && s.key !== "settings").map(link)}
+        <button
+          type="button"
+          aria-expanded={showMore}
+          onClick={toggleMore}
+          className="flex h-8 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
+        >
+          <ChevronRightIcon className={cn("size-4 transition-transform", showMore && "rotate-90")} />
+          More
+        </button>
+        {showMore && SECTIONS.filter((s) => s.more).map(link)}
+        {SECTIONS.filter((s) => s.key === "settings").map(link)}
       </nav>
 
       <div className="mt-auto flex items-center gap-1 border-t border-sidebar-border px-2 py-2">
