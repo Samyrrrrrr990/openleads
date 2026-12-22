@@ -1,103 +1,103 @@
 {
-  "version": "5.28.0",
-  "date": "2026-12-21",
+  "version": "5.29.0",
+  "date": "2026-12-22",
   "count_per_query": 10,
   "repeat": 1,
   "totals": {
-    "leads": 119,
-    "people": 68,
-    "found": 71,
-    "pattern": 3,
-    "guessed": 45,
+    "leads": 116,
+    "people": 75,
+    "found": 47,
+    "pattern": 0,
+    "guessed": 69,
     "junk_names": 0,
     "queries": 13,
     "queries_with_results": 13,
-    "fill_rate": 0.915,
-    "evidence_rate": 0.622,
+    "fill_rate": 0.892,
+    "evidence_rate": 0.405,
     "junk_rate": 0.0,
-    "median_seconds": 33.6
+    "median_seconds": 16.6
   },
   "queries": [
     {
       "query": "dentists in Austin",
-      "leads": 10,
-      "people": 4,
-      "found": 6,
-      "pattern": 0,
-      "guessed": 4,
-      "junk_names": 0,
-      "seconds": 32.0,
-      "error": "",
-      "sample": [
-        " <info@kcdentalaustin.com> \u00b7 KC Dental",
-        " <ctpd@ctpdkid.com> \u00b7 Central Texas Pediatric Dentistry",
-        " <info@mydentalsmiles.com> \u00b7 Dental Smiles Family and Cosmetic"
-      ],
-      "notes": "10/10 leads in 32.0s \u00b7 local degraded",
-      "sources": {
-        "local": "degraded"
-      },
-      "problem": "",
-      "repeat": 1,
-      "leads_range": [
-        10,
-        10,
-        10
-      ],
-      "seconds_range": [
-        32.0,
-        32.0,
-        32.0
-      ]
-    },
-    {
-      "query": "marketing agencies in Miami",
-      "leads": 10,
-      "people": 8,
-      "found": 3,
-      "pattern": 0,
-      "guessed": 7,
-      "junk_names": 0,
-      "seconds": 34.3,
-      "error": "",
-      "sample": [
-        " <office@missionmorph.com> \u00b7 Mission Morph",
-        "Valentin Madzharov <valentin.madzharov@missionmorph.com> \u00b7 Mission Morph",
-        "Juan E. Galvan <juan.galvan@kobedigital.com> \u00b7 Kobe Digital"
-      ],
-      "notes": "10/10 leads in 34.3s \u00b7 local degraded",
-      "sources": {
-        "local": "degraded"
-      },
-      "problem": "",
-      "repeat": 1,
-      "leads_range": [
-        10,
-        10,
-        10
-      ],
-      "seconds_range": [
-        34.3,
-        34.3,
-        34.3
-      ]
-    },
-    {
-      "query": "law firms in London",
       "leads": 10,
       "people": 7,
       "found": 3,
       "pattern": 0,
       "guessed": 7,
       "junk_names": 0,
-      "seconds": 58.5,
+      "seconds": 59.8,
       "error": "",
       "sample": [
-        " <info@rlb-law.com> \u00b7 RadcliffesLeBrasseur",
-        " <enquiries@beverleymorris.co.uk> \u00b7 Beverley Morris & Co",
-        "Beverley Morris <beverley.morris@beverleymorris.co.uk> \u00b7 Beverley Morris & Co"
+        " <riverside@aloha-dental.com> \u00b7 Aloha Dental",
+        "Mark Jumper <mark.jumper@aloha-dental.com> \u00b7 Aloha Dental",
+        "Veronica M. <veronica.m@aloha-dental.com> \u00b7 Aloha Dental"
       ],
-      "notes": "10/10 leads in 58.5s \u00b7 local degraded \u00b7 companies empty \u00b7 edgar failed",
+      "notes": "10/10 leads in 59.6s \u00b7 local degraded",
+      "sources": {
+        "local": "degraded"
+      },
+      "problem": "",
+      "repeat": 1,
+      "leads_range": [
+        10,
+        10,
+        10
+      ],
+      "seconds_range": [
+        59.8,
+        59.8,
+        59.8
+      ]
+    },
+    {
+      "query": "marketing agencies in Miami",
+      "leads": 9,
+      "people": 7,
+      "found": 2,
+      "pattern": 0,
+      "guessed": 7,
+      "junk_names": 0,
+      "seconds": 21.6,
+      "error": "",
+      "sample": [
+        " <office@missionmorph.com> \u00b7 Mission Morph",
+        "Valentin Madzharov <valentin.madzharov@missionmorph.com> \u00b7 Mission Morph",
+        "Juan E. Galvan <juan.galvan@kobedigital.com> \u00b7 Kobe Digital"
+      ],
+      "notes": "9/10 leads in 21.6s \u00b7 sources ran out of results \u00b7 local degraded",
+      "sources": {
+        "local": "degraded"
+      },
+      "problem": "local: degraded \u2014 overpass-api.de: network error: [Errno 101] Network is unreachable",
+      "repeat": 1,
+      "leads_range": [
+        9,
+        9,
+        9
+      ],
+      "seconds_range": [
+        21.6,
+        21.6,
+        21.6
+      ]
+    },
+    {
+      "query": "law firms in London",
+      "leads": 10,
+      "people": 9,
+      "found": 1,
+      "pattern": 0,
+      "guessed": 9,
+      "junk_names": 0,
+      "seconds": 53.6,
+      "error": "",
+      "sample": [
+        " <info@hillmanlegal.co.uk> \u00b7 Hillman Legal Partnerships",
+        "Ken Smart Aff.SWW <ken.affsww@hillmanlegal.co.uk> \u00b7 Hillman Legal Partnerships",
+        "Gordon Stacey Cook <gordon.cook@hillmanlegal.co.uk> \u00b7 Hillman Legal Partnerships"
+      ],
+      "notes": "10/10 leads in 53.6s \u00b7 local degraded \u00b7 companies empty \u00b7 edgar failed",
       "sources": {
         "local": "degraded",
         "companies": "empty",
@@ -111,59 +111,59 @@
         10
       ],
       "seconds_range": [
-        58.5,
-        58.5,
-        58.5
+        53.6,
+        53.6,
+        53.6
       ]
     },
     {
       "query": "accountants in Toronto",
-      "leads": 8,
-      "people": 6,
-      "found": 5,
+      "leads": 10,
+      "people": 4,
+      "found": 6,
       "pattern": 0,
-      "guessed": 3,
+      "guessed": 4,
       "junk_names": 0,
-      "seconds": 57.2,
+      "seconds": 13.9,
       "error": "",
       "sample": [
         " <marlies@ha-accounting.com> \u00b7 Marlies Y. Hendricks, CPA",
-        " <info@firptacanada.ca> \u00b7 FIRPTA CANADA",
-        "Asif Rahemtulla <asif@firptacanada.ca> \u00b7 FIRPTA CANADA"
+        " <support@liquiditycurve.com> \u00b7 Liquidity Curve Systems Inc",
+        " <info@firptacanada.ca> \u00b7 FIRPTA CANADA"
       ],
-      "notes": "8/10 leads in 57.2s \u00b7 sources ran out of results \u00b7 local degraded",
+      "notes": "10/10 leads in 13.9s \u00b7 local ok",
       "sources": {
-        "local": "degraded"
+        "local": "ok"
       },
-      "problem": "local: degraded \u2014 overpass.kumi.systems: rejected: server error: its database is unavailable",
+      "problem": "",
       "repeat": 1,
       "leads_range": [
-        8,
-        8,
-        8
+        10,
+        10,
+        10
       ],
       "seconds_range": [
-        57.2,
-        57.2,
-        57.2
+        13.9,
+        13.9,
+        13.9
       ]
     },
     {
       "query": "software companies in Berlin",
       "leads": 10,
-      "people": 0,
-      "found": 10,
+      "people": 3,
+      "found": 7,
       "pattern": 0,
-      "guessed": 0,
+      "guessed": 3,
       "junk_names": 0,
-      "seconds": 33.6,
+      "seconds": 27.8,
       "error": "",
       "sample": [
-        " <service@orywahl.eu> \u00b7 Horst Orywahl GmbH",
-        " <info@dns-net.de> \u00b7 DNS:NET",
-        " <info@nyantec.com> \u00b7 Nyantec"
+        " <post@schottenland.de> \u00b7 Schottenland",
+        " <info@030-datenrettung.de> \u00b7 030 Datenrettung Berlin GmbH",
+        "Markus Jahn <markus.jahn@030-datenrettung.de> \u00b7 030 Datenrettung Berlin GmbH"
       ],
-      "notes": "10/10 leads in 33.6s \u00b7 local degraded \u00b7 companies empty \u00b7 edgar failed",
+      "notes": "10/10 leads in 27.8s \u00b7 local degraded \u00b7 companies empty \u00b7 edgar failed",
       "sources": {
         "local": "degraded",
         "companies": "empty",
@@ -177,27 +177,27 @@
         10
       ],
       "seconds_range": [
-        33.6,
-        33.6,
-        33.6
+        27.8,
+        27.8,
+        27.8
       ]
     },
     {
       "query": "gyms in Sydney",
       "leads": 10,
-      "people": 1,
-      "found": 9,
+      "people": 3,
+      "found": 7,
       "pattern": 0,
-      "guessed": 1,
+      "guessed": 3,
       "junk_names": 0,
-      "seconds": 29.9,
+      "seconds": 45.3,
       "error": "",
       "sample": [
-        " <info@indoorclimbing.com.au> \u00b7 Sydney Indoor Climbing Gym St Peter\u2019s",
-        " <info@crossfitkirrawee.com> \u00b7 CrossFit",
+        " <info@rockhouse.com.au> \u00b7 Northern Beaches RockHouse Rock Climbing Centre",
+        " <penshurst@jetts.com.au> \u00b7 Jetts Fitness",
         " <alexandria@9degrees.com.au> \u00b7 9 Degrees Alexandria"
       ],
-      "notes": "10/10 leads in 29.9s \u00b7 local degraded",
+      "notes": "10/10 leads in 45.3s \u00b7 local degraded",
       "sources": {
         "local": "degraded"
       },
@@ -209,27 +209,27 @@
         10
       ],
       "seconds_range": [
-        29.9,
-        29.9,
-        29.9
+        45.3,
+        45.3,
+        45.3
       ]
     },
     {
       "query": "fintech founders",
       "leads": 10,
       "people": 8,
-      "found": 4,
+      "found": 2,
       "pattern": 0,
-      "guessed": 6,
+      "guessed": 8,
       "junk_names": 0,
-      "seconds": 22.6,
+      "seconds": 5.3,
       "error": "",
       "sample": [
         "Thiago Diniz <thiago.diniz@hent.com.br> \u00b7 Hent",
-        "Kiiru Muhoya <kiiru@fingo.africa> \u00b7 Fingo Africa",
+        "Kiiru Muhoya <kiiru.muhoya@fingo.africa> \u00b7 Fingo Africa",
         " <recruiting@albert.com> \u00b7 ALBERT"
       ],
-      "notes": "10/10 leads in 22.6s \u00b7 yc ok \u00b7 hn ok",
+      "notes": "10/10 leads in 5.3s \u00b7 yc ok \u00b7 hn ok",
       "sources": {
         "yc": "ok",
         "hn": "ok"
@@ -242,9 +242,9 @@
         10
       ],
       "seconds_range": [
-        22.6,
-        22.6,
-        22.6
+        5.3,
+        5.3,
+        5.3
       ]
     },
     {
@@ -255,14 +255,14 @@
       "pattern": 0,
       "guessed": 6,
       "junk_names": 0,
-      "seconds": 11.2,
+      "seconds": 6.4,
       "error": "",
       "sample": [
-        "Allan Guo <allan.guo@willowvoice.com> \u00b7 Willow",
-        "Ankith Subramanya <ankith.subramanya@mangodesk.com> \u00b7 MangoDesk",
+        "Dillon Mehta <dillon.mehta@cuebench.dev> \u00b7 CueBench",
+        "Akash Bansal <akash.bansal@orangewood.co> \u00b7 Orangewood Labs",
         " <security@ojin.ai> \u00b7 Ojin"
       ],
-      "notes": "10/10 leads in 11.2s \u00b7 yc ok \u00b7 hn ok",
+      "notes": "10/10 leads in 6.4s \u00b7 yc ok \u00b7 hn ok",
       "sources": {
         "yc": "ok",
         "hn": "ok"
@@ -275,27 +275,27 @@
         10
       ],
       "seconds_range": [
-        11.2,
-        11.2,
-        11.2
+        6.4,
+        6.4,
+        6.4
       ]
     },
     {
       "query": "rust developers in Berlin",
       "leads": 10,
       "people": 10,
-      "found": 7,
+      "found": 6,
       "pattern": 0,
-      "guessed": 3,
+      "guessed": 4,
       "junk_names": 0,
-      "seconds": 50.7,
+      "seconds": 4.7,
       "error": "",
       "sample": [
         "Rust Saiargaliev <rust.saiargaliev@amureki.me> \u00b7 octoenergy",
         "James Munns <james@onevariable.com> \u00b7 oxidecomputer",
         "Orhun Parmaks\u0131z <orhunparmaksiz@gmail.com> \u00b7 ratatui | @jetbrains | @archlinux"
       ],
-      "notes": "10/10 leads in 50.7s \u00b7 github ok",
+      "notes": "10/10 leads in 4.7s \u00b7 github ok",
       "sources": {
         "github": "ok"
       },
@@ -307,27 +307,27 @@
         10
       ],
       "seconds_range": [
-        50.7,
-        50.7,
-        50.7
+        4.7,
+        4.7,
+        4.7
       ]
     },
     {
       "query": "machine learning researchers",
       "leads": 10,
       "people": 10,
-      "found": 4,
-      "pattern": 3,
-      "guessed": 3,
+      "found": 0,
+      "pattern": 0,
+      "guessed": 10,
       "junk_names": 0,
-      "seconds": 48.9,
+      "seconds": 13.3,
       "error": "",
       "sample": [
-        "J. Edward Hu <hu@microsoft.com> \u00b7 Microsoft (United States)",
-        "Yelong Shen <shen@microsoft.com> \u00b7 Microsoft (United States)",
-        "Phillip Wallis <wallis@microsoft.com> \u00b7 Microsoft (United States)"
+        "J. Edward Hu <j.hu@microsoft.com> \u00b7 Microsoft (United States)",
+        "Yelong Shen <yelong.shen@microsoft.com> \u00b7 Microsoft (United States)",
+        "Phillip Wallis <phillip.wallis@microsoft.com> \u00b7 Microsoft (United States)"
       ],
-      "notes": "10/10 leads in 48.9s \u00b7 openalex ok",
+      "notes": "10/10 leads in 13.3s \u00b7 openalex ok",
       "sources": {
         "openalex": "ok"
       },
@@ -339,9 +339,9 @@
         10
       ],
       "seconds_range": [
-        48.9,
-        48.9,
-        48.9
+        13.3,
+        13.3,
+        13.3
       ]
     },
     {
@@ -352,14 +352,14 @@
       "pattern": 0,
       "guessed": 2,
       "junk_names": 0,
-      "seconds": 3.8,
+      "seconds": 1.4,
       "error": "",
       "sample": [
         " <sales@stripe.com> \u00b7 stripe.com",
         "Patrick Collison <patrick.collison@stripe.com> \u00b7 stripe.com",
         "John Collison <john.collison@stripe.com> \u00b7 stripe.com"
       ],
-      "notes": "3/10 leads in 3.8s \u00b7 sources ran out of results \u00b7 domains ok",
+      "notes": "3/10 leads in 1.4s \u00b7 sources ran out of results \u00b7 domains ok",
       "sources": {
         "domains": "ok"
       },
@@ -371,73 +371,73 @@
         3
       ],
       "seconds_range": [
-        3.8,
-        3.8,
-        3.8
+        1.4,
+        1.4,
+        1.4
       ]
     },
     {
       "query": "real estate agents in Chicago",
-      "leads": 10,
+      "leads": 7,
       "people": 3,
-      "found": 10,
+      "found": 4,
       "pattern": 0,
-      "guessed": 0,
+      "guessed": 3,
       "junk_names": 0,
-      "seconds": 28.8,
+      "seconds": 21.9,
       "error": "",
       "sample": [
-        " <contact@centercoastrealty.com> \u00b7 Center Coast Realty",
-        " <info@fultongrace.com> \u00b7 Fulton Grace Realty",
-        " <contact@cityhabitatchicago.com> \u00b7 City Habitat"
+        " <marketing@zerillorealty.com> \u00b7 Zerillo Realty",
+        " <contact@cityhabitatchicago.com> \u00b7 City Habitat",
+        " <info@realtyofamerica.com> \u00b7 Realty Of America"
       ],
-      "notes": "10/10 leads in 28.8s \u00b7 local degraded",
+      "notes": "7/10 leads in 21.9s \u00b7 sources ran out of results \u00b7 local degraded",
       "sources": {
         "local": "degraded"
       },
-      "problem": "",
+      "problem": "local: degraded \u2014 overpass-api.de: network error: [Errno 101] Network is unreachable",
       "repeat": 1,
       "leads_range": [
-        10,
-        10,
-        10
+        7,
+        7,
+        7
       ],
       "seconds_range": [
-        28.8,
-        28.8,
-        28.8
+        21.9,
+        21.9,
+        21.9
       ]
     },
     {
       "query": "plumbers in Denver",
-      "leads": 8,
+      "leads": 7,
       "people": 3,
-      "found": 5,
+      "found": 4,
       "pattern": 0,
       "guessed": 3,
       "junk_names": 0,
-      "seconds": 60.0,
+      "seconds": 16.6,
       "error": "",
       "sample": [
         " <service@fixmyhome.com> \u00b7 Fix-it 24/7 Plumbing, Heating, Air & Electric",
         " <office@defenseplumbing.com> \u00b7 Defense Plumbing",
-        " <service@plumbersdenver.net> \u00b7 Golden Hands Plumbing & Heating"
+        " <customercaremail@ars.com> \u00b7 ARS Rescue Rooter"
       ],
-      "notes": "8/10 leads in 60.0s \u00b7 time budget reached \u00b7 local degraded",
+      "notes": "7/10 leads in 16.6s \u00b7 sources ran out of results \u00b7 local degraded",
       "sources": {
         "local": "degraded"
       },
-      "problem": "local: degraded \u2014 overpass\u2192nominatim (all mirrors paused after recent failures)",
+      "problem": "local: degraded \u2014 overpass-api.de: network error: [Errno 101] Network is unreachable",
       "repeat": 1,
       "leads_range": [
-        8,
-        8,
-        8
+        7,
+        7,
+        7
       ],
       "seconds_range": [
-        60.0,
-        60.0,
-        60.0
+        16.6,
+        16.6,
+        16.6
       ]
     }
   ]
