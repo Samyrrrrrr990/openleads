@@ -1,27 +1,27 @@
-# OpenLeads live benchmark — v5.29.0 · 2026-12-22
+# OpenLeads live benchmark — v5.29.0 · 2026-12-23
 
 13 real queries, 10 leads asked for each, run against the live public sources (no mocks).
 
 - **Queries with results:** 13/13
-- **Fill rate:** 89% of requested leads returned
-- **Evidence-backed emails:** 40% (published, server-confirmed, or built from a pattern seen at that domain)
+- **Fill rate:** 90% of requested leads returned
+- **Evidence-backed emails:** 68% (published, server-confirmed, or built from a pattern seen at that domain)
 - **Junk names:** 0% of people failed the person-name check
-- **Median time per query:** 16.6s
+- **Median time per query:** 47.4s
 
 | Query | Leads | People | Found | Pattern | Guessed | Junk | Seconds | Notes |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| dentists in Austin | 10 | 7 | 3 | 0 | 7 | 0 | 59.8 |  |
-| marketing agencies in Miami | 9 | 7 | 2 | 0 | 7 | 0 | 21.6 | local: degraded — overpass-api.de: network error: [Errno 101] Network is unreachable |
-| law firms in London | 10 | 9 | 1 | 0 | 9 | 0 | 53.6 |  |
-| accountants in Toronto | 10 | 4 | 6 | 0 | 4 | 0 | 13.9 |  |
-| software companies in Berlin | 10 | 3 | 7 | 0 | 3 | 0 | 27.8 |  |
-| gyms in Sydney | 10 | 3 | 7 | 0 | 3 | 0 | 45.3 |  |
-| fintech founders | 10 | 8 | 2 | 0 | 8 | 0 | 5.3 |  |
-| AI startup founders | 10 | 6 | 4 | 0 | 6 | 0 | 6.4 |  |
-| rust developers in Berlin | 10 | 10 | 6 | 0 | 4 | 0 | 4.7 |  |
-| machine learning researchers | 10 | 10 | 0 | 0 | 10 | 0 | 13.3 |  |
-| emails at stripe.com | 3 | 2 | 1 | 0 | 2 | 0 | 1.4 | sources ran out of results |
-| real estate agents in Chicago | 7 | 3 | 4 | 0 | 3 | 0 | 21.9 | local: degraded — overpass-api.de: network error: [Errno 101] Network is unreachable |
-| plumbers in Denver | 7 | 3 | 4 | 0 | 3 | 0 | 16.6 | local: degraded — overpass-api.de: network error: [Errno 101] Network is unreachable |
+| dentists in Austin | 10 | 4 | 6 | 0 | 4 | 0 | 30.4 |  |
+| marketing agencies in Miami | 10 | 7 | 6 | 0 | 4 | 0 | 22.1 |  |
+| law firms in London | 7 | 4 | 3 | 0 | 4 | 0 | 60.0 | edgar: failed — www.sec.gov: HTTP 403 (rate-limited or forbidden) |
+| accountants in Toronto | 9 | 5 | 8 | 0 | 1 | 0 | 60.0 | local: degraded — overpass→nominatim (all mirrors paused after recent failures) |
+| software companies in Berlin | 10 | 1 | 9 | 0 | 1 | 0 | 60.0 |  |
+| gyms in Sydney | 10 | 4 | 6 | 0 | 4 | 0 | 55.0 |  |
+| fintech founders | 10 | 8 | 4 | 0 | 6 | 0 | 23.5 |  |
+| AI startup founders | 10 | 6 | 6 | 0 | 4 | 0 | 33.6 |  |
+| rust developers in Berlin | 10 | 10 | 7 | 0 | 3 | 0 | 50.3 |  |
+| machine learning researchers | 10 | 10 | 4 | 4 | 2 | 0 | 47.4 |  |
+| emails at stripe.com | 3 | 2 | 1 | 0 | 2 | 0 | 3.9 | sources ran out of results |
+| real estate agents in Chicago | 10 | 6 | 10 | 0 | 0 | 0 | 23.0 |  |
+| plumbers in Denver | 8 | 3 | 5 | 0 | 3 | 0 | 60.0 | local: degraded — overpass→nominatim (all mirrors paused after recent failures) |
 
 Reproduce: `openleads bench`. Numbers vary run to run because the sources are live.
