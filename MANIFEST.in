@@ -7,7 +7,7 @@ prune app
 recursive-include openleads/web/studio *
 prune studio
 # Data files read at runtime: given names (person-name gate), metro gazetteer.
-include openleads/discover/given_names.txt openleads/discover/places.tsv
+include openleads/discover/given_names.txt openleads/discover/places.tsv openleads/senders.json openleads/saas.json
 
 # Docs, license, changelog in the source distribution.
 include README.md CHANGELOG.md LICENSE COMMERCIAL-LICENSE.md THIRD-PARTY-NOTICES.md

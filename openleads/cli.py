@@ -1039,12 +1039,13 @@ QUICK_START = (
     ("openleads", "chat: just type what you want"),
 )
 COMMAND_GROUPS = (
-    ("Find", ("customers", "lookalike", "customers-of", "know", "find", "company", "verify", "enrich", "sources",
-              "commons", "signals")),
+    ("Find", ("customers", "lookalike", "customers-of", "know", "xray", "uses", "log", "find",
+              "company", "verify", "enrich", "sources", "commons", "signals")),
     ("Outreach", ("write", "run", "inbox", "drip", "outreach-txt", "receipt", "erase",
                   "optout")),
-    ("Automate", ("workflow", "recipe", "watch", "schedule", "runs", "assistant",
+    ("Automate", ("plan", "apply", "workflow", "recipe", "watch", "schedule", "runs", "assistant",
                   "constitution", "ledger")),
+    ("Your side", ("unmask", "exposed")),
     ("Workspace", ("today", "people", "companies", "lists", "seq", "tasks", "deals", "import",
                    "export", "dedupe", "stats", "backup", "demo")),
     ("Setup", ("setup", "help", "init", "config", "doctor", "cache", "web", "chat", "mcp",
@@ -1080,11 +1081,15 @@ class _Registrar:
 # `openleads help all`, and points at its new home the first time you use it.
 VISIBLE = (("Start", ("today", "web")),
            ("Find", ("customers", "find", "know", "verify", "signals")),
+           ("Look into a company", ("xray", "log")),
+           ("Your side of the inbox", ("unmask", "exposed")),
            ("Reach out", ("write", "send")),
-           ("Work", ("people", "workflow")),
+           ("Work", ("people", "workflow", "plan")),
            ("Setup", ("setup", "mcp")))
 RELATED = {"find": ("company", "enrich", "sources", "commons"),
            "customers": ("lookalike", "customers-of"),
+           "xray": ("uses",),
+           "plan": ("apply",),
            "send": ("run", "drip", "inbox", "campaign", "outreach-txt", "optout"),
            "people": ("receipt", "erase", "companies", "lists", "seq", "tasks", "deals",
                       "import", "export", "dedupe", "stats", "backup", "crm"),
@@ -1093,11 +1098,13 @@ RELATED = {"find": ("company", "enrich", "sources", "commons"),
            "web": ("demo",)}
 # Shown next to their parent in the short help, but they never lived anywhere else, so
 # running one doesn't get a "now lives under" tip.
-SIBLINGS = {"lookalike", "customers-of"}
+SIBLINGS = {"lookalike", "customers-of", "uses", "apply"}
 HOME_OF = {old: new for new, olds in RELATED.items() for old in olds if old not in SIBLINGS}
 HOME_OF.update({"assistant": '"..."', "chat": '"..."'})
 SHORT_START = (
     ("openleads yoursite.com", "who buys what you sell, and their emails"),
+    ("openleads xray acme.com", "the software a company uses, from its public DNS"),
+    ("openleads log acme.com", "when its pricing and headline changed, like git log"),
     ("openleads know acme.com", "who you already know there, before you email a stranger"),
     ('openleads "find 30 rust devs in Berlin and email them"', "say it; see the plan; run it"),
     ("openleads today", "replies, emails to approve, tasks"),
@@ -1222,8 +1229,10 @@ def build_parser() -> argparse.ArgumentParser:
     cli_named.add_parser(sub)
     cli_known.add_parser(sub)
     cli_signals.add_parser(sub)
-    from openleads import cli_autopilot
+    from openleads import cli_ascode, cli_autopilot, cli_exposed, cli_log, cli_unmask, cli_xray
     cli_autopilot.add_parser(sub)
+    for mod in (cli_xray, cli_log, cli_unmask, cli_exposed, cli_ascode):
+        mod.add_parser(sub)
 
     mc = sub.add_parser("mcp", help="run as an MCP server (Claude Desktop, Cursor, Claude Code)")
     mc.add_argument("--as", dest="as_name", default="", metavar="NAME",

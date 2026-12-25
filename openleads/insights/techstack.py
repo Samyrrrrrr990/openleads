@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-# (name, category, [regex markers]) — matched case-insensitively against raw HTML.
+# (name, category, [regex markers]) — lower case, matched against the lower-cased HTML.
 SIGNATURES = (
     # CMS / site builders
     ("WordPress", "CMS", [r"/wp-content/", r"/wp-includes/", r'generator"[^>]+wordpress']),
@@ -136,7 +136,10 @@ SIGNATURES = (
     ("Algolia", "Search", [r"algolia(?:net)?\.(?:com|net)", r"algoliasearch"]),
 )
 
-_COMPILED = tuple((name, cat, re.compile("|".join(markers), re.I))
+# Markers are written in lower case and searched in a lower-cased page, one at a time:
+# a plain literal is found many times faster than a case-insensitive alternation, and
+# pages run to 2 MB.
+_COMPILED = tuple((name, cat, tuple(re.compile(m) for m in markers))
                   for name, cat, markers in SIGNATURES)
 CATEGORIES = tuple(sorted({cat for _, cat, _ in SIGNATURES}))
 NAMES = tuple(name for name, _, _ in SIGNATURES)
@@ -144,10 +147,11 @@ NAMES = tuple(name for name, _, _ in SIGNATURES)
 
 def detect(html_text: str) -> list:
     """``[{name, category}]`` for every technology the page shows a marker for."""
-    page = html_text or ""
+    page = (html_text or "").lower()
     if not page:
         return []
-    return [{"name": name, "category": cat} for name, cat, rx in _COMPILED if rx.search(page)]
+    return [{"name": name, "category": cat} for name, cat, rxs in _COMPILED
+            if any(rx.search(page) for rx in rxs)]
 
 
 def names(html_text: str) -> list:

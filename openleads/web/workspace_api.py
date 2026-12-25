@@ -129,10 +129,16 @@ def ask_plan(db, p):
         raise ValueError("type what you want first")
     if len(text) > 2000:
         raise ValueError("that request is too long")
-    from openleads import cli_customers, cli_known, cli_named
+    from openleads import cli_customers, cli_known, cli_log, cli_named, cli_xray
     who = cli_known.know_request(text)
     if who is not None:
         return {"kind": "answer", "answer": cli_known.answer(db, who)}
+    looked = cli_xray.xray_request(text)
+    if looked:
+        return {"kind": "answer", "answer": cli_xray.answer(looked)}
+    history = cli_log.log_request(text)
+    if history:
+        return {"kind": "answer", "answer": cli_log.answer(*history)}
     named_site = cli_named.named_request(text)
     if named_site:
         return _named_answer(named_site)

@@ -445,10 +445,12 @@ def _is_new(db) -> bool:
 
 
 def _about_a_site(text: str) -> bool:
-    """A website, "more like acme.com", "who uses acme.com", "who do I know at acme.com":
+    """A website, "more like acme.com", "who uses acme.com", "who do I know at acme.com",
+    "what software does acme.com use", "when did acme.com change its pricing":
     the same answers `openleads "..."` gives. True when it was one of those."""
-    from openleads import cli_ask, cli_customers, cli_known, cli_named
+    from openleads import cli_ask, cli_customers, cli_known, cli_log, cli_named, cli_xray
     if not any(read(text) is not None for read in (
+            cli_xray.xray_request, cli_log.log_request,
             cli_known.know_request, cli_named.named_request, cli_customers.like_request,
             cli_customers.from_request)):
         return False
