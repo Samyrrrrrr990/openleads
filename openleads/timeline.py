@@ -259,11 +259,14 @@ def money(sign: str, values: list) -> str:
     return ", ".join(_amount(sign, v) for v in values)
 
 
-def plan_moves(was: dict, now: dict) -> list:
+def plan_moves(was: dict, now: dict, shown: str = "") -> list:
     """``["Business $12 to $14"]`` for plans named on both copies, in the same currency.
-    A "Free" plan with a price is a misread number, so that plan is never quoted."""
+    A "Free" plan with a price is a misread number, so that plan is never quoted. Nor is one
+    whose old price is still among the prices ``shown`` now: that's more likely another plan
+    with a similar name ("Copilot" at $10 and at $100) than a rise."""
+    still = shown.split(", ")
     return [f"{name} {was[name]} to {now[name]}" for name in now
-            if name in was and _norm(name) != "free" and was[name] != now[name] and was[name][:1] == now[name][:1]]
+            if name in was and _norm(name) != "free" and was[name] not in (now[name], *still) and was[name][:1] == now[name][:1]]
 
 
 def _paid(values: list) -> list:
@@ -346,7 +349,7 @@ def changes(shots: list, kinds=KINDS) -> list:
             if c.kind == "pricing":
                 short = price_text(sign, c.was, c.now)
                 c.now, c.was = money(sign, c.now), money(sign, c.was)
-                moves = plan_moves(by_link.get(c.before, {}), by_link.get(c.evidence, {}))
+                moves = plan_moves(by_link.get(c.before, {}), by_link.get(c.evidence, {}), c.now)
                 c.text = "; ".join(moves) or short
     if "stack" in kinds and len(home) > 1:
         own = {_norm(p) for p in re.sub(r"^\w+://(www\.)?", "", home[0].url).split("/")[0].split(".")}

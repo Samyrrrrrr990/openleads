@@ -115,7 +115,7 @@
       "kind": "pricing",
       "by": "2024-07-01",
       "after": "2024-03-01",
-      "text": "Plus $8 to $10",
+      "text": "removed $18, $50, $96",
       "now": "$0, $8, $10, $15",
       "was": "$0, $8, $10, $15, $18, $50, $96",
       "evidence": "https://web.archive.org/web/20240701063039/https://www.notion.so/pricing",
@@ -184,7 +184,7 @@
   ],
   "shots": 45,
   "copies": 199,
-  "unread": 3,
+  "unread": 0,
   "first": "2016-01-23",
   "last": "2026-11-06",
   "today": {
@@ -221,5 +221,5 @@
     "pricing": "$0, $8, $10, $20"
   },
   "error": "",
-  "partial": "3 archived copies didn't load; run it again in an hour to fill the gaps (what was read is kept)"
+  "partial": ""
 }

@@ -242,3 +242,9 @@ def test_an_amount_you_must_spend_is_not_a_price():
     page = ("<p>Pro</p><p>$8.75 per user/month</p><p>If you plan to spend at least $5,000 USD, we can invoice you "
             "annually.</p><p>Includes $10 in credits per month</p><p>Teams with more than $300 per month</p>")
     assert pricing(page)[0] == {"$": [8.75]}
+
+
+def test_two_plans_with_one_name_are_not_a_price_rise():
+    from openleads.timeline import plan_moves
+    assert plan_moves({"Copilot": "$10"}, {"Copilot": "$100"}, "$10, $39, $100") == []
+    assert plan_moves({"Basic": "$8"}, {"Basic": "$10"}, "$0, $10, $16") == ["Basic $8 to $10"]

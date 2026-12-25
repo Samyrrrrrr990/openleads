@@ -1,0 +1,185 @@
+{
+  "site": "figma.com",
+  "changes": [
+    {
+      "kind": "headline",
+      "by": "2026-12-01",
+      "after": "2026-11-01",
+      "text": "\"Build with the full-stack creative canvas\"",
+      "now": "Build with the full-stack creative canvas",
+      "was": "The full-stack creative canvas",
+      "evidence": "https://web.archive.org/web/20261201072210/https://www.figma.com/",
+      "before": "https://web.archive.org/web/20261101054651/https://www.figma.com/"
+    },
+    {
+      "kind": "headline",
+      "by": "2026-10-01",
+      "after": "2026-09-01",
+      "text": "\"The full-stack creative canvas\"",
+      "now": "The full-stack creative canvas",
+      "was": "The intelligent canvas for infinite creativity",
+      "evidence": "https://web.archive.org/web/20261001075611/https://www.figma.com/",
+      "before": "https://web.archive.org/web/20260901183247/https://www.figma.com/"
+    },
+    {
+      "kind": "headline",
+      "by": "2026-07-01",
+      "after": "2026-06-01",
+      "text": "\"The intelligent canvas for infinite creativity\"",
+      "now": "The intelligent canvas for infinite creativity",
+      "was": "Make anything possible, all in Figma",
+      "evidence": "https://web.archive.org/web/20260701110351/https://www.figma.com/",
+      "before": "https://web.archive.org/web/20260601184113/https://www.figma.com/"
+    },
+    {
+      "kind": "headline",
+      "by": "2025-12-01",
+      "after": "2025-10-01",
+      "text": "\"Make anything possible, all in Figma\"",
+      "now": "Make anything possible, all in Figma",
+      "was": "Think bigger. Build faster.",
+      "evidence": "https://web.archive.org/web/20251201003258/https://www.figma.com/",
+      "before": "https://web.archive.org/web/20251001000325/https://www.figma.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2025-11-03",
+      "after": "2025-09-01",
+      "text": "removed $8",
+      "now": "$3, $5, $12, $16, $25, $35, $55, $90",
+      "was": "$3, $5, $8, $12, $16, $25, $35, $55, $90",
+      "evidence": "https://web.archive.org/web/20251103235925/https://www.figma.com/pricing/",
+      "before": "https://web.archive.org/web/20250901103441/https://www.figma.com/pricing/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2025-06-03",
+      "after": "2025-02-01",
+      "text": "added $3, $5, $8, $12, $16, $55, $90; removed $15, $45, $75",
+      "now": "$3, $5, $8, $12, $16, $25, $35, $55, $90",
+      "was": "$15, $25, $35, $45, $75",
+      "evidence": "https://web.archive.org/web/20250603133907/https://www.figma.com/pricing/",
+      "before": "https://web.archive.org/web/20250201161213/https://www.figma.com/pricing/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2025-02-01",
+      "after": "2024-07-06",
+      "text": "removed $3, $5",
+      "now": "$15, $25, $35, $45, $75",
+      "was": "$3, $5, $15, $25, $35, $45, $75",
+      "evidence": "https://web.archive.org/web/20250201161213/https://www.figma.com/pricing/",
+      "before": "https://web.archive.org/web/20240706163801/https://www.figma.com/pricing/"
+    },
+    {
+      "kind": "headline",
+      "by": "2024-12-01",
+      "after": "2024-06-01",
+      "text": "\"Think bigger. Build faster.\"",
+      "now": "Think bigger. Build faster.",
+      "was": "How you design, align, and build matters. Do it together with Figma.",
+      "evidence": "https://web.archive.org/web/20241201003559/https://www.figma.com/",
+      "before": "https://web.archive.org/web/20240601011010/https://www.figma.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2024-07-06",
+      "after": "2023-04-01",
+      "text": "added $3, $15, $25, $35; removed $12",
+      "now": "$3, $5, $15, $25, $35, $45, $75",
+      "was": "$5, $12, $45, $75",
+      "evidence": "https://web.archive.org/web/20240706163801/https://www.figma.com/pricing/",
+      "before": "https://web.archive.org/web/20230401211013/https://www.figma.com/pricing/"
+    },
+    {
+      "kind": "headline",
+      "by": "2023-12-01",
+      "after": "2023-10-02",
+      "text": "\"How you design, align, and build matters. Do it together with Figma.\"",
+      "now": "How you design, align, and build matters. Do it together with Figma.",
+      "was": "Figma: The Collaborative Interface Design Tool",
+      "evidence": "https://web.archive.org/web/20231201015330/https://www.figma.com/",
+      "before": "https://web.archive.org/web/20231002073834/https://www.figma.com/"
+    },
+    {
+      "kind": "headline",
+      "by": "2023-10-02",
+      "after": "2023-03-01",
+      "text": "\"Figma: The Collaborative Interface Design Tool\"",
+      "now": "Figma: The Collaborative Interface Design Tool",
+      "was": "Nothing great is made alone",
+      "evidence": "https://web.archive.org/web/20231002073834/https://www.figma.com/",
+      "before": "https://web.archive.org/web/20230301024330/https://www.figma.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2022-09-01",
+      "after": "2022-01-11",
+      "text": "$5, $12, $45, $75",
+      "now": "$5, $12, $45, $75",
+      "was": "$3, $5, $12, $45",
+      "evidence": "https://web.archive.org/web/20220901144943/https://www.figma.com/pricing/",
+      "before": "https://web.archive.org/web/20220111060415/https://www.figma.com/pricing/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2022-01-11",
+      "after": "2021-06-10",
+      "text": "$3, $5, $12, $45",
+      "now": "$3, $5, $12, $45",
+      "was": "$8, $12, $15, $45",
+      "evidence": "https://web.archive.org/web/20220111060415/https://www.figma.com/pricing/",
+      "before": "https://web.archive.org/web/20210610084334/https://www.figma.com/pricing/"
+    },
+    {
+      "kind": "headline",
+      "by": "2021-12-01",
+      "after": "2021-04-02",
+      "text": "\"Nothing great is made alone\"",
+      "now": "Nothing great is made alone",
+      "was": "W Tony teams Mae design Luis together Sunni",
+      "evidence": "https://web.archive.org/web/20211201095127/https://www.figma.com/",
+      "before": "https://web.archive.org/web/20210402054129/https://www.figma.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2021-06-10",
+      "after": "2020-10-04",
+      "text": "$8, $12, $15, $45",
+      "now": "$8, $12, $15, $45",
+      "was": "$12, $45",
+      "evidence": "https://web.archive.org/web/20210610084334/https://www.figma.com/pricing/",
+      "before": "https://web.archive.org/web/20201004191716/https://www.figma.com/pricing/"
+    }
+  ],
+  "shots": 41,
+  "copies": 165,
+  "unread": 0,
+  "first": "2020-01-06",
+  "last": "2026-12-02",
+  "today": {
+    "headline": "Build with the full-stack creative canvas",
+    "stack": [
+      "Sanity"
+    ],
+    "customers": [
+      "airbnb",
+      "atlassian",
+      "dropbox",
+      "duolingo",
+      "github",
+      "mercado libre",
+      "microsoft",
+      "netflix",
+      "pentagram",
+      "slack",
+      "stripe",
+      "the new york times",
+      "zoom"
+    ],
+    "as_of": "2026-12-01",
+    "pricing": "$3, $5, $12, $16, $25, $35, $55, $90"
+  },
+  "error": "",
+  "partial": ""
+}

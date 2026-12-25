@@ -72,7 +72,7 @@ openleads apply</code></pre><button class="codeblock__copy" type="button" aria-l
 <h2 id="run-it-every-morning" class="anchored"><a class="hlink" href="#run-it-every-morning">#</a>Run it every morning</h2>
 <p>Push the workflow that <code>--init</code> wrote. It runs on weekdays, commits what changed and opens an issue with the news, so GitHub emails you. It needs no secrets.</p>
 <div class="codeblock"><pre class="code"><code>- uses: actions/checkout@v7
-- uses: Samyrrrrrr990/openleads/pipeline@v6.0.0
+- uses: Samyrrrrrr990/openleads/pipeline@v6.0.1
   with:
     issue: &quot;true&quot;       # &quot;false&quot; to only commit</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
 <p>The job needs <code>contents: write</code> and <code>issues: write</code>.</p>

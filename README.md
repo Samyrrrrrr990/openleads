@@ -365,7 +365,7 @@ print(leads.report.summary())      # which sources ran, what failed, why it stop
 companies, see [a pipeline in Git](./docs/pipeline.md)):
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v6.0.0
+- uses: Samyrrrrrr990/openleads@v6.0.1
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 

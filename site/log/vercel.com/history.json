@@ -1,0 +1,126 @@
+{
+  "site": "vercel.com",
+  "changes": [
+    {
+      "kind": "headline",
+      "by": "2026-07-02",
+      "after": "2026-06-01",
+      "text": "\"Agentic Infrastructure\"",
+      "now": "Agentic Infrastructure",
+      "was": "Build and deploy on the AI Cloud.",
+      "evidence": "https://web.archive.org/web/20260702222748/https://vercel.com/",
+      "before": "https://web.archive.org/web/20260601111009/https://vercel.com/"
+    },
+    {
+      "kind": "headline",
+      "by": "2025-07-01",
+      "after": "2025-06-01",
+      "text": "\"Build and deploy on the AI Cloud.\"",
+      "now": "Build and deploy on the AI Cloud.",
+      "was": "Your complete platform for the web.",
+      "evidence": "https://web.archive.org/web/20250701145946/https://vercel.com/",
+      "before": "https://web.archive.org/web/20250601124937/https://vercel.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2024-07-16",
+      "after": "2024-06-03",
+      "text": "added $0.06, $0.18; removed $40, $80, $100, $150",
+      "now": "$0.06, $0.15, $0.18, $0.50, $10, $20, $50",
+      "was": "$0, $0.15, $0.50, $10, $20, $40, $50, $80, $100, $150",
+      "evidence": "https://web.archive.org/web/20240716152258/https://vercel.com/pricing",
+      "before": "https://web.archive.org/web/20240603131122/https://vercel.com/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2024-07-01",
+      "after": "2024-06-01",
+      "text": "\"Your complete platform for the web.\"",
+      "now": "Your complete platform for the web.",
+      "was": "Vercel is the Frontend Cloud. Build, scale, and secure a faster, personalized web.",
+      "evidence": "https://web.archive.org/web/20240701004737/https://vercel.com/",
+      "before": "https://web.archive.org/web/20240601010113/https://vercel.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2024-06-03",
+      "after": "2024-04-04",
+      "text": "added $0.15, $0.50",
+      "now": "$0, $0.15, $0.50, $10, $20, $40, $50, $80, $100, $150",
+      "was": "$0, $10, $20, $40, $50, $80, $100, $150",
+      "evidence": "https://web.archive.org/web/20240603131122/https://vercel.com/pricing",
+      "before": "https://web.archive.org/web/20240404214146/https://vercel.com/pricing"
+    },
+    {
+      "kind": "pricing",
+      "by": "2024-04-04",
+      "after": "2024-02-03",
+      "text": "added $80",
+      "now": "$0, $10, $20, $40, $50, $80, $100, $150",
+      "was": "$0, $10, $20, $40, $50, $100, $150",
+      "evidence": "https://web.archive.org/web/20240404214146/https://vercel.com/pricing",
+      "before": "https://web.archive.org/web/20240203144157/https://vercel.com/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2024-01-01",
+      "after": "2023-12-01",
+      "text": "\"Vercel is the Frontend Cloud. Build, scale, and secure a faster, personalized web.\"",
+      "now": "Vercel is the Frontend Cloud. Build, scale, and secure a faster, personalized web.",
+      "was": "What will you ship?",
+      "evidence": "https://web.archive.org/web/20240101082721/https://vercel.com/",
+      "before": "https://web.archive.org/web/20231201004828/https://vercel.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2023-12-03",
+      "after": "2023-05-10",
+      "text": "added $40, $100, $150",
+      "now": "$0, $10, $20, $40, $50, $100, $150",
+      "was": "$0, $10, $20, $50",
+      "evidence": "https://web.archive.org/web/20231203061226/https://vercel.com/pricing",
+      "before": "https://web.archive.org/web/20230510051750/https://vercel.com/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2023-12-01",
+      "after": "2023-06-01",
+      "text": "\"What will you ship?\"",
+      "now": "What will you ship?",
+      "was": "Develop. Preview. Ship.",
+      "evidence": "https://web.archive.org/web/20231201004828/https://vercel.com/",
+      "before": "https://web.archive.org/web/20230601030331/https://vercel.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2023-05-10",
+      "after": "2022-09-07",
+      "text": "$0, $10, $20, $50",
+      "now": "$0, $10, $20, $50",
+      "was": "$20",
+      "evidence": "https://web.archive.org/web/20230510051750/https://vercel.com/pricing",
+      "before": "https://web.archive.org/web/20220907095730/https://vercel.com/pricing"
+    }
+  ],
+  "shots": 37,
+  "copies": 161,
+  "unread": 0,
+  "first": "2020-04-21",
+  "last": "2026-12-03",
+  "today": {
+    "headline": "Agentic Infrastructure",
+    "stack": [],
+    "customers": [
+      "Meta",
+      "DoorDash",
+      "OpenAI",
+      "SpaceXAI",
+      "The Weather Company",
+      "Polymarket"
+    ],
+    "as_of": "2026-12-01",
+    "pricing": "$0.06, $0.15, $0.18, $0.50, $10, $20, $50"
+  },
+  "error": "",
+  "partial": ""
+}

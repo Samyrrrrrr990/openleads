@@ -222,7 +222,7 @@ def differences(was: dict, now: dict) -> tuple:
     if now.get("pricing"):
         old = was.get("pricing") or {}
         if old and old.get("shown", "")[:1] == now["pricing"]["shown"][:1] and old["shown"] != now["pricing"]["shown"]:
-            moves = plan_moves(old.get("plans") or {}, now["pricing"]["plans"])
+            moves = plan_moves(old.get("plans") or {}, now["pricing"]["plans"], now["pricing"]["shown"])
             said.append("pricing: " + ("; ".join(moves) or f"{old['shown']} to {now['pricing']['shown']}"))
         state["pricing"] = now["pricing"]
     for kind in ("customers", "software"):

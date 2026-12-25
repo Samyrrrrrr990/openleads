@@ -51,7 +51,7 @@ with the news, so GitHub emails you. It needs no secrets.
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: Samyrrrrrr990/openleads/pipeline@v6.0.0
+- uses: Samyrrrrrr990/openleads/pipeline@v6.0.1
   with:
     issue: "true"       # "false" to only commit
 ```

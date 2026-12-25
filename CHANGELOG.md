@@ -6,6 +6,11 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [6.0.1] - 2026-12-25
+
+- `openleads log` and `openleads plan` no longer say a plan's price went up when its old price is
+  still on the page. GitHub's pricing page read as "Copilot $10 to $100", which mixed up two plans.
+
 ## [6.0.0] - 2026-12-25
 
 New commands for looking things up. Each answers from public records and shows the record.
