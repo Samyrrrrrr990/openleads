@@ -6,6 +6,33 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-25
+
+New commands for looking things up. Each answers from public records and shows the record.
+
+- **`openleads xray stripe.com`: the software a company has set up**, from its public DNS, in
+  about a second. To turn on single sign-on or send email, a company publishes a record that
+  names the product. `--evidence` prints each one, and two domains get compared.
+  [Docs](docs/xray.md) · [in your browser](https://samyrrrrrr990.github.io/openleads/xray/)
+- **`openleads uses linear`: who has it.** The same check over 4,400 or so active Y Combinator
+  companies, your workspace, or your own list. `--top` ranks every product.
+- **`openleads log linear.app`: git log for a company.** When its pricing, headline, tools and
+  named customers changed, from the Internet Archive, with an archived copy behind every line.
+  `--html` writes a page you can share. [Docs](docs/log.md)
+- **`openleads unmask message.eml`: which tool sent that cold email**, whether it tracks opens
+  and clicks, what gives it away, and how to get off the list. It never opens a link in the
+  email. [Docs](docs/unmask.md) · [in your browser](https://samyrrrrrr990.github.io/openleads/unmask/)
+- **`openleads exposed`: where your own address is public**, and the setting that closes each
+  place. [Docs](docs/exposed.md)
+- **`openleads plan` and `openleads apply`: a pipeline as files in Git.** `openleads.toml` says
+  who to find and which companies to watch. A new GitHub Action runs it each morning, commits
+  what changed and opens an issue with the news. It never writes leads in a public repository.
+  [Docs](docs/pipeline.md)
+- Ask in words: "what software does linear.app use?" and "when did notion.so change its
+  pricing?" work in the terminal, the chat and the app.
+- New MCP tools: `company_software`, `company_history` and `unmask_email`.
+- Reading a homepage's tech stack is about ten times faster, with the same results.
+
 ## [5.29.0] - 2026-12-21
 
 - **Who you already know.** `openleads know acme.com` checks for a warm introduction before

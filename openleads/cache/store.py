@@ -8,6 +8,9 @@ Values are JSON-serialized and stored per namespace with a per-namespace TTL:
 * ``dataset`` — large source fetches (e.g. the YC dump), 1 day
 * ``profile`` — parsed company profiles (tech stack, socials, phones), 14 days
 * ``geo``     — place name → bounding box (Nominatim), 90 days
+* ``dns``     — public DNS answers for ``openleads xray`` and ``uses``, 7 days
+* ``archive-miss`` — copies the Internet Archive didn't serve, not asked for again for an hour
+* ``archive`` — facts read from one Internet Archive copy, kept: a copy never changes
 
 A cache hit short-circuits the network, which is both a big speedup on re-runs
 and the polite thing to do to mail servers. Disable with ``--no-cache``.
@@ -31,7 +34,8 @@ from openleads.config import cache_path
 
 DAY = 86400
 DEFAULT_TTLS = {"mx": 7 * DAY, "verify": 14 * DAY, "dataset": 1 * DAY, "profile": 14 * DAY,
-                "geo": 90 * DAY, "outreach": 3 * DAY, "optout": 1 * DAY}
+                "geo": 90 * DAY, "outreach": 3 * DAY, "optout": 1 * DAY,
+                "archive": 3650 * DAY, "archive-miss": 3600, "dns": 7 * DAY}
 # Rows that expired longer ago than this are deleted when the cache is opened.
 PRUNE_AFTER = 30 * DAY
 

@@ -1,0 +1,77 @@
+name: OpenLeads pipeline
+description: Keep a sales pipeline as files in this repository. Watches companies for price, headline, customer and software changes, and opens an issue with what's new.
+author: Samyar Shafiee
+branding:
+  icon: git-commit
+  color: blue
+
+inputs:
+  directory:
+    description: The folder that holds openleads.toml
+    default: "."
+  issue:
+    description: Open an issue when something changed, so GitHub emails you
+    default: "true"
+  token:
+    description: Token used to push the update, open the issue and check that the repository is private
+    default: ${{ github.token }}
+  version:
+    description: "OpenLeads version to install from PyPI. Empty means the version of this action."
+    default: ""
+
+outputs:
+  changes:
+    description: How many searches and companies had news
+    value: ${{ steps.apply.outputs.changes }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+    - name: Install OpenLeads
+      shell: bash
+      env:
+        OL_VERSION: ${{ inputs.version }}
+        OL_ACTION: ${{ github.action_path }}
+      run: |
+        if [ -n "$OL_VERSION" ]; then
+          python -m pip install --quiet "openleads==$OL_VERSION"
+        else
+          python -m pip install --quiet "$OL_ACTION/.."
+        fi
+    - name: Apply openleads.toml
+      id: apply
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        OL_DIR: ${{ inputs.directory }}
+      run: |
+        openleads apply --dir "$OL_DIR" --summary "$RUNNER_TEMP/openleads-news.md"
+        cat "$RUNNER_TEMP/openleads-news.md" >> "$GITHUB_STEP_SUMMARY"
+    - name: Commit what changed
+      shell: bash
+      env:
+        OL_DIR: ${{ inputs.directory }}
+        OL_FOLDER: ${{ steps.apply.outputs.folder }}
+      run: |
+        cd "$OL_DIR"
+        [ -d "$OL_FOLDER" ] || exit 0
+        git add -- "$OL_FOLDER"
+        if ! git diff --cached --quiet; then
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "openleads: update the pipeline"
+          git push --quiet
+        fi
+    - name: Open an issue
+      if: inputs.issue == 'true' && steps.apply.outputs.changes != '0'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        OL_CHANGES: ${{ steps.apply.outputs.changes }}
+      run: |
+        gh issue create --repo "$GITHUB_REPOSITORY" \
+          --title "OpenLeads: $OL_CHANGES with news, $(date -u +%F)" \
+          --body-file "$RUNNER_TEMP/openleads-news.md"

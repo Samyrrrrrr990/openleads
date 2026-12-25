@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEXT = ["README.md", "server.json", "docs/timed-runs.md", "examples/github-action/weekly-leads.yml"]
+TEXT = ["README.md", "server.json", "docs/pipeline.md", "docs/timed-runs.md", "examples/github-action/weekly-leads.yml"]
 PACKAGES = ["npm/package.json", "app/package.json", "studio/package.json",
             "plugins/openleads/.claude-plugin/plugin.json", ".claude-plugin/marketplace.json"]
 LOCKS = ["app/package-lock.json", "studio/package-lock.json"]

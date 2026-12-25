@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Who sent that cold email? Unmask it</title>
+<meta name="description" content="Paste a cold email. See the tool that sent it, whether it tracks when you open it, what gives it away, and how to get off the list. Read in your browser, never uploaded." />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+<link rel="canonical" href="https://samyrrrrrr990.github.io/openleads/unmask/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://samyrrrrrr990.github.io/openleads/unmask/" />
+<meta property="og:title" content="Who really sent that cold email?" />
+<meta property="og:description" content="Paste a cold email. See the tool that sent it, whether it tracks when you open it, what gives it away, and how to get off the list. Read in your browser, never uploaded." />
+<meta property="og:image" content="https://samyrrrrrr990.github.io/openleads/unmask/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../styles.css?v=18" />
+<link rel="stylesheet" href="../tool.css?v=1" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol></svg>
+
+<header class="nav" id="nav">
+  <a class="brand" href="../index.html" aria-label="OpenLeads home"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="../xray/">X-ray a company</a>
+    <a href="../unmask/">Unmask an email</a>
+    <a href="../log/">Company histories</a>
+    <a href="../docs/index.html">Docs</a>
+  </nav>
+  <div class="nav__cta">
+    <a class="gh-btn" href="https://github.com/Samyrrrrrr990/openleads" rel="noopener">
+      <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg><span>Star on GitHub</span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="tl-hero">
+  <div class="container">
+    <h1>Who really sent that cold email?</h1>
+    <p class="tl-hero__sub">Paste one with its headers. See the tool that sent it, whether it tells them when you open it, what gives it away, and how to get off the list. It's read on this page and never uploaded.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <form class="tl-paste" id="form">
+      <label class="sr-only" for="source">The email, with its headers</label>
+      <textarea id="source" spellcheck="false" placeholder="From: Jordan &lt;jordan@getharborline.example&gt;&#10;Subject: Re: quick question&#10;&#10;Paste the whole message here, or drop an .eml file."></textarea>
+      <div class="tl-row">
+        <button class="tl-btn tl-btn--ink" type="submit">Unmask it</button>
+        <label class="tl-btn tl-file">Open an .eml file<input id="file" type="file" accept=".eml,message/rfc822,text/plain" /></label>
+        <button class="tl-btn" type="button" id="sample">Try a sample</button>
+        <label class="tl-check"><input type="checkbox" id="online" checked /> Look up its domains</label>
+      </div>
+    </form>
+    <div class="tl-result" id="result" aria-live="polite"><p class="tl-quiet">In Gmail: open the message, the three dots, then Show original, then Copy to clipboard.</p></div>
+  </div>
+</section>
+
+<section class="tl-section" style="margin-top:72px">
+  <div class="container">
+    <h2>What it looks at</h2>
+    <p>Cold email tools route links through their own servers and add an invisible image that loads when you open the message. Those addresses, and some headers, name the tool. Many hide behind a sender's own subdomain, but that subdomain has to point at the vendor in public DNS, so the page checks where it points.</p>
+    <p>It never opens a link or loads an image from the email, because that is what a tracker waits for. With "Look up its domains" on, your browser asks Google's public resolver and rdap.org about the domains in it. Your address isn't sent anywhere. Turn it off and nothing leaves the page.</p>
+  </div>
+</section>
+
+<section class="tl-section tl-last">
+  <div class="container">
+    <h2>From your terminal</h2>
+<pre class="tl-cli">pipx install openleads
+openleads unmask message.eml
+openleads unmask message.eml --ask      <span style="color:var(--faint)"># a reply asking where they got your address</span>
+openleads exposed you@yourcompany.com   <span style="color:var(--faint)"># where your address is public, and how to close it</span></pre>
+    <p>Yes, OpenLeads also sends cold email. That's why it knows what to look for, and why it <a href="../docs/responsible-use.html">refuses to do most of this</a>. The list of tools is <a href="https://github.com/Samyrrrrrr990/openleads/blob/main/openleads/senders.json">one JSON file</a> with a source for each. If yours is missing, add it.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="../index.html"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
+        <p>Open source sales tools that run on your computer and show their evidence.</p>
+      </div>
+      <div class="footer__cols">
+        <div><h4>Tools</h4><a href="../xray/">X-ray a company</a><a href="../unmask/">Unmask an email</a><a href="../log/">Company histories</a><a href="../outreach-txt/">outreach.txt</a></div>
+        <div><h4>OpenLeads</h4><a href="../index.html">Home</a><a href="../docs/quickstart.html">Quickstart</a><a href="https://github.com/Samyrrrrrr990/openleads">GitHub</a></div>
+      </div>
+    </div>
+    <div class="footer__legal">
+      <span>© 2026 Samyar Shafiee. Open source under AGPL-3.0.</span>
+    </div>
+  </div>
+</footer>
+<script src="unmask.js?v=1" defer></script>
+</body>
+</html>

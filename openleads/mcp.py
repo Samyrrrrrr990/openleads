@@ -13,6 +13,9 @@ Tools:
 * ``find_lookalikes`` — a customer's website → more businesses like it
 * ``named_customers`` — a company's website → the customers it names there, with sources
 * ``who_do_i_know`` — a company → the people you already know there, for a warm intro
+* ``company_software`` — a company's website → the products its public DNS names
+* ``company_history`` — a company's website → when its prices, headline and customers changed
+* ``unmask_email`` — a cold email → the tool that sent it, what it tracks, how to get out
 * ``find_email``   — a name + company domain → the most likely address, with evidence
 * ``verify_email`` — check one address: safe / risky / bad, and why
 * ``list_sources`` — what OpenLeads can search
@@ -172,6 +175,53 @@ TOOLS = [
             },
         },
         "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "company_software",
+        "description": (
+            "The software a company uses, read from its public DNS in about a second: "
+            "verification records (Linear, Cursor, Anthropic, DocuSign), mail settings (Zendesk, "
+            "HubSpot, Greenhouse) and where help. or status. point. Every product comes with the "
+            "record that names it. A record shows someone there set the product up; it can outlive "
+            "the contract, so say 'has set up', not 'pays for' or 'currently uses'."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"site": {"type": "string", "description": "e.g. 'openai.com'."}},
+            "required": ["site"],
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": True},
+    },
+    {
+        "name": "company_history",
+        "description": (
+            "When a company's pricing, headline, tools and named customers changed, from archived "
+            "copies of its website (Internet Archive), newest first, each with a link to the copy. "
+            "'by' is the first copy that shows a change, so the change may be earlier. Takes up to "
+            "a minute the first time."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "site": {"type": "string", "description": "e.g. 'linear.app'."},
+                "only": {"type": "string", "enum": ["pricing", "headline", "customers", "stack"]},
+                "since": {"type": "string", "description": "A year or month, e.g. '2023-06'."},
+            },
+            "required": ["site"],
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": True},
+    },
+    {
+        "name": "unmask_email",
+        "description": (
+            "Read a cold email's source and say which tool sent it, what it tracks (opens, "
+            "clicks), what gives it away and how to unsubscribe. Give the full original message "
+            "with its headers. Never opens its links or images."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"source": {"type": "string",
+                                      "description": "The whole message, headers included."}},
+            "required": ["source"],
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": True},
     },
     {
         "name": "find_email",
@@ -404,6 +454,25 @@ def _call_tool(name: str, args: dict) -> dict:
                 out["hint"] = ("It names no customers that can be read: logos drawn without "
                                "a name can't be. Try its /customers page in a browser.")
             return out
+        if name in ("company_software", "company_history"):
+            site = str(args.get("site") or "").strip()
+            if not site:
+                raise ValueError("site is required")
+            if name == "company_software":
+                from openleads import xray
+                return xray.scan(site, cache=cache).to_dict()
+            from openleads import timeline
+            only, since = str(args.get("only") or ""), str(args.get("since") or "")
+            if only and only not in timeline.KINDS:
+                raise ValueError(f"only can be {', '.join(timeline.KINDS)}")
+            return json.loads(timeline.dumps(timeline.read(
+                site, cache=cache, since=since, kinds=(only,) if only else timeline.KINDS, probes=3)))
+        if name == "unmask_email":
+            from openleads import unmask
+            source = str(args.get("source") or "")
+            if not source.strip():
+                raise ValueError("source is required: the whole message, headers included")
+            return unmask.unmask(source.encode("utf-8", "replace")).to_dict()
         if name == "who_do_i_know":
             from openleads import cli_known, known
             asked = str(args.get("company") or "").strip()

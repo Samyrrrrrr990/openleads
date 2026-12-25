@@ -97,7 +97,7 @@ jobs:
   leads:
     runs-on: ubuntu-latest
     steps:
-      - uses: Samyrrrrrr990/openleads@v5.29.0
+      - uses: Samyrrrrrr990/openleads@v6.0.0
         id: leads
         with: { query: "marketing agencies in Miami", count: 50 }
       - uses: actions/upload-artifact@v4

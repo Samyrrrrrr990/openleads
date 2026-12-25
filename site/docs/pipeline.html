@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A pipeline in Git · OpenLeads docs</title>
+<meta name="description" content="openleads.toml, plan and apply: who to find and what to watch, as files, run by a GitHub Action. OpenLeads documentation." />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#131418" media="(prefers-color-scheme: dark)" />
+<meta property="og:title" content="A pipeline in Git · OpenLeads docs" />
+<meta property="og:description" content="openleads.toml, plan and apply: who to find and what to watch, as files, run by a GitHub Action. OpenLeads documentation." />
+<meta property="og:image" content="https://samyrrrrrr990.github.io/openleads/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../styles.css?v=18" />
+<link rel="stylesheet" href="docs.css?v=18" />
+</head>
+<body class="docs">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol><symbol id="i-search" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.75" cy="8.75" r="5.25"/><path d="m12.75 12.75 4 4"/></symbol><symbol id="i-menu" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6h13M3.5 10h13M3.5 14h13"/></symbol><symbol id="i-close" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 10 10M15 5 5 15"/></symbol><symbol id="i-arrow-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4m5-5-5 5 5 5"/></symbol><symbol id="i-arrow-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-5-5 5 5-5 5"/></symbol><symbol id="i-external" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13 13 7M8 7h5v5"/></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <a class="brand" href="../index.html" aria-label="OpenLeads home"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="../index.html#labels">How it labels</a>
+    <a href="../index.html#benchmark">Benchmark</a>
+    <a href="../index.html#workspace">Workspace</a>
+    <a href="index.html" class="is-active">Docs</a>
+  </nav>
+  <div class="nav__cta">
+    <button class="dsearch" type="button" data-search-open aria-label="Search the docs" aria-keyshortcuts="Meta+K Control+K /"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="dsearch__label">Search</span><kbd data-mod-k>⌘K</kbd></button>
+    <a class="gh-btn" href="https://github.com/Samyrrrrrr990/openleads" rel="noopener" aria-label="OpenLeads on GitHub">
+      <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg><span class="gh-btn__label">GitHub</span><span class="gh-btn__count" data-stars hidden></span>
+    </a>
+    <button class="dmenu" id="dsbToggle" type="button" aria-label="Open the docs menu" aria-controls="dsb" aria-expanded="false"><svg class="ico ico--open" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><svg class="ico ico--close" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+  </div>
+</header>
+<div class="docs__shell">
+<div class="docs__rail"><nav class="dsb" id="dsb" aria-label="Docs">
+<ul class="dsb__list"><li><a class="dsb__link" href="index.html">Overview</a></li></ul>
+<p class="dsb__sec" id="dsb-get-started">Get started</p><ul class="dsb__list" aria-labelledby="dsb-get-started"><li><a class="dsb__link" href="quickstart.html">Quickstart</a></li><li><a class="dsb__link" href="today.html">Today</a></li><li><a class="dsb__link" href="web.html">Web dashboard</a></li></ul>
+<p class="dsb__sec" id="dsb-guides">Guides</p><ul class="dsb__list" aria-labelledby="dsb-guides"><li><a class="dsb__link" href="customers.html">Start from your website</a></li><li><a class="dsb__link" href="known.html">Who you already know</a></li><li><a class="dsb__link" href="xray.html">X-ray a company</a></li><li><a class="dsb__link" href="log.html">Company history</a></li><li><a class="dsb__link" href="unmask.html">Unmask a cold email</a></li><li><a class="dsb__link" href="exposed.html">Where your email is public</a></li><li><a class="dsb__link" href="pipeline.html" aria-current="page">A pipeline in Git</a></li><li><a class="dsb__link" href="finding.html">Finding leads</a></li><li><a class="dsb__link" href="workspace.html">Workspace</a></li><li><a class="dsb__link" href="sequences.html">Sequences</a></li><li><a class="dsb__link" href="from-apollo.html">Moving from Apollo</a></li><li><a class="dsb__link" href="workflows.html">Workflows</a></li><li><a class="dsb__link" href="sites.html">Sites</a></li><li><a class="dsb__link" href="ai.html">Your model</a></li><li><a class="dsb__link" href="writing.html">Writing emails</a></li><li><a class="dsb__link" href="outreach-txt.html">outreach.txt</a></li><li><a class="dsb__link" href="glass-box.html">Glass Box</a></li><li><a class="dsb__link" href="one-unsubscribe.html">One Unsubscribe format</a></li><li><a class="dsb__link" href="autopilot.html">Autopilot</a></li><li><a class="dsb__link" href="signals.html">Signals</a></li><li><a class="dsb__link" href="commons.html">The Commons</a></li><li><a class="dsb__link" href="deliverability.html">Deliverability</a></li><li><a class="dsb__link" href="sending.html">Sending</a></li><li><a class="dsb__link" href="timed-runs.html">Timed runs</a></li><li><a class="dsb__link" href="automation.html">Automation and assistant</a></li><li><a class="dsb__link" href="mcp.html">Claude, Cursor, and MCP</a></li><li><a class="dsb__link" href="python-api.html">Python API</a></li><li><a class="dsb__link" href="sources.html">Add a source</a></li></ul>
+<p class="dsb__sec" id="dsb-reference">Reference</p><ul class="dsb__list" aria-labelledby="dsb-reference"><li><a class="dsb__link" href="architecture.html">Architecture</a></li><li><a class="dsb__link" href="how-it-works.html">Email engine</a></li><li><a class="dsb__link" href="responsible-use.html">Responsible use</a></li><li><a class="dsb__link" href="licensing.html">Licensing</a></li></ul>
+<p class="dsb__foot"><a href="https://github.com/Samyrrrrrr990/openleads/discussions" rel="noopener">Ask the community<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a><a href="https://github.com/Samyrrrrrr990/openleads/issues/new" rel="noopener">Report an issue<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></p>
+</nav></div>
+<div class="docs__body">
+<main class="docs__main" id="main" tabindex="-1"><article class="prose">
+<div class="dmeta"><nav class="dmeta__crumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span aria-hidden="true">/</span><span>Guides</span></nav><span class="dmeta__time">2 min read</span></div><h1 id="a-pipeline-in-git">A pipeline in Git</h1>
+<p class="lede">Say who to look for and which companies to watch in one file, <code>openleads.toml</code>. <code>openleads plan</code> shows what would change. <code>openleads apply</code> writes it. Run it from a GitHub Action each morning and your repository keeps the history, for free, with no server.</p>
+<div class="codeblock"><pre class="code"><code>[watch]
+companies = [&quot;linear.app&quot;, &quot;notion.so&quot;]
+changes = [&quot;pricing&quot;, &quot;headline&quot;, &quot;customers&quot;, &quot;software&quot;]
+
+[find.dentists]
+query = &quot;dentists in Austin&quot;
+count = 25</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<div class="codeblock"><pre class="code"><code>$ openleads plan
+
+  + dentists    25 new leads (25 in all)
+  ~ linear.app  pricing: Business $14 to $16; software: added OpenAI
+  = notion.so   no change
+
+  2 changes. Nothing was written; `openleads apply` looks again and writes.</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<p>(An example of the output, not a real run.)</p>
+<h2 id="start" class="anchored"><a class="hlink" href="#start">#</a>Start</h2>
+<div class="codeblock"><pre class="code"><code>openleads plan --init     # writes openleads.toml and .github/workflows/openleads.yml
+openleads plan
+openleads apply</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<p><code>apply</code> writes to <code>pipeline/</code>:</p>
+<div class="tablewrap"><table><thead><tr><th>File</th><th>What</th></tr></thead><tbody><tr><td><code>CHANGES.md</code></td><td>what's new, newest day first</td></tr><tr><td><code>companies/linear.app.json</code></td><td>what that company's site and DNS say now</td></tr><tr><td><code>leads/dentists.csv</code></td><td>everyone that search has found</td></tr></tbody></table></div>
+<p>Commit it and <code>git log</code> shows when each thing changed.</p>
+<h2 id="run-it-every-morning" class="anchored"><a class="hlink" href="#run-it-every-morning">#</a>Run it every morning</h2>
+<p>Push the workflow that <code>--init</code> wrote. It runs on weekdays, commits what changed and opens an issue with the news, so GitHub emails you. It needs no secrets.</p>
+<div class="codeblock"><pre class="code"><code>- uses: actions/checkout@v7
+- uses: Samyrrrrrr990/openleads/pipeline@v6.0.0
+  with:
+    issue: &quot;true&quot;       # &quot;false&quot; to only commit</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<p>The job needs <code>contents: write</code> and <code>issues: write</code>.</p>
+<h2 id="leads-need-a-private-repository" class="anchored"><a class="hlink" href="#leads-need-a-private-repository">#</a>Leads need a private repository</h2>
+<p>Leads are people's email addresses. In a GitHub Action, OpenLeads checks that the repository is private before it runs a search, and skips the search if it's public or can't tell. Watching companies works anywhere. If you later make a private repository public, its history goes with it, so delete the leads and their history first.</p>
+<h2 id="rules-it-keeps" class="anchored"><a class="hlink" href="#rules-it-keeps">#</a>Rules it keeps</h2>
+<ul><li><strong>A search never deletes.</strong> Public sources come and go, so someone missing today isn't gone. Remove a row yourself, and note that a later search can add it back.</li><li><strong>A page that didn't load says nothing.</strong> The company keeps yesterday's facts.</li><li><strong>A tool or customer counts as removed only when it's missing twice in a row.</strong></li><li>Nothing here sends email.</li></ul>
+<h2 id="all-the-settings" class="anchored"><a class="hlink" href="#all-the-settings">#</a>All the settings</h2>
+<div class="tablewrap"><table><thead><tr><th>Setting</th><th>Default</th><th>What</th></tr></thead><tbody><tr><td><code>[find.NAME] query</code></td><td></td><td>who to find, as you'd say it</td></tr><tr><td><code>[find.NAME] count</code></td><td>25</td><td>how many, up to 500</td></tr><tr><td><code>[find.NAME] verified_only</code></td><td>true</td><td>only addresses that are safe to send to</td></tr><tr><td><code>[watch] companies</code></td><td></td><td>websites</td></tr><tr><td><code>[watch] changes</code></td><td>all four</td><td><code>pricing</code>, <code>headline</code>, <code>customers</code>, <code>software</code></td></tr><tr><td><code>[output] folder</code></td><td><code>pipeline</code></td><td>where to write, inside the repository</td></tr></tbody></table></div>
+<nav class="prevnext" aria-label="Previous and next page"><a class="pn pn--prev" href="exposed.html" rel="prev"><span class="pn__dir"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg>Previous</span><span class="pn__title">Where your email is public</span></a><a class="pn pn--next" href="finding.html" rel="next"><span class="pn__dir">Next<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></span><span class="pn__title">Finding leads</span></a></nav>
+</article></main>
+<nav class="dtoc" aria-label="On this page"><p class="dtoc__h">On this page</p><ul class="dtoc__list"><li><a class="dtoc__l2" href="#start">Start</a></li><li><a class="dtoc__l2" href="#run-it-every-morning">Run it every morning</a></li><li><a class="dtoc__l2" href="#leads-need-a-private-repository">Leads need a private repository</a></li><li><a class="dtoc__l2" href="#rules-it-keeps">Rules it keeps</a></li><li><a class="dtoc__l2" href="#all-the-settings">All the settings</a></li></ul><p class="dtoc__edit"><a href="https://github.com/Samyrrrrrr990/openleads/edit/main/docs/pipeline.md" rel="noopener">Edit this page<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></p></nav>
+<footer class="footer dfoot">
+  <div class="footer__inner">
+    <div class="footer__brand">
+      <a class="brand" href="../index.html"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
+      <p>Lead finding and a sales workspace that run on your own machine.</p>
+    </div>
+    <div class="footer__cols">
+      <div><h4>Product</h4><a href="../index.html#labels">How it labels</a><a href="../index.html#benchmark">Benchmark</a><a href="../index.html#workspace">Workspace</a><a href="https://github.com/Samyrrrrrr990/openleads/blob/main/CHANGELOG.md">Changelog</a></div>
+      <div><h4>Project</h4><a href="https://github.com/Samyrrrrrr990/openleads">GitHub</a><a href="https://pypi.org/project/openleads/">PyPI</a><a href="https://www.npmjs.com/package/openleads">npm</a><a href="https://github.com/Samyrrrrrr990/openleads/discussions">Discussions</a></div>
+    </div>
+  </div>
+  <div class="footer__legal">
+    <span>© 2026 Samyar Shafiee. Open source under AGPL-3.0.</span>
+    <span><a href="https://github.com/Samyrrrrrr990/openleads/blob/main/COMMERCIAL-LICENSE.md">Commercial license</a></span>
+  </div>
+</footer>
+</div>
+</div>
+<div class="search" id="search" hidden>
+  <div class="search__backdrop" data-search-close></div>
+  <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <div class="search__field"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+      <input id="searchInput" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list" />
+      <button class="search__esc" type="button" data-search-close aria-label="Close search"><span>Esc</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+    </div>
+    <ul class="search__results" id="searchResults" role="listbox" aria-label="Results"></ul>
+    <p class="search__empty" id="searchEmpty" role="status" hidden></p>
+    <p class="search__foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
+  </div>
+</div>
+<script src="docs.js?v=18" defer></script>
+</body>
+</html>

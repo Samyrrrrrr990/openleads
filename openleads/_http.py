@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import contextvars
 import email.utils
+import gzip
 import http.client
 import json
 import os
@@ -108,7 +109,13 @@ def _open(url: str, headers: dict | None = None, timeout: float = DEFAULT_TIMEOU
     req = urllib.request.Request(url, headers=h, data=data,
                                  method="POST" if data else "GET")
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "ignore")
+        raw = r.read()
+    if raw[:2] == b"\x1f\x8b":        # sent compressed although we didn't ask (web archives do)
+        try:
+            raw = gzip.decompress(raw)
+        except (OSError, EOFError, zlib.error):
+            pass
+    return raw.decode("utf-8", "ignore")
 
 
 def _reason(e: Exception) -> str:

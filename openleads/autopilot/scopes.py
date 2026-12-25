@@ -41,6 +41,7 @@ TOOLS = {
     "customers_for_site": "find",
     "find_lookalikes": "find",
     "named_customers": "find",
+    "company_software": "find", "company_history": "find", "unmask_email": "find",
     # draft
     "draft_email": "draft", "draft_from_signal": "draft",
     # workspace
