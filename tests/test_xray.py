@@ -30,7 +30,13 @@ def zone(records):
     ("MS=ms12345678", ("Microsoft (domain verified)", "Email and office", True)),
     ("TAILSCALE-FAWYbK3UOL8Tf83rkJoc", ("Tailscale", "Dev tools", True)),
     ("1password-site-verification=X", ("1Password", "Security and IT", True)),
-    ("neat-pulse-domain-verification-8GMn8nv=x", ("Neat Pulse", "Other", False)),
+    ("neat-pulse-domain-verification-8GMn8nv=x", ("Neat Pulse", "Work and docs", True)),
+    ("_wallet-connect-dns-verification=x", ("WalletConnect", "Dev tools", True)),
+    ("astra-target-verification=x", ("Astra Security", "Security and IT", True)),
+    ("purelymail_ownership_proof=x", ("Purelymail", "Email and office", True)),
+    ("propelauth-domain-verification=x", ("PropelAuth", "Dev tools", True)),
+    ("snowflake-site-verification=x", ("Snowflake", "Dev tools", True)),
+    ("constructor-verification=1", ("Constructor", "Other", False)),
     ("v=MCPv1; k=ed25519; p=abc", ("MCP registry", "AI", True)),
     ("work-os-admin-danger-domain-verification-xx=1", ("WorkOS", "Dev tools", True)),
     ("dtm-domain-verification=x", ("", "", False)),          # a record, but whose?
@@ -41,6 +47,7 @@ def test_reading_a_txt_record(value, want):
 
 def test_hosts_match_the_whole_domain_only():
     assert xray.from_host("acme.zendesk.com.") == ("Zendesk", "Support")
+    assert xray.from_host("mailserver.purelymail.com.") == ("Purelymail", "Email sending")
     assert xray.from_host("notzendesk.com") is None
 
 
@@ -89,7 +96,8 @@ def test_errors_are_not_empty_answers():
 def test_product_names_people_type():
     assert xray.product_named("open ai") == "OpenAI" and xray.product_named("hubspot") == "HubSpot"
     assert xray.product_named("statuspage") == "statuspage" or xray.product_named("atlassian") == "Atlassian"
-    assert xray.product_named("Neat Pulse") == "Neat Pulse"
+    assert xray.product_named("walletconnect") == "WalletConnect"
+    assert xray.product_named("Unknown Tool") == "Unknown Tool"
 
 
 @pytest.fixture

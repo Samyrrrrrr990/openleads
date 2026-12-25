@@ -6,6 +6,10 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- `openleads xray` and `openleads uses` now recognise 26 more products from public DNS records,
+  including Snowflake, Confluent, Dynatrace, Paddle, PropelAuth, Liveblocks, ConfigCat, Anyscale,
+  WalletConnect, Neat Pulse, ClickFunnels, Telnyx and Purelymail.
+
 ## [6.0.1] - 2026-12-25
 
 - `openleads log` and `openleads plan` no longer say a plan's price went up when its old price is

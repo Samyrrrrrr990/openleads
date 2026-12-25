@@ -266,7 +266,33 @@
   "make": ["Make", "Work and docs"],
   "mintlify": ["Mintlify", "Docs and community"],
   "rillet": ["Rillet", "Money"],
-  "airalo": ["Airalo", "Other"]
+  "airalo": ["Airalo", "Other"],
+  "anyscale": ["Anyscale", "AI"],
+  "gentrace": ["Gentrace", "AI"],
+  "configcat": ["ConfigCat", "Dev tools"],
+  "confluent": ["Confluent", "Dev tools"],
+  "dynatrace": ["Dynatrace", "Dev tools"],
+  "liveblocks": ["Liveblocks", "Dev tools"],
+  "propelauth": ["PropelAuth", "Dev tools"],
+  "snowflake": ["Snowflake", "Dev tools"],
+  "unblocked": ["Unblocked", "Dev tools"],
+  "vmware-cloud": ["VMware Cloud", "Dev tools"],
+  "wallet-connect": ["WalletConnect", "Dev tools"],
+  "neat-pulse": ["Neat Pulse", "Work and docs"],
+  "parsec": ["Parsec", "Work and docs"],
+  "beautifulai": ["Beautiful.ai", "Design"],
+  "acumbamail": ["Acumbamail", "Sales and marketing"],
+  "clickfunnels": ["ClickFunnels", "Sales and marketing"],
+  "opine": ["Opine", "Sales and marketing"],
+  "brave-ledger": ["Brave Creators", "Ads and search"],
+  "taaft": ["There's An AI For That", "Ads and search"],
+  "northpass": ["Northpass", "Docs and community"],
+  "astra-target": ["Astra Security", "Security and IT"],
+  "gridinsoft": ["Gridinsoft", "Security and IT"],
+  "paddle": ["Paddle", "Money"],
+  "tabs": ["Tabs", "Money"],
+  "purelymail": ["Purelymail", "Email and office"],
+  "telnyx": ["Telnyx", "Other"]
  },
  "hosts": {
   "sendgrid.net": ["SendGrid", "Email sending"],
@@ -392,6 +418,7 @@
   "brevo.com": ["Brevo", "Sales and marketing"],
   "easydmarc.pro": ["EasyDMARC", "Security and IT"],
   "improvmx.com": ["ImprovMX", "Email sending"],
+  "purelymail.com": ["Purelymail", "Email sending"],
   "trustpilotservice.com": ["Trustpilot", "Sales and marketing"]
  }
 }
