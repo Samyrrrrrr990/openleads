@@ -235,3 +235,10 @@ def test_a_title_that_only_names_the_site_is_no_headline():
 def test_a_free_plan_never_gets_a_price():
     from openleads.timeline import plan_moves
     assert plan_moves({"Free": "$0", "Pro": "$8"}, {"Free": "$4,500", "Pro": "$10"}) == ["Pro $8 to $10"]
+
+
+def test_an_amount_you_must_spend_is_not_a_price():
+    from openleads.timeline import pricing
+    page = ("<p>Pro</p><p>$8.75 per user/month</p><p>If you plan to spend at least $5,000 USD, we can invoice you "
+            "annually.</p><p>Includes $10 in credits per month</p><p>Teams with more than $300 per month</p>")
+    assert pricing(page)[0] == {"$": [8.75]}

@@ -38,6 +38,8 @@ In words: `openleads "when did linear.app change its pricing?"`
   to the last.
 - **A tool or customer counts as gone only when it's missing from two copies in a row.** One copy
   without a logo may just not have loaded it.
+- **It reads text, not pictures.** A price drawn as an image is missed, and an animated headline can
+  come out scrambled. That's what the link on every line is for.
 - **An old copy may belong to someone else.** Domains change hands: figma.com was a games site in
   2011. `--since 2016` skips what came before.
 - **Prices in different currencies are never compared.** Some copies were made from Europe.

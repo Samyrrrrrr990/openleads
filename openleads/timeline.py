@@ -36,7 +36,7 @@ CDX = ("https://web.archive.org/cdx/search/cdx?url={url}&output=json"
 RAW = "https://web.archive.org/web/{ts}id_/{url}"      # the page as it was, no toolbar
 SHOW = "https://web.archive.org/web/{ts}/{url}"        # the same copy, for a person
 
-FACTS_V = 4                  # part of the cache key: raise it when extraction changes
+FACTS_V = {"home": 4, "pricing": 5}    # raise one when what is read from that page changes
 SHOTS = 7                    # copies read per page before narrowing dates
 PROBES = 5                   # extra copies read to narrow dates
 WORKERS = 5                  # at once; the Archive is a charity, not a CDN
@@ -138,7 +138,7 @@ _PLAN = re.compile(r"^[A-Z][A-Za-z+]*(?: [A-Z0-9+][A-Za-z0-9+]*){0,2}$")
 _NOT_PLAN = re.compile(r"\b(?:monthly|yearly|annual\w*|billed|billing|save|popular|recommended|get|start\w*|"
                        r"try|buy|contact|sign|from|only|price|pricing|plans?|compare|month|year|new|best|"
                        r"current|includes?|everything|all|learn|choose|select|subscribe|upgrade)\b", re.I)
-_NOT_PRICE = re.compile(r"\b(?:save|off|discount|raised|funding|worth|revenue|refund|saved|savings|"
+_NOT_PRICE = re.compile(r"\b(?:save|off|discount|spend\w*|at least|minimum|threshold|invoiced?|credits?|exceed\w*|more than|less than|raised|funding|worth|revenue|refund|saved|savings|"
                         r"valuation|grant|donat\w*|coupon|bonus|roi|in credits?)\b", re.I)
 
 
@@ -394,7 +394,7 @@ def _captures(url: str, since: str, cache) -> list | None:
 
 
 def _key(page: str, capture) -> str:
-    return f"{FACTS_V}:{page}:{capture[0]}:{capture[1]}"
+    return f"{FACTS_V[page]}:{page}:{capture[0]}:{capture[1]}"
 
 
 def _shot(page: str, capture, domain: str, cache) -> Shot | None:
