@@ -3,12 +3,12 @@
   "changes": [
     {
       "kind": "pricing",
-      "by": "2026-11-01",
+      "by": "2026-12-01",
       "after": "2026-08-01",
-      "text": "removed $0.01, $0.10, $0.15, $0.25, $15, $250, $750",
+      "text": "removed $0.10, $0.15, $0.25, $15, $250, $750",
       "now": "$0, $0.05",
-      "was": "$0, $0.01, $0.05, $0.10, $0.15, $0.25, $15, $250, $750",
-      "evidence": "https://web.archive.org/web/20261101154528/https://posthog.com/pricing",
+      "was": "$0, $0.05, $0.10, $0.15, $0.25, $15, $250, $750",
+      "evidence": "https://web.archive.org/web/20261201010427/https://posthog.com/pricing",
       "before": "https://web.archive.org/web/20260801041003/https://posthog.com/pricing"
     },
     {
@@ -44,42 +44,22 @@
     {
       "kind": "pricing",
       "by": "2026-08-01",
-      "after": "2026-06-01",
-      "text": "added $0.05, $15",
-      "now": "$0, $0.01, $0.05, $0.10, $0.15, $0.25, $15, $250, $750",
-      "was": "$0, $0.01, $0.10, $0.15, $0.25, $250, $750",
-      "evidence": "https://web.archive.org/web/20260801041003/https://posthog.com/pricing",
-      "before": "https://web.archive.org/web/20260601122037/https://posthog.com/pricing"
-    },
-    {
-      "kind": "pricing",
-      "by": "2026-06-01",
       "after": "2026-05-06",
-      "text": "removed $2,000",
-      "now": "$0, $0.01, $0.10, $0.15, $0.25, $250, $750",
-      "was": "$0, $0.01, $0.10, $0.15, $0.25, $250, $750, $2,000",
-      "evidence": "https://web.archive.org/web/20260601122037/https://posthog.com/pricing",
+      "text": "added $0.05, $15; removed $2,000",
+      "now": "$0, $0.05, $0.10, $0.15, $0.25, $15, $250, $750",
+      "was": "$0, $0.10, $0.15, $0.25, $250, $750, $2,000",
+      "evidence": "https://web.archive.org/web/20260801041003/https://posthog.com/pricing",
       "before": "https://web.archive.org/web/20260506142219/https://posthog.com/pricing"
     },
     {
       "kind": "pricing",
       "by": "2026-02-11",
-      "after": "2026-01-09",
+      "after": "2025-10-12",
       "text": "added $0.15, $0.25",
-      "now": "$0, $0.01, $0.10, $0.15, $0.25, $250, $750, $2,000",
-      "was": "$0, $0.01, $0.10, $250, $750, $2,000",
-      "evidence": "https://web.archive.org/web/20260211150936/https://posthog.com/pricing",
-      "before": "https://web.archive.org/web/20260109213849/https://posthog.com/pricing"
-    },
-    {
-      "kind": "pricing",
-      "by": "2025-12-02",
-      "after": "2025-11-05",
-      "text": "added $0.01",
-      "now": "$0, $0.01, $0.10, $250, $750, $2,000",
+      "now": "$0, $0.10, $0.15, $0.25, $250, $750, $2,000",
       "was": "$0, $0.10, $250, $750, $2,000",
-      "evidence": "https://web.archive.org/web/20251202191800/https://posthog.com/pricing",
-      "before": "https://web.archive.org/web/20251105061208/https://posthog.com/pricing"
+      "evidence": "https://web.archive.org/web/20260211150936/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20251012102917/https://posthog.com/pricing"
     },
     {
       "kind": "headline",
@@ -90,6 +70,16 @@
       "was": "PostHog is for product engineers",
       "evidence": "https://web.archive.org/web/20251102041259/https://posthog.com/",
       "before": "https://web.archive.org/web/20251001113510/https://posthog.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2025-10-12",
+      "after": "2025-07-14",
+      "text": "added $0.10; removed $0.20",
+      "now": "$0, $0.10, $250, $750, $2,000",
+      "was": "$0, $0.20, $250, $750, $2,000",
+      "evidence": "https://web.archive.org/web/20251012102917/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20250714181549/https://posthog.com/pricing"
     },
     {
       "kind": "headline",
@@ -103,23 +93,13 @@
     },
     {
       "kind": "pricing",
-      "by": "2025-08-11",
-      "after": "2025-07-14",
-      "text": "added $0.10; removed $0.20",
-      "now": "$0, $0.10, $250, $750, $2,000",
-      "was": "$0, $0.20, $250, $750, $2,000",
-      "evidence": "https://web.archive.org/web/20250811103540/https://posthog.com/pricing",
-      "before": "https://web.archive.org/web/20250714181549/https://posthog.com/pricing"
-    },
-    {
-      "kind": "pricing",
-      "by": "2025-06-09",
-      "after": "2025-05-04",
+      "by": "2025-07-14",
+      "after": "2025-03-01",
       "text": "added $250, $750; removed $450",
       "now": "$0, $0.20, $250, $750, $2,000",
       "was": "$0, $0.20, $450, $2,000",
-      "evidence": "https://web.archive.org/web/20250609183636/https://posthog.com/pricing",
-      "before": "https://web.archive.org/web/20250504134823/https://posthog.com/pricing"
+      "evidence": "https://web.archive.org/web/20250714181549/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20250301234511/https://posthog.com/pricing"
     },
     {
       "kind": "pricing",
@@ -134,12 +114,12 @@
     {
       "kind": "headline",
       "by": "2024-06-01",
-      "after": "2024-04-01",
+      "after": "2024-05-01",
       "text": "\"How developers build successful products\"",
       "now": "How developers build successful products",
       "was": "How engineers build better products",
       "evidence": "https://web.archive.org/web/20240601031320/https://posthog.com/",
-      "before": "https://web.archive.org/web/20240401172111/https://posthog.com/"
+      "before": "https://web.archive.org/web/20240501082639/https://posthog.com/"
     },
     {
       "kind": "headline",
@@ -212,9 +192,9 @@
       "before": "https://web.archive.org/web/20200220221623/https://posthog.com/"
     }
   ],
-  "shots": 56,
+  "shots": 44,
   "copies": 148,
-  "unread": 3,
+  "unread": 4,
   "first": "2020-02-20",
   "last": "2026-12-01",
   "today": {
@@ -225,5 +205,5 @@
     "pricing": "$0, $0.05"
   },
   "error": "",
-  "partial": "3 archived copies didn't load; run it again in an hour to fill the gaps (what was read is kept)"
+  "partial": "4 archived copies didn't load; run it again in an hour to fill the gaps (what was read is kept)"
 }

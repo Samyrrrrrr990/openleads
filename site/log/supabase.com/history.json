@@ -1,0 +1,96 @@
+{
+  "site": "supabase.com",
+  "changes": [
+    {
+      "kind": "pricing",
+      "by": "2023-07-01",
+      "after": "2023-06-04",
+      "text": "added $599",
+      "now": "$0, $0.09, $5, $10, $25, $100, $599",
+      "was": "$0, $0.09, $5, $10, $25, $100",
+      "evidence": "https://web.archive.org/web/20230701201848/https://supabase.com/pricing",
+      "before": "https://web.archive.org/web/20230604205915/https://supabase.com/pricing"
+    },
+    {
+      "kind": "pricing",
+      "by": "2023-04-01",
+      "after": "2023-01-16",
+      "text": "added $5, $100",
+      "now": "$0, $0.09, $5, $10, $25, $100",
+      "was": "$0, $0.09, $10, $25",
+      "evidence": "https://web.archive.org/web/20230401173456/https://supabase.com/pricing",
+      "before": "https://web.archive.org/web/20230116213102/https://supabase.com/pricing"
+    },
+    {
+      "kind": "pricing",
+      "by": "2022-12-02",
+      "after": "2022-10-09",
+      "text": "$0, $0.09, $10, $25",
+      "now": "$0, $0.09, $10, $25",
+      "was": "$0, $0.09, $25",
+      "evidence": "https://web.archive.org/web/20221202163643/https://supabase.com/pricing",
+      "before": "https://web.archive.org/web/20221009081546/https://supabase.com/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2022-05-05",
+      "after": "2022-04-01",
+      "text": "\"Build in a weekend. Scale to millions.\"",
+      "now": "Build in a weekend. Scale to millions.",
+      "was": "The Open Source Firebase Alternative",
+      "evidence": "https://web.archive.org/web/20220505072446/https://supabase.com/",
+      "before": "https://web.archive.org/web/20220401012653/https://supabase.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2022-04-05",
+      "after": "2021-11-24",
+      "text": "$0, $0.09, $25",
+      "now": "$0, $0.09, $25",
+      "was": "$0, $0.09, $25, $50",
+      "evidence": "https://web.archive.org/web/20220405023844/https://supabase.com/pricing",
+      "before": "https://web.archive.org/web/20211124085109/https://supabase.com/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2021-11-27",
+      "after": "2020-09-19",
+      "text": "\"The Open Source Firebase Alternative\"",
+      "now": "The Open Source Firebase Alternative",
+      "was": "Reliable Hosting for Your Website",
+      "evidence": "https://web.archive.org/web/20211127134227/https://supabase.com/",
+      "before": "https://web.archive.org/web/20200919084738/https://supabase.com/"
+    }
+  ],
+  "shots": 29,
+  "copies": 126,
+  "unread": 6,
+  "first": "2020-09-19",
+  "last": "2026-12-01",
+  "today": {
+    "headline": "Build in a weekend Scale to millions",
+    "stack": [],
+    "customers": [
+      "Lovable",
+      "Mozilla",
+      "Pwc",
+      "Figma",
+      "V0",
+      "Bolt",
+      "Github",
+      "Betashares",
+      "Mobbin",
+      "Resend",
+      "Langchain",
+      "1Password",
+      "eXp Realty",
+      "Phoenix Energy",
+      "Chatbase",
+      "Rally"
+    ],
+    "as_of": "2026-12-01",
+    "pricing": "$0, $0.09, $5, $10, $25, $100, $599"
+  },
+  "error": "",
+  "partial": "6 archived copies didn't load; run it again in an hour to fill the gaps (what was read is kept)"
+}

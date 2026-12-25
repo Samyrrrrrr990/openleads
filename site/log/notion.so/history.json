@@ -34,12 +34,12 @@
     {
       "kind": "pricing",
       "by": "2026-03-16",
-      "after": "2025-12-10",
+      "after": "2025-08-05",
       "text": "$0, $8, $10, $20",
       "now": "$0, $8, $10, $20",
       "was": "$8, $10",
       "evidence": "https://web.archive.org/web/20260316012409/https://www.notion.so/pricing",
-      "before": "https://web.archive.org/web/20251210045523/https://www.notion.so/pricing"
+      "before": "https://web.archive.org/web/20250805035013/https://www.notion.so/pricing"
     },
     {
       "kind": "headline",
@@ -94,42 +94,52 @@
     {
       "kind": "headline",
       "by": "2024-11-01",
-      "after": "2024-05-01",
+      "after": "2024-09-01",
       "text": "\"Build something beautiful.\"",
       "now": "Build something beautiful.",
-      "was": "Write, plan, organize, play",
+      "was": "Write. Plan. Organize.",
       "evidence": "https://web.archive.org/web/20241101021740/https://www.notion.so/",
-      "before": "https://web.archive.org/web/20240501004032/https://www.notion.so/"
+      "before": "https://web.archive.org/web/20240901002434/https://www.notion.so/"
+    },
+    {
+      "kind": "headline",
+      "by": "2024-09-01",
+      "after": "2024-08-01",
+      "text": "\"Write. Plan. Organize.\"",
+      "now": "Write. Plan. Organize.",
+      "was": "Write, plan, organize, play",
+      "evidence": "https://web.archive.org/web/20240901002434/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20240801003543/https://www.notion.so/"
     },
     {
       "kind": "pricing",
       "by": "2024-07-01",
-      "after": "2024-05-01",
+      "after": "2024-03-01",
       "text": "Plus $8 to $10",
       "now": "$0, $8, $10, $15",
       "was": "$0, $8, $10, $15, $18, $50, $96",
       "evidence": "https://web.archive.org/web/20240701063039/https://www.notion.so/pricing",
-      "before": "https://web.archive.org/web/20240501115210/https://www.notion.so/pricing"
+      "before": "https://web.archive.org/web/20240301175350/https://www.notion.so/pricing"
     },
     {
       "kind": "headline",
       "by": "2024-05-01",
-      "after": "2023-12-01",
+      "after": "2024-02-01",
       "text": "\"Write, plan, organize, play\"",
       "now": "Write, plan, organize, play",
       "was": "Write, plan, share. With AI at your side.",
       "evidence": "https://web.archive.org/web/20240501004032/https://www.notion.so/",
-      "before": "https://web.archive.org/web/20231201050239/https://www.notion.so/"
+      "before": "https://web.archive.org/web/20240201000431/https://www.notion.so/"
     },
     {
       "kind": "headline",
       "by": "2023-12-01",
-      "after": "2023-06-01",
+      "after": "2023-09-01",
       "text": "\"Write, plan, share. With AI at your side.\"",
       "now": "Write, plan, share. With AI at your side.",
       "was": "Your wiki, docs, & projects. Together.",
       "evidence": "https://web.archive.org/web/20231201050239/https://www.notion.so/",
-      "before": "https://web.archive.org/web/20230601000723/https://www.notion.so/"
+      "before": "https://web.archive.org/web/20230901071133/https://www.notion.so/"
     },
     {
       "kind": "pricing",
@@ -174,7 +184,7 @@
   ],
   "shots": 45,
   "copies": 199,
-  "unread": 2,
+  "unread": 3,
   "first": "2016-01-23",
   "last": "2026-11-06",
   "today": {
@@ -211,5 +221,5 @@
     "pricing": "$0, $8, $10, $20"
   },
   "error": "",
-  "partial": "2 archived copies didn't load; run it again in an hour to fill the gaps (what was read is kept)"
+  "partial": "3 archived copies didn't load; run it again in an hour to fill the gaps (what was read is kept)"
 }
