@@ -35,33 +35,6 @@ CATEGORIES = ("AI", "Dev tools", "Work and docs", "Design", "Sales and marketing
               "Docs and community", "Security and IT", "Money", "People", "Email and office",
               "Email sending", "Ads and search", "Research", "Shop", "Websites", "Other")
 
-# linear-domain-verification=..., cursor-domain-verification-vncvvm=..., docusign=...,
-# segment-site-verification=..., mixpanel-domain-verify=..., ZOOM_verify_Ji3V..., notion_verify_82^
-_VERIFY = re.compile(
-    r"^_?([a-z0-9][a-z0-9-]*?)[-_](?:(?:sending|platform|idp|dashboard|ci|search)[-_])?"
-    r"(?:(?:domain|domains|site|sso|email|account|saml)[-_])?"
-    r"(?:verification|verify|validation|verified|ownership|sso)(?:[-_ =:.]|$)", re.I)
-_PLAIN = re.compile(r"^(docusign|whimsical|elevenlabs|webexdomainverification|segment|workplace)\s*[=:.]", re.I)
-_SHAPES = (
-    (re.compile(r"^MS=ms\d+", re.I), "Microsoft (domain verified)", "Email and office"),
-    (re.compile(r"^TAILSCALE-"), "Tailscale", "Dev tools"),
-    (re.compile(r"^SFMC-"), "Salesforce Marketing Cloud", "Sales and marketing"),
-    (re.compile(r"^00D[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?(?:=|$)"), "Salesforce", "Sales and marketing"),
-    (re.compile(r"^_visual-studio-marketplace-"), "Visual Studio Marketplace", "Dev tools"),
-    (re.compile(r"^fastly-domain-delegation-"), "Fastly", "Dev tools"),
-    (re.compile(r"^have-i-been-pwned-"), "Have I Been Pwned", "Security and IT"),
-    # How a company proves it owns the name of an MCP server in the official registry.
-    (re.compile(r"^v=MCPv1;"), "MCP server (published)", "AI"),
-    (re.compile(r"^(?:brevo|sendinblue)-code:", re.I), "Brevo", "Sales and marketing"),
-    (re.compile(r"^firebase=", re.I), "Firebase", "Dev tools"),
-    (re.compile(r"^(?:proxy-ssl|proxy|cdn)\.webflow\.com$"), "Webflow", "Websites"),
-    (re.compile(r"^amazonses:"), "Amazon SES", "Email sending"),
-    (re.compile(r"^pardot\d+="), "Salesforce Pardot", "Sales and marketing"),
-    (re.compile(r"^teamtailor="), "Teamtailor", "People"),
-    (re.compile(r"^loaderio="), "Loader.io", "Dev tools"),
-)
-
-
 @dataclass
 class Product:
     name: str
@@ -96,16 +69,24 @@ def rules() -> dict:
     return json.loads(Path(__file__).with_name("saas.json").read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=1)
+def _patterns() -> tuple:
+    r = rules()
+    return (re.compile(r["verify"], re.I), re.compile(r["plain"], re.I),
+            [(re.compile(rx, re.I), name, cat) for rx, name, cat in r["shapes"]])
+
+
 # --- reading records (pure) ------------------------------------------------------------------ #
 
 def from_txt(value: str) -> tuple | None:
     """``(name, category, known)`` for a verification record; None when it isn't one, and
     ``("", "", False)`` when it is but doesn't say whose."""
     value = value.strip().strip('"').strip()
-    for rx, name, cat in _SHAPES:
+    verify, plain, shapes = _patterns()
+    for rx, name, cat in shapes:
         if rx.match(value):
             return name, cat, True
-    m = _PLAIN.match(value) or _VERIFY.match(value)
+    m = plain.match(value) or verify.match(value)
     if not m:
         return None
     slug = m.group(1).lower().replace("_", "-")
@@ -237,7 +218,7 @@ def product_named(text: str) -> str:
     """The product someone means: "open ai" -> "OpenAI"; an unknown name comes back as is."""
     want = re.sub(r"[^a-z0-9]", "", (text or "").lower())
     known = {v[0] for v in rules()["tokens"].values()} | {v[0] for v in rules()["hosts"].values()} | {
-        name for _, name, _ in _SHAPES}
+        name for _, name, _ in _patterns()[2]}
     for name in sorted(known, key=len):
         flat = re.sub(r"[^a-z0-9]", "", name.lower())
         if flat == want or (len(want) >= 4 and flat.startswith(want)):

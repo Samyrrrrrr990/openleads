@@ -200,3 +200,33 @@ def test_the_page_escapes_what_a_website_said():
     assert "<script" not in page and "<b>old" not in page and "javascript:" not in page
     assert "1 change in 2 of 9 archived copies, 2024-12 to 2025-01" in page
     assert 'href="https://web.archive.org/web/20250102/https://a.com/"' in page
+
+
+def test_a_copy_that_did_not_load_is_not_waited_for_again(monkeypatch):
+    from openleads import timeline
+    from openleads.cache.store import MemoryCache
+    asked = []
+    monkeypatch.setattr("openleads._http.get_text", lambda url, **k: asked.append(url))
+    cache = MemoryCache()
+    for _ in range(2):
+        assert timeline._shot("home", ("20240101000000", "https://a.com/"), "a.com", cache) is None
+    assert len(asked) == 1
+
+
+def test_a_long_price_list_says_what_moved():
+    from openleads.timeline import price_text
+    assert price_text("$", [0, 8], [0, 10]) == "$0, $10"
+    assert price_text("$", [0, 5, 10, 20, 50], [5, 10, 20, 40]) == "added $40; removed $50"
+
+
+def test_free_coming_and_going_is_not_a_price_change():
+    from openleads.timeline import Shot, changes
+    shots = [Shot("pricing", f"202{i}0101000000", "https://a.com/pricing", prices={"$": p})
+             for i, p in enumerate(([0, 8], [0, 8], [8], [8], [0, 9], [0, 9]))]
+    assert [c.text for c in changes(shots)] == ["$0, $9"]
+
+
+def test_a_title_that_only_names_the_site_is_no_headline():
+    from openleads.timeline import _bare
+    assert all(_bare(t, "https://www.figma.com/") for t in ("Figma", "figma.com", "Welcome to FIGMA.COM", "Figma - Login"))
+    assert not _bare("Figma: the collaborative interface design tool", "https://www.figma.com/")

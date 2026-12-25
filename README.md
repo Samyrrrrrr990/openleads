@@ -4,13 +4,15 @@
 
 # OpenLeads
 
-### Give it your website. Get your customers, with proof.
+### Look up any company from your terminal, with proof.
 
-The open-source lead workspace that runs on your laptop. It reads your site and says
-who buys from you, quoting your own page. It finds those businesses and people in free
-public sources, labels every email with how it was found, watches them for buying
-signals, and lets an AI agent send inside limits it can't talk its way past.
-**No account, no API keys, nothing to pay.**
+What software does Stripe use? When did Linear raise its prices? Which tool sent that cold
+email? Who would buy what you sell? OpenLeads answers from public records, on your laptop,
+and shows the record behind every line. **No account, no API keys, nothing to pay.**
+
+```bash
+uvx openleads xray stripe.com
+```
 
 [![PyPI](https://img.shields.io/pypi/v/openleads.svg?color=1b4ed8&label=pypi)](https://pypi.org/project/openleads/)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
@@ -32,16 +34,53 @@ signals, and lets an AI agent send inside limits it can't talk its way past.
 [**Roadmap**](./ROADMAP.md) ·
 [**Changelog**](./CHANGELOG.md)
 
+<img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/lookup.gif" alt="A terminal running three commands. openleads xray stripe.com lists the software named in Stripe's public DNS, such as Anthropic, OpenAI, Cursor, Linear and Zendesk. openleads log linear.app shows when Linear's prices changed, each with an archived copy. openleads unmask cold.eml names GMass as the tool that sent a cold email and says it tracks opens." width="100%" />
+
+<sub>Real output, recorded with <a href="./launch/lookup.tape">launch/lookup.tape</a>. The archived copies were already cached.</sub>
+
+</div>
+
+## Look things up
+
+| Ask | Command | In your browser |
+|---|---|---|
+| What software has a company set up? | [`openleads xray stripe.com`](./docs/xray.md) | [xray](https://samyrrrrrr990.github.io/openleads/xray/) |
+| Which companies have a product? | [`openleads uses linear`](./docs/xray.md#who-uses-a-product) | [YC totals](https://samyrrrrrr990.github.io/openleads/xray/#yc) |
+| When did its prices or headline change? | [`openleads log linear.app`](./docs/log.md) | [histories](https://samyrrrrrr990.github.io/openleads/log/) |
+| Which tool sent this cold email? | [`openleads unmask message.eml`](./docs/unmask.md) | [unmask](https://samyrrrrrr990.github.io/openleads/unmask/) |
+| Where is my own email public? | [`openleads exposed`](./docs/exposed.md) | |
+| What changed since yesterday? | [`openleads plan`](./docs/pipeline.md) | |
+
+**`xray` reads public DNS.** To turn on single sign-on or send email, a company has to
+publish a record that names the product. Of 4,374 active Y Combinator companies, 89% get
+their mail from Google and 22% have verified their domain with Anthropic. A record means
+someone set the product up, and it can outlive the contract. `--evidence` prints each one.
+
+**`log` is git log for a company.** It reads archived copies of the homepage and pricing page
+and says what changed and when, with a link to the copy that shows it.
+
+**`unmask` turns the tables.** Give it a cold email and it names the tool that sent it, the
+tracking in it and the tells, without opening a link. OpenLeads sends cold email too, so it
+knows where to look.
+
+**`plan` and `apply` keep it in Git.** List companies in `openleads.toml` and a GitHub
+Action checks them each morning, commits what changed and opens an issue with the news.
+
+## Find your customers
+
+<div align="center">
+
 <img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/customers.gif" alt="A terminal running openleads customers mindbodyonline.com --in Austin: it reads the site, names gyms as the buyer with the line from Mindbody's page that says so, shows a two-step plan, and after a yes finds six gyms and yoga studios in Austin, each email labeled safe and found, saved to a list." width="100%" />
 
 <sub>Real output, recorded with <a href="./launch/customers.tape">launch/customers.tape</a>. The wait on live sources is cut.</sub>
 
 </div>
 
-## Try it in 30 seconds
+## Install
 
 ```bash
 pipx install "openleads[all]"     # or: pip install "openleads[all]"
+openleads xray stripe.com         # the software a company has set up
 openleads yoursite.com            # who buys what you sell, and their emails
 openleads know acme.com           # who you already know there
 openleads web                     # the app (openleads web --demo for an invented workspace)
@@ -138,6 +177,8 @@ already pay for, or no model at all.
 | An email finder and verifier | `verify`: seven checks, most of which work without port 25 |
 | A sequencer with warm-up | sequences, an approval queue, and warm-up with seed inboxes and health gates |
 | Intent data | [signals](./docs/signals.md): hiring, new sites, new repos, Hacker News launches, stack changes and new places, each linked to its source |
+| A technographics database | [`xray` and `uses`](./docs/xray.md): the software companies have set up, with the DNS record |
+| Competitor and pricing monitoring | [`log`](./docs/log.md) for the past, [`plan` and `apply`](./docs/pipeline.md) from now on |
 | A relationship map of your inbox | [`know`](./docs/known.md): who you already know at a company, worked out on your computer |
 | Workflow automation | workflows you describe in a sentence or wire on a canvas, with test runs that never send |
 | A CRM for outbound | people, companies, lists, tasks, a deal pipeline and ICP fit scoring |
@@ -248,8 +289,8 @@ OpenLeads is an [MCP server](./docs/mcp.md). Your assistant can find customers f
 website, find and verify leads mid-conversation, read your signals, and work your
 lists, tasks and sequences.
 
-**Claude Code plugin**: the server plus four skills Claude reaches for on its own
-(find customers, prospect, a morning signals briefing, reviewing drafts),
+**Claude Code plugin**: the server plus five skills Claude reaches for on its own
+(find customers, prospect, a company brief, a morning signals briefing, reviewing drafts),
 `/openleads:customers` and `/openleads:lookalike`. In Claude Desktop, Cursor and VS
 Code the server's [prompts](./docs/mcp.md#prompts) give you the same in one click:
 
@@ -320,7 +361,8 @@ leads.write("gyms.csv")            # .csv, .json or .jsonl
 print(leads.report.summary())      # which sources ran, what failed, why it stopped
 ```
 
-[Python API](./docs/python-api.md). There's also a GitHub Action:
+[Python API](./docs/python-api.md). There's also a GitHub Action for one search (for watching
+companies, see [a pipeline in Git](./docs/pipeline.md)):
 
 ```yaml
 - uses: Samyrrrrrr990/openleads@v5.29.0

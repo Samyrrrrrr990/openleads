@@ -31,7 +31,7 @@ def zone(records):
     ("TAILSCALE-FAWYbK3UOL8Tf83rkJoc", ("Tailscale", "Dev tools", True)),
     ("1password-site-verification=X", ("1Password", "Security and IT", True)),
     ("neat-pulse-domain-verification-8GMn8nv=x", ("Neat Pulse", "Other", False)),
-    ("v=MCPv1; k=ed25519; p=abc", ("MCP server (published)", "AI", True)),
+    ("v=MCPv1; k=ed25519; p=abc", ("MCP registry", "AI", True)),
     ("work-os-admin-danger-domain-verification-xx=1", ("WorkOS", "Dev tools", True)),
     ("dtm-domain-verification=x", ("", "", False)),          # a record, but whose?
     ("6c43f0e4-7a6e-41f1-b393-a467b815c9ab", None), ("some words we wrote here", None)])

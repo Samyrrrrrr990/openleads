@@ -10,6 +10,11 @@ Source: https://github.com/Samyrrrrrr990/openleads · PyPI: https://pypi.org/pro
 - [Quickstart](https://samyrrrrrr990.github.io/openleads/docs/quickstart.html): install, find leads, send a first campaign
 - [Start from your website](https://samyrrrrrr990.github.io/openleads/docs/customers.html): `openleads customers acme.com`, who buys from you with quotes from your site; `openleads lookalike customer.com`, more like one customer; `openleads customers-of competitor.com`, the customers a company names on its own site, each with where it was found
 - [Who you already know](https://samyrrrrrr990.github.io/openleads/docs/known.html): `openleads know acme.com`, a warm introduction before a cold email, from your own mailbox headers and LinkedIn export, kept on your computer
+- [X-ray a company](https://samyrrrrrr990.github.io/openleads/docs/xray.html): `openleads xray stripe.com`, the software a company has set up, from its public DNS, with the record behind each product; `openleads uses linear`, the companies that have it. In the browser: https://samyrrrrrr990.github.io/openleads/xray/
+- [Company history](https://samyrrrrrr990.github.io/openleads/docs/log.html): `openleads log linear.app`, when its pricing, headline, tools and customers changed, each linked to an archived copy
+- [Unmask a cold email](https://samyrrrrrr990.github.io/openleads/docs/unmask.html): `openleads unmask message.eml`, the tool that sent it, what it tracks, how to get out. In the browser: https://samyrrrrrr990.github.io/openleads/unmask/
+- [Where your email is public](https://samyrrrrrr990.github.io/openleads/docs/exposed.html): `openleads exposed you@acme.com`, and how to close each place
+- [A pipeline in Git](https://samyrrrrrr990.github.io/openleads/docs/pipeline.html): `openleads plan` and `openleads apply` from `openleads.toml`, run by a GitHub Action
 - [Today](https://samyrrrrrr990.github.io/openleads/docs/today.html): replies, approvals, tasks and signals
 - [Web app](https://samyrrrrrr990.github.io/openleads/docs/web.html): `openleads web`
 

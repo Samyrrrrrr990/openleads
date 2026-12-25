@@ -1,5 +1,24 @@
 {
- "about": "What a public DNS record says about the software a company uses (openleads xray, and site/xray). tokens: the name in a verification TXT record, e.g. linear-domain-verification=... hosts: a domain that mail settings (MX, SPF, DMARC) or a subdomain's CNAME points at.",
+ "about": "What a public DNS record says about the software a company uses (openleads xray, and site/xray). verify: the shape of a verification TXT record, whose first group is the product's name; tokens: those names. plain and shapes: records with a form of their own. hosts: a domain that mail settings (MX, SPF, DMARC) or a subdomain's CNAME points at. Patterns ignore case and work in Python and JavaScript.",
+ "verify": "^_?([a-z0-9][a-z0-9-]*?)[-_](?:(?:sending|platform|idp|dashboard|ci|search)[-_])?(?:(?:domain|domains|site|sso|email|account|saml)[-_])?(?:verification|verify|validation|verified|ownership|sso)(?:[-_ =:.]|$)",
+ "plain": "^(docusign|whimsical|elevenlabs|webexdomainverification|segment|workplace)\\s*[=:.]",
+ "shapes": [
+  ["^MS=ms\\d+", "Microsoft (domain verified)", "Email and office"],
+  ["^TAILSCALE-", "Tailscale", "Dev tools"],
+  ["^SFMC-", "Salesforce Marketing Cloud", "Sales and marketing"],
+  ["^00D[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?(?:=|$)", "Salesforce", "Sales and marketing"],
+  ["^_visual-studio-marketplace-", "Visual Studio Marketplace", "Dev tools"],
+  ["^fastly-domain-delegation-", "Fastly", "Dev tools"],
+  ["^have-i-been-pwned-", "Have I Been Pwned", "Security and IT"],
+  ["^v=MCPv1;", "MCP registry", "AI"],
+  ["^(?:brevo|sendinblue)-code:", "Brevo", "Sales and marketing"],
+  ["^firebase=", "Firebase", "Dev tools"],
+  ["^(?:proxy-ssl|proxy|cdn)\\.webflow\\.com$", "Webflow", "Websites"],
+  ["^amazonses:", "Amazon SES", "Email sending"],
+  ["^pardot\\d+=", "Salesforce Pardot", "Sales and marketing"],
+  ["^teamtailor=", "Teamtailor", "People"],
+  ["^loaderio=", "Loader.io", "Dev tools"]
+ ],
  "subdomains": [
   "status",
   "help",

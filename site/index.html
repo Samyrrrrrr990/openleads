@@ -85,6 +85,23 @@
   </div>
 </section>
 
+<section class="section" id="lookup">
+  <div class="container section__grid">
+    <h2>Look up any company.</h2>
+    <div class="section__body">
+      <p class="section__lead">To turn on single sign-on or send email, a company publishes a DNS record that names the product. OpenLeads reads them and shows you each one.</p>
+<pre class="code">$ openleads xray stripe.com
+<span class="c">AI</span>              Anthropic, ElevenLabs, MCP registry, OpenAI
+<span class="c">Dev tools</span>       Cursor, Docker, Fastly, Linear, Postman, Vercel
+<span class="c">Support</span>         Zendesk
+$ openleads log linear.app --only pricing
+<span class="c">2025-11-12</span>      Basic $8 to $10; Business $14 to $16
+<span class="c">2025-01-07</span>      Business $12 to $14</pre>
+      <p class="section__lead">Three of these run right here, with nothing to install: <a href="xray/">x-ray a company</a>, <a href="unmask/">unmask a cold email</a> to see which tool sent it and what it tracks, or read <a href="log/">when well-known companies changed their prices</a>. From the terminal you can also check <a href="docs/exposed.html">where your own email is public</a> and <a href="docs/pipeline.html">watch companies from a Git repository</a>.</p>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="customers">
   <div class="container section__grid">
     <h2>Give it your website. It says who buys.</h2>
@@ -472,7 +489,8 @@ leads.write("gyms.csv")</pre></div>
         <p>Lead finding and a sales workspace that run on your own machine.</p>
       </div>
       <div class="footer__cols">
-        <div><h4>Product</h4><a href="#labels">How it labels</a><a href="#benchmark">Benchmark</a><a href="#signals">Signals</a><a href="#workspace">Workspace</a><a href="#autopilot">Autopilot</a><a href="outreach-txt/">outreach.txt</a><a href="https://github.com/Samyrrrrrr990/openleads/blob/main/CHANGELOG.md">Changelog</a></div>
+        <div><h4>Free tools</h4><a href="xray/">X-ray a company</a><a href="unmask/">Unmask a cold email</a><a href="log/">Company histories</a><a href="outreach-txt/">outreach.txt</a></div>
+        <div><h4>Product</h4><a href="#labels">How it labels</a><a href="#benchmark">Benchmark</a><a href="#signals">Signals</a><a href="#workspace">Workspace</a><a href="#autopilot">Autopilot</a><a href="https://github.com/Samyrrrrrr990/openleads/blob/main/CHANGELOG.md">Changelog</a></div>
         <div><h4>Docs</h4><a href="docs/quickstart.html">Quickstart</a><a href="docs/finding.html">Finding leads</a><a href="docs/mcp.html">MCP server</a><a href="docs/web.html">Dashboard</a></div>
         <div><h4>Project</h4><a href="https://github.com/Samyrrrrrr990/openleads">GitHub</a><a href="https://pypi.org/project/openleads/">PyPI</a><a href="https://www.npmjs.com/package/openleads">npm</a><a href="docs/responsible-use.html">Responsible use</a></div>
       </div>

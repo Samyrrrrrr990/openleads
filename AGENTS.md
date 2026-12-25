@@ -33,6 +33,11 @@ current folder. Use a scratch directory and a throwaway `OPENLEADS_HOME`.
 | `openleads/customers.py` | start from a website: who buys it, with quotes; lookalikes of a customer |
 | `openleads/named.py` | `customers-of`: the customers a company names on its own site, each with its source |
 | `openleads/known.py` | `know`: who the user already knows, from mail headers and exports; never read subjects or bodies |
+| `openleads/xray.py`, `saas.json` | `xray`, `uses`: software named in public DNS. `site/xray/xray.js` is a port; keep both and `site/data/` in step |
+| `openleads/timeline.py` | `log`: a company's history from the Internet Archive; raise `FACTS_V` when extraction changes |
+| `openleads/unmask.py`, `senders.json` | `unmask`: the tool behind a cold email; never opens its links. Ported to `site/unmask/unmask.js` |
+| `openleads/exposed.py` | `exposed`: where the user's own address is public; not an MCP tool on purpose |
+| `openleads/ascode.py`, `pipeline/action.yml` | `plan`, `apply`: a pipeline as files; never writes leads in a public repository |
 | `openleads/signals/` | hiring, news, new sites, repos, stack changes |
 | `openleads/autopilot/` | constitution.toml limits, agent scopes, the hash-chained ledger |
 | `openleads/mcp.py`, `mcp_workspace.py` | the MCP server; scopes in `autopilot/scopes.py` |

@@ -265,6 +265,26 @@ def plan_moves(was: dict, now: dict) -> list:
             if name in was and was[name] != now[name] and was[name][:1] == now[name][:1]]
 
 
+def _paid(values: list) -> list:
+    """Prices without the 0: "Free" is written so many ways that it comes and goes."""
+    return [v for v in values if v]
+
+
+def price_text(sign: str, was: list, now: list) -> str:
+    """A short list as it is; a long one (usage pricing) as what came and went."""
+    if max(len(was), len(now)) > 4 and set(_paid(was)) & set(_paid(now)):
+        new, gone = ([v for v in _paid(a) if v not in b] for a, b in ((now, was), (was, now)))
+        return "; ".join(f"{word} {money(sign, vs)}" for word, vs in (("added", new), ("removed", gone)) if vs)
+    return money(sign, now)
+
+
+def _bare(text: str, url: str) -> bool:
+    """A title that only repeats the site's name ("Figma", "Welcome to figma.com")."""
+    domain = re.sub(r"^\w+://(www\.)?", "", url).split("/")[0].split(":")[0]
+    said = re.sub(r"^(welcome to|home|login|log in|sign in)\b\s*|\s*\b(home|login|log in|sign in)$", "", _norm(text)).strip()
+    return said in ("", _norm(domain), _norm(domain.split(".")[0]))
+
+
 def _scalar(kind: str, seq: list, same, say) -> list:
     out = []
     runs = _runs(seq, same)
@@ -313,19 +333,20 @@ def changes(shots: list, kinds=KINDS) -> list:
     home = [s for s in shots if s.page == "home"]
     out = []
     if "headline" in kinds:
-        out += _scalar("headline", [(s, s.headline) for s in home if s.headline],
+        out += _scalar("headline", [(s, s.headline) for s in home if s.headline and not _bare(s.headline, s.url)],
                        lambda a, b: _norm(a) == _norm(b), lambda was, now: f'"{now}"')
     priced = [s for s in shots if s.page == "pricing" and s.prices]
     if "pricing" in kinds and priced:
         sign = Counter(sign for s in priced for sign in s.prices).most_common(1)[0][0]
         out += _scalar("pricing", [(s, s.prices[sign]) for s in priced if sign in s.prices],
-                       lambda a, b: a == b, lambda was, now: money(sign, now))
+                       lambda a, b: _paid(a) == _paid(b), lambda was, now: money(sign, now))
         by_link = {s.link: s.plans for s in priced}
         for c in out:
             if c.kind == "pricing":
+                short = price_text(sign, c.was, c.now)
                 c.now, c.was = money(sign, c.now), money(sign, c.was)
                 moves = plan_moves(by_link.get(c.before, {}), by_link.get(c.evidence, {}))
-                c.text = "; ".join(moves) or c.now
+                c.text = "; ".join(moves) or short
     if "stack" in kinds and len(home) > 1:
         own = {_norm(p) for p in re.sub(r"^\w+://(www\.)?", "", home[0].url).split("/")[0].split(".")}
         out += _sets("stack", home, lambda s: [x for x in s.stack if _norm(x) not in own])
@@ -381,9 +402,13 @@ def _shot(page: str, capture, domain: str, cache) -> Shot | None:
     key = _key(page, capture)
     got = cache.get("archive", key) if cache is not None else None
     if got is None:
+        if cache is not None and cache.get("archive-miss", key):
+            return None                       # it didn't load a few minutes ago; don't wait again
         text = get_text(RAW.format(ts=ts, url=url), headers={"Accept-Encoding": "gzip"},
                         timeout=TIMEOUT, retries=1, validate=None)
         if text is None:
+            if cache is not None:
+                cache.set("archive-miss", key, 1)
             return None
         got = facts(text, page, domain)
         if cache is not None:
@@ -464,7 +489,7 @@ def read(site: str, cache=None, since: str = "", kinds=KINDS, shots: int = SHOTS
         return line
     if line.unread:
         line.partial = (f"{line.unread} archived cop{'y' if line.unread == 1 else 'ies'} didn't load; "
-                        "run it again to fill the gaps (what was read is kept)")
+                        "run it again in an hour to fill the gaps (what was read is kept)")
     line.first, line.last = day(good[0].ts), day(good[-1].ts)
     line.changes = changes(good, kinds)
     home = [s for s in good if s.page == "home"]

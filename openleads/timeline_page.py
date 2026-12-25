@@ -45,6 +45,35 @@ def _entry(ch) -> str:
             f'<p class="text">{escape(ch.text)}</p>{was}<p class="src">{links}</p></div></li>')
 
 
+def gallery(rows: list, canonical: str = "") -> str:
+    """The index of several histories: ``[(site, changes, first year, last year)]``."""
+    items = "\n".join(
+        f'<li><time>{escape(a)} to {escape(b)}</time><div><p class="text"><a href="{escape(site)}/">{escape(site)}</a></p>'
+        f'<p class="was">{n} change{"" if n == 1 else "s"}</p></div></li>' for site, n, a, b in rows)
+    link = f'<link rel="canonical" href="{escape(canonical)}" />\n' if canonical else ""
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>git log for companies: pricing and headline history</title>
+<meta name="description" content="When well-known companies changed their pricing and their headline, read from the Internet Archive, with an archived copy behind every line." />
+{link}<style>{CSS}</style>
+</head>
+<body>
+<main>
+<h1>git log, for companies</h1>
+<p class="sub">When they changed their pricing and what they say they do, with an archived copy behind every line. Any other company: <code>pipx run openleads log acme.com</code></p>
+<ol>
+{items}
+</ol>
+<footer><p>Made with <a href="{REPO}">OpenLeads</a>, free and open source. Copies are from the <a href="https://archive.org/" rel="noopener">Internet Archive</a>. None of these companies made or checked these pages.</p></footer>
+</main>
+</body>
+</html>
+"""
+
+
 def render(res, canonical: str = "") -> str:
     """The page for one :class:`openleads.timeline.Timeline`."""
     site, n = escape(res.site), len(res.changes)

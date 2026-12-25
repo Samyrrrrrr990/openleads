@@ -17,7 +17,7 @@ from your machine to the same public sources the CLI uses.
 
 ## Set it up
 
-**Claude Code: the plugin.** The MCP server plus four skills (find customers from
+**Claude Code: the plugin.** The MCP server plus five skills (a company brief, find customers from
 your website, prospect, a morning signals briefing, reviewing drafts) and three
 commands, `/openleads:customers`, `/openleads:lookalike` and `/openleads:today`:
 
@@ -65,6 +65,9 @@ the CLI and the app use.
 | `find_leads` | Plain-English search ("fintech founders", "law firms in London"). Returns people and companies with an email, a deliverability tier (`safe`/`risky`) and evidence (`found`, `pattern`, `guessed`). Takes `count`, `verified_only`, `budget_seconds` (default 45), optional `location`, `source`, `seniority` and `department` filters, and `save_to_list` to also save the results into a workspace list. |
 | `customers_for_site` | A website gives who buys from it: up to three kinds of buyer, each with the exact words on the site that point to it, as searches. With `run=true` it also finds them (`count` per buyer, `budget_seconds` shared) and saves them to the list "Customers for <site>". See [Start from your website](customers.md). |
 | `find_lookalikes` | A customer's website gives more like it: what kind of business it is (with the words on its site that say so) and where, as one search. With `run=true` it finds them and saves the list "Like <site>". |
+| `company_software` | The software a company has set up, from its public DNS, with the record behind each product ([how](./xray.md)) |
+| `company_history` | When a company's pricing, headline, tools and customers changed, with archived copies ([how](./log.md)) |
+| `unmask_email` | Which tool sent a cold email, what it tracks, how to get out ([how](./unmask.md)) |
 | `who_do_i_know` | People you already know at a company, from your own mailbox headers, LinkedIn export or contacts ([how](./known.md)) |
 | `named_customers` | The customers a company names on its own site (logo wall, case studies, testimonials), each with the page it was found on and how its website is known. `save: true` saves them as companies on the list "Named by <site>". |
 | `find_email` | A name plus a company domain gives the most likely address, with evidence. |

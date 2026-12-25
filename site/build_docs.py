@@ -36,6 +36,11 @@ NAV = [
     ("Guides", [
         ("customers", "Start from your website", "Give it your site: it says who buys what you sell, quoting your own page, then finds them."),
         ("known", "Who you already know", "Check for a warm introduction before a cold email, from your own mailbox and LinkedIn export, on your computer."),
+        ("xray", "X-ray a company", "The software a company has set up, read from its public DNS, and which companies use a product."),
+        ("log", "Company history", "git log for a company: when its pricing, headline, tools and customers changed."),
+        ("unmask", "Unmask a cold email", "Which tool sent it, what it tracks, what gives it away, and how to get off the list."),
+        ("exposed", "Where your email is public", "The places a lead finder would find your address, and how to close each one."),
+        ("pipeline", "A pipeline in Git", "openleads.toml, plan and apply: who to find and what to watch, as files, run by a GitHub Action."),
         ("finding", "Finding leads", "How one sentence is routed across the free sources, and what to do when a search comes back short."),
         ("workspace", "Workspace", "People, companies, lists, tasks, deals and data health."),
         ("sequences", "Sequences", "Multi-step email, call and LinkedIn cadences that run themselves."),
