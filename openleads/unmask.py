@@ -121,6 +121,17 @@ def _words(value) -> str:
         return " ".join(str(value or "").split())
 
 
+def address(value) -> tuple:
+    """``(name, address)`` of a From or Reply-To header. The name is decoded after the header
+    is split, so a name like "[Acme] Sales" can't be taken for part of the address."""
+    raw = " ".join(str(value or "").split())
+    m = re.search(r"<\s*([^<>\s]+@[^<>\s]+)\s*>\s*$", raw) or re.search(r"<\s*([^<>\s]+@[^<>\s]+)\s*>", _words(raw))
+    if m:
+        return re.sub(r"\\(.)", r"\1", _words(m.string[:m.start()]).strip().strip('"')).strip(), m.group(1)
+    name, addr = email.utils.parseaddr(raw)
+    return _words(name), addr
+
+
 def bodies(msg) -> tuple:
     """``(html, text)`` of a message."""
     html, text = "", ""
@@ -170,7 +181,7 @@ def read(raw) -> Report:
         raw = raw.encode("utf-8", "surrogateescape")
     msg = email.message_from_bytes(raw.lstrip())
     rep = Report()
-    name, addr = email.utils.parseaddr(_words(msg.get("From")))
+    name, addr = address(msg.get("From"))
     if "@" not in addr:
         rep.error = ("this doesn't look like a whole email. In Gmail open the message, then the three "
                      "dots, then Download message; in Outlook, Save as; in Apple Mail, File, Save As, "
@@ -235,7 +246,7 @@ def read(raw) -> Report:
     if hidden:
         rep.tells.append(f"{hidden} invisible character{'s' if hidden > 1 else ''} inside words, a trick to make "
                          "each copy look different to spam filters.")
-    reply_to = email.utils.parseaddr(_words(msg.get("Reply-To")))[1]
+    reply_to = address(msg.get("Reply-To"))[1]
     if "@" in reply_to and root(reply_to.rsplit("@", 1)[1]) != rep.domain:
         rep.tells.append(f"Replies go to a different domain: {root(reply_to.rsplit('@', 1)[1])}")
     twin = lookalike(rep.domain, [root(host(u)) for u, _ in links] +

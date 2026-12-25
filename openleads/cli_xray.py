@@ -63,7 +63,7 @@ def show(scan, evidence: bool = False, width: int = 100) -> list:
         if evidence:
             out.append("  " + ui.c(cat, ui.AMBER, ui.BOLD))
             for p in products:
-                rec = p.record if len(p.record) <= 62 else p.record[:59] + "..."
+                rec = ui.plain(p.record if len(p.record) <= 62 else p.record[:59] + "...")
                 out.append(f"    {p.name:<28} {ui.c(f'{p.where}: {rec}', ui.FAINT)}")
             continue
         rows = textwrap.wrap(", ".join(p.name for p in products), max(30, width - 24)) or [""]
@@ -212,7 +212,7 @@ def cmd_uses(args) -> int:
         return 0 if users else 1
     print(ui.c(f"\n  \u25c6 {len(users):,} of {len(scans):,} {label} have {product} in their DNS\n", ui.WHITE, ui.BOLD))
     for c, p in users[:max(1, args.limit)]:
-        rec = p.record if len(p.record) <= 52 else p.record[:49] + "..."
+        rec = ui.plain(p.record if len(p.record) <= 52 else p.record[:49] + "...")
         print(f"  {c['name'][:26]:<26}  {c['domain'][:28]:<28}  {ui.c(rec, ui.FAINT)}")
     if len(users) > args.limit:
         print(ui.c(f"  ... and {len(users) - args.limit:,} more (-n to show them, -o users.csv for all)", ui.FAINT))

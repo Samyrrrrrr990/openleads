@@ -127,3 +127,20 @@ def test_the_command(tmp_path, capsys, monkeypatch):
     assert cli.main(["unmask", "--offline", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["tools"][0]["name"] == "GMass"
     assert cli.main(["unmask", str(tmp_path / "none.eml")]) == 2
+
+
+def test_an_email_cannot_drive_the_terminal(tmp_path, capsys):
+    from openleads import cli
+    mail = tmp_path / "m.eml"
+    mail.write_bytes(b"From: =?utf-8?B?G1szMW1BZGE=?= <a@b.example>\nSubject: hi \x1b[2J\x07there " + b"word " * 40 + b"\n\nhello\n")
+    assert cli.main(["unmask", str(mail), "--offline"]) == 0
+    out = capsys.readouterr().out
+    assert "\x1b[2J" not in out and "\x1b[31mAda" not in out and "\x07" not in out
+    assert max(len(line) for line in out.splitlines() if "word" in line) <= 100
+
+
+def test_a_name_with_brackets_is_still_a_name():
+    from openleads.unmask import address
+    assert address("=?utf-8?B?W0FjbWVdIFNhbGVz?= <sales@acme.example>") == ("[Acme] Sales", "sales@acme.example")
+    assert address('"Ada \\"L\\" B" <a@b.example>') == ('Ada "L" B', "a@b.example")
+    assert address("a@b.example (Ada)") == ("Ada", "a@b.example")

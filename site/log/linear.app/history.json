@@ -1,0 +1,107 @@
+{
+  "site": "linear.app",
+  "changes": [
+    {
+      "kind": "headline",
+      "by": "2026-03-01",
+      "after": "2026-02-01",
+      "text": "\"The product development system for teams and agents\"",
+      "now": "The product development system for teams and agents",
+      "was": "Linear is a purpose-built tool for planning and building products",
+      "evidence": "https://web.archive.org/web/20260301093208/https://linear.app/",
+      "before": "https://web.archive.org/web/20260201121143/https://linear.app/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2025-11-12",
+      "after": "2025-10-07",
+      "text": "Basic $8 to $10; Business $14 to $16",
+      "now": "$0, $10, $16",
+      "was": "$0, $8, $14",
+      "evidence": "https://web.archive.org/web/20251112011611/https://linear.app/pricing",
+      "before": "https://web.archive.org/web/20251007142418/https://linear.app/pricing"
+    },
+    {
+      "kind": "pricing",
+      "by": "2024-12-06",
+      "after": "2024-11-08",
+      "text": "Business $12 to $14",
+      "now": "$0, $8, $14",
+      "was": "$0, $8, $12",
+      "evidence": "https://web.archive.org/web/20241206182025/https://linear.app/pricing",
+      "before": "https://web.archive.org/web/20241108205237/https://linear.app/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2024-07-03",
+      "after": "2024-06-01",
+      "text": "\"Linear is a purpose-built tool for planning and building products\"",
+      "now": "Linear is a purpose-built tool for planning and building products",
+      "was": "Linear is a better way to build products",
+      "evidence": "https://web.archive.org/web/20240703002614/https://linear.app/",
+      "before": "https://web.archive.org/web/20240601072234/https://linear.app/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2024-05-16",
+      "after": "2024-04-19",
+      "text": "$0, $8, $12",
+      "now": "$0, $8, $12",
+      "was": "$8, $14",
+      "evidence": "https://web.archive.org/web/20240516194329/https://linear.app/pricing",
+      "before": "https://web.archive.org/web/20240419040345/https://linear.app/pricing"
+    },
+    {
+      "kind": "pricing",
+      "by": "2022-11-28",
+      "after": "2022-10-01",
+      "text": "$8, $14",
+      "now": "$8, $14",
+      "was": "$0, $8, $12",
+      "evidence": "https://web.archive.org/web/20221128204453/https://linear.app/pricing",
+      "before": "https://web.archive.org/web/20221001070847/https://linear.app/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2022-11-01",
+      "after": "2022-10-01",
+      "text": "\"Linear is a better way to build products\"",
+      "now": "Linear is a better way to build products",
+      "was": "The issue tracking tool you'll enjoy using",
+      "evidence": "https://web.archive.org/web/20221101110452/https://linear.app/",
+      "before": "https://web.archive.org/web/20221001072440/https://linear.app"
+    },
+    {
+      "kind": "pricing",
+      "by": "2020-12-03",
+      "after": "2020-09-26",
+      "text": "$0, $8, $12",
+      "now": "$0, $8, $12",
+      "was": "$0, $8",
+      "evidence": "https://web.archive.org/web/20201203220652/https://linear.app/pricing",
+      "before": "https://web.archive.org/web/20200926200833/https://linear.app/pricing"
+    }
+  ],
+  "shots": 55,
+  "copies": 160,
+  "unread": 1,
+  "first": "2019-04-18",
+  "last": "2026-12-02",
+  "today": {
+    "headline": "The product development system for teams and agents",
+    "stack": [],
+    "customers": [
+      "OpenAI",
+      "Vercel",
+      "Salesforce",
+      "Figma",
+      "Cursor",
+      "Coinbase",
+      "Ramp"
+    ],
+    "as_of": "2026-12-01",
+    "pricing": "$0, $10, $16"
+  },
+  "error": "",
+  "partial": "1 archived copy didn't load; run it again in an hour to fill the gaps (what was read is kept)"
+}

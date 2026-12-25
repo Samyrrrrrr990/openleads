@@ -6,7 +6,9 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
-Six commands for looking things up. Each answers from public records and shows the record.
+## [6.0.0] - 2026-12-25
+
+New commands for looking things up. Each answers from public records and shows the record.
 
 - **`openleads xray stripe.com`: the software a company has set up**, from its public DNS, in
   about a second. To turn on single sign-on or send email, a company publishes a record that

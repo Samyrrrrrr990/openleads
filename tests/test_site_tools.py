@@ -71,6 +71,7 @@ MAILS = [
     "From: Ann <ann@corp.example>\nTo: b@c.example\nSubject: Re: lunch\nIn-Reply-To: <1@c.example>\n\nSee https://maps.corp.example/x and unsubscribe\n",
     "From: a@b.example\nContent-Type: multipart/mixed; boundary=q\n\n--q\nContent-Type: text/plain; name=\"notes.txt\"\n\nhttps://x.gmtrack.net/1\n"
     "--q\nContent-Type: message/rfc822\n\nFrom: z@z.example\nContent-Type: text/plain\n\nplain body https://www.z.example/\n--q--\n",
+    "From: =?utf-8?B?W0FjbWVdIFNhbGVz?= <sales@acme.example>\nReply-To: =?utf-8?Q?=22R=22_=3Cr=40else.example=3E?=\nSubject: x\n\nhi\n",
     "just some words",
 ]
 

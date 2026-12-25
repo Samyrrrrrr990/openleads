@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sys
+import textwrap
 
 from openleads import ui
 
@@ -25,12 +27,14 @@ def add_parser(sub) -> None:
     p.set_defaults(func=cmd_unmask)
 
 
-def show(rep) -> list:
+def show(rep, width: int = 100) -> list:
     """The report as lines (pure apart from colour)."""
     from openleads.unmask import KINDS, rules
 
     def row(label, text, *color):
-        return f"  {ui.c(f'{label:<12}', ui.FAINT)}{ui.c(text, *(color or (ui.WHITE,)))}"
+        rows = textwrap.wrap(ui.plain(text), max(40, width - 16), break_on_hyphens=False) or [""]
+        return "\n".join(f"  {ui.c(f'{label if not i else str():<12}', ui.FAINT)}{ui.c(r, *(color or (ui.WHITE,)))}"
+                         for i, r in enumerate(rows))
     who = f"{rep.sender_name} <{rep.sender}>" if rep.sender_name else rep.sender
     out = ["", row("From", who, ui.WHITE, ui.BOLD), row("Subject", rep.subject or "(none)")]
     if rep.registered:
@@ -64,7 +68,7 @@ def show(rep) -> list:
                    ui.WHITE if rep.unsubscribe else ui.RED))
     out.append(row("", "The email can't prove which database had you. These hold work addresses and "
                        "take removals:", ui.FAINT))
-    out += [row("", f"{b['name']:<17} {b['url']}", ui.FAINT) for b in rules()["brokers"]]
+    out += [f"  {'':<12}{ui.c(b['name'].ljust(17) + b['url'], ui.FAINT)}" for b in rules()["brokers"]]
     return out
 
 
@@ -90,7 +94,7 @@ def cmd_unmask(args) -> int:
     if rep.error:
         print(f"[!] {rep.error}.", file=sys.stderr)
         return 1
-    print("\n".join(show(rep)))
+    print("\n".join(show(rep, min(110, shutil.get_terminal_size((100, 20)).columns))))
     if args.ask:
         print("\n" + ui.c("  A reply you can send:", ui.WHITE, ui.BOLD) + "\n")
         print("\n".join("  " + ln for ln in unmask.ask(rep).split("\n")))

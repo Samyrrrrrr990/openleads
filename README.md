@@ -36,7 +36,7 @@ uvx openleads xray stripe.com
 
 <img src="https://raw.githubusercontent.com/Samyrrrrrr990/openleads/main/docs/assets/lookup.gif" alt="A terminal running three commands. openleads xray stripe.com lists the software named in Stripe's public DNS, such as Anthropic, OpenAI, Cursor, Linear and Zendesk. openleads log linear.app shows when Linear's prices changed, each with an archived copy. openleads unmask cold.eml names GMass as the tool that sent a cold email and says it tracks opens." width="100%" />
 
-<sub>Real output, recorded with <a href="./launch/lookup.tape">launch/lookup.tape</a>. The archived copies were already cached.</sub>
+<sub>Real output, recorded with <a href="./launch/lookup.sh">launch/lookup.sh</a>. The archived copies were already cached.</sub>
 
 </div>
 
@@ -365,7 +365,7 @@ print(leads.report.summary())      # which sources ran, what failed, why it stop
 companies, see [a pipeline in Git](./docs/pipeline.md)):
 
 ```yaml
-- uses: Samyrrrrrr990/openleads@v5.29.0
+- uses: Samyrrrrrr990/openleads@v6.0.0
   with: { query: "marketing agencies in Miami", count: 50 }
 ```
 

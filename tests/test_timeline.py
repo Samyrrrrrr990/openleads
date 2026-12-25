@@ -230,3 +230,8 @@ def test_a_title_that_only_names_the_site_is_no_headline():
     from openleads.timeline import _bare
     assert all(_bare(t, "https://www.figma.com/") for t in ("Figma", "figma.com", "Welcome to FIGMA.COM", "Figma - Login"))
     assert not _bare("Figma: the collaborative interface design tool", "https://www.figma.com/")
+
+
+def test_a_free_plan_never_gets_a_price():
+    from openleads.timeline import plan_moves
+    assert plan_moves({"Free": "$0", "Pro": "$8"}, {"Free": "$4,500", "Pro": "$10"}) == ["Pro $8 to $10"]

@@ -9,7 +9,7 @@ $ openleads log linear.app --only pricing
   2025-11-12  pricing    Basic $8 to $10; Business $14 to $16
                          $0, $8, $14  ->  $0, $10, $16
                          https://web.archive.org/web/20251112.../https://linear.app/pricing
-  2025-05-10  pricing    Business $12 to $14
+  2024-12-06  pricing    Business $12 to $14
   ...
 ```
 

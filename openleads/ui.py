@@ -34,6 +34,12 @@ GREEN = "\033[38;5;78m"
 AMBER = "\033[38;5;179m"
 
 
+def plain(text) -> str:
+    """Text a stranger wrote (an email subject, a headline, a DNS record) without the control
+    characters that could move the cursor or recolour the terminal."""
+    return "".join(ch if ch.isprintable() else " " if ch.isspace() else "" for ch in str(text))
+
+
 def c(text: str, *codes: str) -> str:
     """Wrap ``text`` in ANSI ``codes`` (no-op when color is disabled)."""
     if not _USE_COLOR or not codes:

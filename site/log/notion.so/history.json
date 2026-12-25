@@ -1,0 +1,215 @@
+{
+  "site": "notion.so",
+  "changes": [
+    {
+      "kind": "headline",
+      "by": "2026-08-09",
+      "after": "2026-07-07",
+      "text": "\"Where teams and agents Think together.\"",
+      "now": "Where teams and agents Think together.",
+      "was": "Meet the night shift.",
+      "evidence": "https://web.archive.org/web/20260809180631/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20260707095648/https://www.notion.so/"
+    },
+    {
+      "kind": "headline",
+      "by": "2026-05-04",
+      "after": "2026-04-03",
+      "text": "\"Meet the night shift.\"",
+      "now": "Meet the night shift.",
+      "was": "Think together.",
+      "evidence": "https://web.archive.org/web/20260504184710/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20260403173732/https://www.notion.so/"
+    },
+    {
+      "kind": "headline",
+      "by": "2026-04-03",
+      "after": "2026-03-01",
+      "text": "\"Think together.\"",
+      "now": "Think together.",
+      "was": "One workspace. Zero busywork.",
+      "evidence": "https://web.archive.org/web/20260403173732/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20260301104430/https://www.notion.so/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2026-03-16",
+      "after": "2025-12-10",
+      "text": "$0, $8, $10, $20",
+      "now": "$0, $8, $10, $20",
+      "was": "$8, $10",
+      "evidence": "https://web.archive.org/web/20260316012409/https://www.notion.so/pricing",
+      "before": "https://web.archive.org/web/20251210045523/https://www.notion.so/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2025-11-13",
+      "after": "2025-10-18",
+      "text": "\"One workspace. Zero busywork.\"",
+      "now": "One workspace. Zero busywork.",
+      "was": "Work faster with your AI team.",
+      "evidence": "https://web.archive.org/web/20251113110238/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20251018050737/https://www.notion.so/"
+    },
+    {
+      "kind": "headline",
+      "by": "2025-10-18",
+      "after": "2025-09-04",
+      "text": "\"Work faster with your AI team.\"",
+      "now": "Work faster with your AI team.",
+      "was": "The AI workspace that works for you.",
+      "evidence": "https://web.archive.org/web/20251018050737/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20250904181119/https://www.notion.so/"
+    },
+    {
+      "kind": "headline",
+      "by": "2025-07-28",
+      "after": "2025-05-08",
+      "text": "\"The AI workspace that works for you.\"",
+      "now": "The AI workspace that works for you.",
+      "was": "The happier workspace",
+      "evidence": "https://web.archive.org/web/20250728204801/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20250508042600/https://www.notion.so/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2025-03-11",
+      "after": "2024-12-04",
+      "text": "$8, $10",
+      "now": "$8, $10",
+      "was": "$0, $8, $10, $15",
+      "evidence": "https://web.archive.org/web/20250311061828/https://www.notion.so/pricing",
+      "before": "https://web.archive.org/web/20241204164352/https://www.notion.so/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2025-02-13",
+      "after": "2025-01-02",
+      "text": "\"The happier workspace\"",
+      "now": "The happier workspace",
+      "was": "Build something beautiful.",
+      "evidence": "https://web.archive.org/web/20250213163706/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20250102170031/https://www.notion.so/"
+    },
+    {
+      "kind": "headline",
+      "by": "2024-11-01",
+      "after": "2024-05-01",
+      "text": "\"Build something beautiful.\"",
+      "now": "Build something beautiful.",
+      "was": "Write, plan, organize, play",
+      "evidence": "https://web.archive.org/web/20241101021740/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20240501004032/https://www.notion.so/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2024-07-01",
+      "after": "2024-05-01",
+      "text": "Plus $8 to $10",
+      "now": "$0, $8, $10, $15",
+      "was": "$0, $8, $10, $15, $18, $50, $96",
+      "evidence": "https://web.archive.org/web/20240701063039/https://www.notion.so/pricing",
+      "before": "https://web.archive.org/web/20240501115210/https://www.notion.so/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2024-05-01",
+      "after": "2023-12-01",
+      "text": "\"Write, plan, organize, play\"",
+      "now": "Write, plan, organize, play",
+      "was": "Write, plan, share. With AI at your side.",
+      "evidence": "https://web.archive.org/web/20240501004032/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20231201050239/https://www.notion.so/"
+    },
+    {
+      "kind": "headline",
+      "by": "2023-12-01",
+      "after": "2023-06-01",
+      "text": "\"Write, plan, share. With AI at your side.\"",
+      "now": "Write, plan, share. With AI at your side.",
+      "was": "Your wiki, docs, & projects. Together.",
+      "evidence": "https://web.archive.org/web/20231201050239/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20230601000723/https://www.notion.so/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2023-06-01",
+      "after": "2022-08-06",
+      "text": "added $15, $18; removed $4, $5, $48",
+      "now": "$8, $10, $15, $18, $50, $96",
+      "was": "$4, $5, $8, $10, $48, $50, $96",
+      "evidence": "https://web.archive.org/web/20230601153919/https://www.notion.so/pricing",
+      "before": "https://web.archive.org/web/20220806134048/https://www.notion.so/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2023-06-01",
+      "after": "2022-12-01",
+      "text": "\"Your wiki, docs, & projects. Together.\"",
+      "now": "Your wiki, docs, & projects. Together.",
+      "was": "One workspace. Every team.",
+      "evidence": "https://web.archive.org/web/20230601000723/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20221201003835/https://www.notion.so/"
+    },
+    {
+      "kind": "headline",
+      "by": "2021-12-01",
+      "after": "2021-01-01",
+      "text": "\"One workspace. Every team.\"",
+      "now": "One workspace. Every team.",
+      "was": "Notion – The all-in-one workspace for your notes, tasks, wikis, and databases.",
+      "evidence": "https://web.archive.org/web/20211201051252/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20210101122017/https://www.notion.so/"
+    },
+    {
+      "kind": "headline",
+      "by": "2019-01-13",
+      "after": "2018-01-09",
+      "text": "\"Notion – The all-in-one workspace for your notes, tasks, wikis, and databases.\"",
+      "now": "Notion – The all-in-one workspace for your notes, tasks, wikis, and databases.",
+      "was": "Notion – Docs, Wikis, Tasks. Seamlessly in one.",
+      "evidence": "https://web.archive.org/web/20190113011017/https://www.notion.so/",
+      "before": "https://web.archive.org/web/20180109230041/https://www.notion.so/"
+    }
+  ],
+  "shots": 45,
+  "copies": 199,
+  "unread": 2,
+  "first": "2016-01-23",
+  "last": "2026-11-06",
+  "today": {
+    "headline": "Where teams and agents Think together.",
+    "stack": [
+      "Contentful"
+    ],
+    "customers": [
+      "OpenAI",
+      "A24",
+      "Figma",
+      "Federal Express",
+      "Ramp",
+      "Cursor",
+      "Substack",
+      "Nvidia",
+      "Toyota",
+      "Clay",
+      "Automobili Lamborghini",
+      "David Zwirner, Inc",
+      "Vercel",
+      "Faire",
+      "Lovable",
+      "goop, Inc",
+      "Discord",
+      "Dolby Laboratories",
+      "1Password",
+      "L'Oreal",
+      "Volvo",
+      "Remote.com",
+      "Patreon"
+    ],
+    "as_of": "2026-11-06",
+    "pricing": "$0, $8, $10, $20"
+  },
+  "error": "",
+  "partial": "2 archived copies didn't load; run it again in an hour to fill the gaps (what was read is kept)"
+}

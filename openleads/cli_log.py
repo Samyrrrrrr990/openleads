@@ -58,12 +58,12 @@ def lines(line, width: int = 100) -> list:
     out = []
     for ch in line.changes:
         head = f"  {ui.c(ch.by, ui.AMBER)}  {ui.c(f'{ch.kind:<9}', COLORS.get(ch.kind, ui.WHITE), ui.BOLD)}  "
-        body = textwrap.wrap(ch.text, max(30, width - 25)) or [""]
+        body = textwrap.wrap(ui.plain(ch.text), max(30, width - 25)) or [""]
         out.append(head + body[0])
         out += [" " * 25 + b for b in body[1:]]
         if ch.was and ch.kind == "headline":
             out += [" " * 25 + ui.c(b, ui.FAINT) for b in
-                    textwrap.wrap(f'was "{ch.was}"', max(30, width - 25))]
+                    textwrap.wrap(ui.plain(f'was "{ch.was}"'), max(30, width - 25))]
         elif ch.was and ch.text == ch.now:
             out += [" " * 25 + ui.c(b, ui.FAINT) for b in textwrap.wrap(f"was {ch.was}", max(30, width - 25))]
         elif ch.was:

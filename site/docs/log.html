@@ -52,7 +52,7 @@
   2025-11-12  pricing    Basic $8 to $10; Business $14 to $16
                          $0, $8, $14  -&gt;  $0, $10, $16
                          https://web.archive.org/web/20251112.../https://linear.app/pricing
-  2025-05-10  pricing    Business $12 to $14
+  2024-12-06  pricing    Business $12 to $14
   ...</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
 <p>Every line links to the archived copy that shows the change, so you can check it. Some histories are already <a href="https://samyrrrrrr990.github.io/openleads/log/">on the website</a>.</p>
 <h2 id="options" class="anchored"><a class="hlink" href="#options">#</a>Options</h2>
@@ -63,7 +63,7 @@ openleads log acme.com --html acme.html   # a page you can send someone
 openleads log acme.com --json</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
 <p>In words: <code>openleads &quot;when did linear.app change its pricing?&quot;</code></p>
 <h2 id="how-to-read-it" class="anchored"><a class="hlink" href="#how-to-read-it">#</a>How to read it</h2>
-<ul><li><strong>Dates are "seen by".</strong> The date is the first archived copy that shows the change. The change itself happened some time between that copy and the one before.</li><li><strong>It samples.</strong> A site can have hundreds of copies. OpenLeads reads some, then reads more around each price and headline change to narrow the date. The first line says how many were read. A change that was undone between two copies can be missed; <code>--deep</code> reads more, and every run adds to the last.</li><li><strong>A tool or customer counts as gone only when it's missing from two copies in a row.</strong> One copy without a logo may just not have loaded it.</li><li><strong>Prices in different currencies are never compared.</strong> Some copies were made from Europe.</li></ul>
+<ul><li><strong>Dates are "seen by".</strong> The date is the first archived copy that shows the change. The change itself happened some time between that copy and the one before.</li><li><strong>It samples.</strong> A site can have hundreds of copies. OpenLeads reads some, then reads more around each price and headline change to narrow the date. The first line says how many were read. A change that was undone between two copies can be missed; <code>--deep</code> reads more, and every run adds to the last.</li><li><strong>A tool or customer counts as gone only when it's missing from two copies in a row.</strong> One copy without a logo may just not have loaded it.</li><li><strong>An old copy may belong to someone else.</strong> Domains change hands: figma.com was a games site in<ul><li><code>--since 2016</code> skips what came before.</li></ul></li><li><strong>Prices in different currencies are never compared.</strong> Some copies were made from Europe.</li></ul>
 <p>The first run takes up to a minute, because the Internet Archive is slow and OpenLeads asks it gently. What was read is kept, so the next run is quick. If you use this a lot, <a href="https://archive.org/donate">donate to the Archive</a>.</p>
 <h2 id="from-an-assistant" class="anchored"><a class="hlink" href="#from-an-assistant">#</a>From an assistant</h2>
 <p>The <a href="mcp.html">MCP server</a> has it as <code>company_history</code>.</p>

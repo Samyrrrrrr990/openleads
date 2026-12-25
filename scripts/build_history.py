@@ -2,6 +2,7 @@
 """Write site/log/: one page per company with its history from the Internet Archive.
 
     python3 scripts/build_history.py linear.app figma.com:2015  # read these (from a year on)
+    python3 scripts/build_history.py --cached linear.app        # draw it again, reading next to nothing
     python3 scripts/build_history.py --index                    # only the index
 
 Each page is what ``openleads log SITE --html`` writes. Copies already read are cached, so
@@ -17,13 +18,13 @@ OUT = ROOT / "site" / "log"
 BASE = "https://samyrrrrrr990.github.io/openleads/log/"
 
 
-def build(asked: str) -> str:
+def build(asked: str, shots: int = 12, probes: int = 8) -> str:
     from openleads import timeline, timeline_page
     from openleads.cache.store import Cache
     site, _, since = asked.partition(":")      # figma.com:2015, once Figma owned the name
     cache = Cache()
     try:
-        res = timeline.read(site, cache=cache, since=since, kinds=("pricing", "headline"), shots=12, probes=8)
+        res = timeline.read(site, cache=cache, since=since, kinds=("pricing", "headline"), shots=shots, probes=probes)
     finally:
         cache.close()
     if res.error or not res.changes:
@@ -47,6 +48,6 @@ def index() -> None:
 
 if __name__ == "__main__":
     for name in [a for a in sys.argv[1:] if not a.startswith("-")]:
-        print(build(name), flush=True)
+        print(build(name, *((2, 0) if "--cached" in sys.argv else ())), flush=True)
     if "--index" in sys.argv:
         index()

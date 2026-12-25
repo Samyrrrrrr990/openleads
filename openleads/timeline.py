@@ -260,9 +260,10 @@ def money(sign: str, values: list) -> str:
 
 
 def plan_moves(was: dict, now: dict) -> list:
-    """``["Business $12 to $14"]`` for plans named on both copies, in the same currency."""
+    """``["Business $12 to $14"]`` for plans named on both copies, in the same currency.
+    A "Free" plan with a price is a misread number, so that plan is never quoted."""
     return [f"{name} {was[name]} to {now[name]}" for name in now
-            if name in was and was[name] != now[name] and was[name][:1] == now[name][:1]]
+            if name in was and _norm(name) != "free" and was[name] != now[name] and was[name][:1] == now[name][:1]]
 
 
 def _paid(values: list) -> list:

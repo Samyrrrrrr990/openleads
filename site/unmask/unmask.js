@@ -83,10 +83,11 @@
     return m ? unescape(m[1] ?? m[2] ?? m[3] ?? "") : "";
   };
   const address = (value) => {
-    const s = words(value), m = s.match(/^(.*?)<([^<>]*)>/);
-    if (m) return [m[1].trim().replace(/^"|"$/g, "").replace(/\\(.)/g, "$1"), m[2].trim()];
-    const c = s.match(/^([^\s(]+)\s*(?:\((.*)\))?/);
-    return c ? [c[2] || "", c[1]] : ["", ""];
+    const raw = squash(String(value || ""));
+    const m = raw.match(/<\s*([^<>\s]+@[^<>\s]+)\s*>\s*$/) || words(raw).match(/<\s*([^<>\s]+@[^<>\s]+)\s*>/);
+    if (m) return [words(m.input.slice(0, m.index)).trim().replace(/^"+|"+$/g, "").replace(/\\(.)/g, "$1").trim(), m[1]];
+    const c = raw.match(/^([^\s(]+)\s*(?:\((.*)\))?/);
+    return c ? [words(c[2] || ""), c[1]] : ["", ""];
   };
   const isPixel = (tag) => ["width", "height"].some((a) => ["0", "1"].includes(attr(tag, a).trim().toLowerCase().replace("px", "")))
     || HIDDEN.test(attr(tag, "style"));

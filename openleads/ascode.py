@@ -319,7 +319,7 @@ def plan(root, cfg: Config, looker=None, finder=None, allowed=None, progress=Non
             out.steps.append(_leads(root, cfg, name, finder or _find) if ok else
                              Step("!", name, f"skipped: {why}"))
     if cfg.companies and progress:
-        progress(f"{len(cfg.companies)} companies")
+        progress(f"{len(cfg.companies)} compan{'y' if len(cfg.companies) == 1 else 'ies'}")
     out.steps += list(ordered_map(lambda d: _company(root, cfg, d, looker or look), cfg.companies, 4))
     return out
 

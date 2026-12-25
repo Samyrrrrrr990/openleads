@@ -3,6 +3,15 @@
 Everything needed to launch OpenLeads publicly. Nothing here is posted automatically:
 each post goes out from your own accounts, and you edit it first.
 
+## Status (2026-12-25)
+
+95 stars, 25 forks. 6.0.0: `xray`, `uses`, `log`, `unmask`, `exposed`, `plan` and `apply`, with
+browser pages for three of them. Each is its own post for its own community, in
+`queue/2026-12-25.md`. The video is `video/lookup.mp4`. npm is still 5.6.1.
+
+We planned a sixth, "which companies starred this repo". GitHub closed other people's
+stargazer lists on 2026-06-30, so it can't be built.
+
 ## Status (2026-12-21)
 
 92 stars, 25 forks. 5.29.0: who you already know, a one-question first run, a shorter

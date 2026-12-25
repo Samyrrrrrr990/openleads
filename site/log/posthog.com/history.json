@@ -1,0 +1,229 @@
+{
+  "site": "posthog.com",
+  "changes": [
+    {
+      "kind": "pricing",
+      "by": "2026-11-01",
+      "after": "2026-08-01",
+      "text": "removed $0.01, $0.10, $0.15, $0.25, $15, $250, $750",
+      "now": "$0, $0.05",
+      "was": "$0, $0.01, $0.05, $0.10, $0.15, $0.25, $15, $250, $750",
+      "evidence": "https://web.archive.org/web/20261101154528/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20260801041003/https://posthog.com/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2026-10-03",
+      "after": "2026-09-01",
+      "text": "\"Your product's context layer\"",
+      "now": "Your product's context layer",
+      "was": "Shift your product into self-driving mode",
+      "evidence": "https://web.archive.org/web/20261003195911/https://posthog.com/",
+      "before": "https://web.archive.org/web/20260901045110/https://posthog.com/"
+    },
+    {
+      "kind": "headline",
+      "by": "2026-09-01",
+      "after": "2026-08-02",
+      "text": "\"Shift your product into self-driving mode\"",
+      "now": "Shift your product into self-driving mode",
+      "was": "PostHog – We make your product self-driving",
+      "evidence": "https://web.archive.org/web/20260901045110/https://posthog.com/",
+      "before": "https://web.archive.org/web/20260802180957/https://posthog.com/"
+    },
+    {
+      "kind": "headline",
+      "by": "2026-08-02",
+      "after": "2026-07-03",
+      "text": "\"PostHog – We make your product self-driving\"",
+      "now": "PostHog – We make your product self-driving",
+      "was": "PostHog – We make dev tools for product engineers",
+      "evidence": "https://web.archive.org/web/20260802180957/https://posthog.com/",
+      "before": "https://web.archive.org/web/20260703011827/https://posthog.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2026-08-01",
+      "after": "2026-06-01",
+      "text": "added $0.05, $15",
+      "now": "$0, $0.01, $0.05, $0.10, $0.15, $0.25, $15, $250, $750",
+      "was": "$0, $0.01, $0.10, $0.15, $0.25, $250, $750",
+      "evidence": "https://web.archive.org/web/20260801041003/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20260601122037/https://posthog.com/pricing"
+    },
+    {
+      "kind": "pricing",
+      "by": "2026-06-01",
+      "after": "2026-05-06",
+      "text": "removed $2,000",
+      "now": "$0, $0.01, $0.10, $0.15, $0.25, $250, $750",
+      "was": "$0, $0.01, $0.10, $0.15, $0.25, $250, $750, $2,000",
+      "evidence": "https://web.archive.org/web/20260601122037/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20260506142219/https://posthog.com/pricing"
+    },
+    {
+      "kind": "pricing",
+      "by": "2026-02-11",
+      "after": "2026-01-09",
+      "text": "added $0.15, $0.25",
+      "now": "$0, $0.01, $0.10, $0.15, $0.25, $250, $750, $2,000",
+      "was": "$0, $0.01, $0.10, $250, $750, $2,000",
+      "evidence": "https://web.archive.org/web/20260211150936/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20260109213849/https://posthog.com/pricing"
+    },
+    {
+      "kind": "pricing",
+      "by": "2025-12-02",
+      "after": "2025-11-05",
+      "text": "added $0.01",
+      "now": "$0, $0.01, $0.10, $250, $750, $2,000",
+      "was": "$0, $0.10, $250, $750, $2,000",
+      "evidence": "https://web.archive.org/web/20251202191800/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20251105061208/https://posthog.com/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2025-11-02",
+      "after": "2025-10-01",
+      "text": "\"PostHog – We make dev tools for product engineers\"",
+      "now": "PostHog – We make dev tools for product engineers",
+      "was": "PostHog is for product engineers",
+      "evidence": "https://web.archive.org/web/20251102041259/https://posthog.com/",
+      "before": "https://web.archive.org/web/20251001113510/https://posthog.com/"
+    },
+    {
+      "kind": "headline",
+      "by": "2025-10-01",
+      "after": "2025-09-01",
+      "text": "\"PostHog is for product engineers\"",
+      "now": "PostHog is for product engineers",
+      "was": "How developers build successful products",
+      "evidence": "https://web.archive.org/web/20251001113510/https://posthog.com/",
+      "before": "https://web.archive.org/web/20250901030046/https://posthog.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2025-08-11",
+      "after": "2025-07-14",
+      "text": "added $0.10; removed $0.20",
+      "now": "$0, $0.10, $250, $750, $2,000",
+      "was": "$0, $0.20, $250, $750, $2,000",
+      "evidence": "https://web.archive.org/web/20250811103540/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20250714181549/https://posthog.com/pricing"
+    },
+    {
+      "kind": "pricing",
+      "by": "2025-06-09",
+      "after": "2025-05-04",
+      "text": "added $250, $750; removed $450",
+      "now": "$0, $0.20, $250, $750, $2,000",
+      "was": "$0, $0.20, $450, $2,000",
+      "evidence": "https://web.archive.org/web/20250609183636/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20250504134823/https://posthog.com/pricing"
+    },
+    {
+      "kind": "pricing",
+      "by": "2024-08-23",
+      "after": "2022-05-16",
+      "text": "$0, $0.20, $450, $2,000",
+      "now": "$0, $0.20, $450, $2,000",
+      "was": "$0, $9, $29, $59, $3,000, $4,500",
+      "evidence": "https://web.archive.org/web/20240823120044/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20220516221139/https://posthog.com/pricing"
+    },
+    {
+      "kind": "headline",
+      "by": "2024-06-01",
+      "after": "2024-04-01",
+      "text": "\"How developers build successful products\"",
+      "now": "How developers build successful products",
+      "was": "How engineers build better products",
+      "evidence": "https://web.archive.org/web/20240601031320/https://posthog.com/",
+      "before": "https://web.archive.org/web/20240401172111/https://posthog.com/"
+    },
+    {
+      "kind": "headline",
+      "by": "2023-11-01",
+      "after": "2023-04-01",
+      "text": "\"How engineers build better products\"",
+      "now": "How engineers build better products",
+      "was": "The open source Product OS",
+      "evidence": "https://web.archive.org/web/20231101113416/https://posthog.com/",
+      "before": "https://web.archive.org/web/20230401174957/https://posthog.com/"
+    },
+    {
+      "kind": "headline",
+      "by": "2022-08-02",
+      "after": "2021-08-11",
+      "text": "\"The open source Product OS\"",
+      "now": "The open source Product OS",
+      "was": "The platform for building better products",
+      "evidence": "https://web.archive.org/web/20220802132023/https://posthog.com/",
+      "before": "https://web.archive.org/web/20210811232149/https://posthog.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2022-05-16",
+      "after": "2021-09-08",
+      "text": "added $3,000, $4,500; removed $2,000",
+      "now": "$0, $9, $29, $59, $3,000, $4,500",
+      "was": "$0, $9, $29, $59, $2,000",
+      "evidence": "https://web.archive.org/web/20220516221139/https://posthog.com/pricing",
+      "before": "https://web.archive.org/web/20210908121818/https://posthog.com/pricing/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2021-09-08",
+      "after": "2021-03-02",
+      "text": "$0, $9, $29, $59, $2,000",
+      "now": "$0, $9, $29, $59, $2,000",
+      "was": "$0, $54",
+      "evidence": "https://web.archive.org/web/20210908121818/https://posthog.com/pricing/",
+      "before": "https://web.archive.org/web/20210302172620/https://posthog.com/pricing/"
+    },
+    {
+      "kind": "headline",
+      "by": "2021-05-02",
+      "after": "2020-10-09",
+      "text": "\"The platform for building better products\"",
+      "now": "The platform for building better products",
+      "was": "A complete product analytics stack, to deploy on your infrastructure.",
+      "evidence": "https://web.archive.org/web/20210502173112/https://posthog.com/",
+      "before": "https://web.archive.org/web/20201009024706/https://posthog.com/"
+    },
+    {
+      "kind": "pricing",
+      "by": "2021-03-02",
+      "after": "2020-08-09",
+      "text": "$0, $54",
+      "now": "$0, $54",
+      "was": "$0, $29",
+      "evidence": "https://web.archive.org/web/20210302172620/https://posthog.com/pricing/",
+      "before": "https://web.archive.org/web/20200809143340/https://posthog.com/pricing/"
+    },
+    {
+      "kind": "headline",
+      "by": "2020-10-09",
+      "after": "2020-02-20",
+      "text": "\"A complete product analytics stack, to deploy on your infrastructure.\"",
+      "now": "A complete product analytics stack, to deploy on your infrastructure.",
+      "was": "PostHog – Self Hosted Product Analytics",
+      "evidence": "https://web.archive.org/web/20201009024706/https://posthog.com/",
+      "before": "https://web.archive.org/web/20200220221623/https://posthog.com/"
+    }
+  ],
+  "shots": 56,
+  "copies": 148,
+  "unread": 3,
+  "first": "2020-02-20",
+  "last": "2026-12-01",
+  "today": {
+    "headline": "Your product's context layer",
+    "stack": [],
+    "customers": [],
+    "as_of": "2026-12-01",
+    "pricing": "$0, $0.05"
+  },
+  "error": "",
+  "partial": "3 archived copies didn't load; run it again in an hour to fill the gaps (what was read is kept)"
+}
