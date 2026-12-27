@@ -1,21 +1,21 @@
 {
   "version": "6.0.1",
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "count_per_query": 10,
   "repeat": 1,
   "totals": {
     "leads": 121,
     "people": 65,
-    "found": 87,
+    "found": 86,
     "pattern": 4,
-    "guessed": 30,
+    "guessed": 31,
     "junk_names": 0,
     "queries": 13,
     "queries_with_results": 13,
     "fill_rate": 0.931,
-    "evidence_rate": 0.752,
+    "evidence_rate": 0.744,
     "junk_rate": 0.0,
-    "median_seconds": 27.7
+    "median_seconds": 25.9
   },
   "queries": [
     {
@@ -26,14 +26,14 @@
       "pattern": 0,
       "guessed": 4,
       "junk_names": 0,
-      "seconds": 27.7,
+      "seconds": 23.5,
       "error": "",
       "sample": [
         " <info@kcdentalaustin.com> \u00b7 KC Dental",
         " <ctpd@ctpdkid.com> \u00b7 Central Texas Pediatric Dentistry",
         " <info@mydentalsmiles.com> \u00b7 Dental Smiles Family and Cosmetic"
       ],
-      "notes": "10/10 leads in 27.5s \u00b7 local ok",
+      "notes": "10/10 leads in 23.4s \u00b7 local ok",
       "sources": {
         "local": "ok"
       },
@@ -45,9 +45,9 @@
         10
       ],
       "seconds_range": [
-        27.7,
-        27.7,
-        27.7
+        23.5,
+        23.5,
+        23.5
       ]
     },
     {
@@ -58,14 +58,14 @@
       "pattern": 0,
       "guessed": 4,
       "junk_names": 0,
-      "seconds": 11.2,
+      "seconds": 11.5,
       "error": "",
       "sample": [
         " <hello@marketkarma.com> \u00b7 MarketKarma",
         "Crystalei Daniels <crystalei@marketkarma.com> \u00b7 MarketKarma",
         "Michel Bio <michel@marketkarma.com> \u00b7 MarketKarma"
       ],
-      "notes": "10/10 leads in 11.2s \u00b7 local ok",
+      "notes": "10/10 leads in 11.5s \u00b7 local ok",
       "sources": {
         "local": "ok"
       },
@@ -77,9 +77,9 @@
         10
       ],
       "seconds_range": [
-        11.2,
-        11.2,
-        11.2
+        11.5,
+        11.5,
+        11.5
       ]
     },
     {
@@ -90,14 +90,14 @@
       "pattern": 0,
       "guessed": 0,
       "junk_names": 0,
-      "seconds": 27.9,
+      "seconds": 25.9,
       "error": "",
       "sample": [
         " <bunce.linsell@virgin.net> \u00b7 Bunce-Linsell",
         " <info@solidumsolicitors.co.uk> \u00b7 Solidum Solicitors",
         " <info@ateshsolicitors.com> \u00b7 Atesh Solicitors"
       ],
-      "notes": "10/10 leads in 27.9s \u00b7 local ok \u00b7 companies empty \u00b7 edgar failed",
+      "notes": "10/10 leads in 25.9s \u00b7 local ok \u00b7 companies empty \u00b7 edgar failed",
       "sources": {
         "local": "ok",
         "companies": "empty",
@@ -111,9 +111,9 @@
         10
       ],
       "seconds_range": [
-        27.9,
-        27.9,
-        27.9
+        25.9,
+        25.9,
+        25.9
       ]
     },
     {
@@ -124,14 +124,14 @@
       "pattern": 0,
       "guessed": 1,
       "junk_names": 0,
-      "seconds": 57.6,
+      "seconds": 57.8,
       "error": "",
       "sample": [
         " <marlies@ha-accounting.com> \u00b7 Marlies Y. Hendricks, CPA",
         " <support@liquiditycurve.com> \u00b7 Liquidity Curve Systems Inc",
         "Vinod Gupta <vinod.gupta@liquiditycurve.com> \u00b7 Liquidity Curve Systems Inc"
       ],
-      "notes": "10/10 leads in 57.6s \u00b7 local ok",
+      "notes": "10/10 leads in 57.8s \u00b7 local ok",
       "sources": {
         "local": "ok"
       },
@@ -143,9 +143,9 @@
         10
       ],
       "seconds_range": [
-        57.6,
-        57.6,
-        57.6
+        57.8,
+        57.8,
+        57.8
       ]
     },
     {
@@ -156,14 +156,14 @@
       "pattern": 0,
       "guessed": 3,
       "junk_names": 0,
-      "seconds": 35.6,
+      "seconds": 30.4,
       "error": "",
       "sample": [
         " <info@imc-tm.de> \u00b7 imc Test & Measurement GmbH",
         " <info@sieben-siebzig.de> \u00b7 Sieben&Siebzig",
         " <buero@bergemann-gartenbau.de> \u00b7 Garten-, Landschafts- und Sportplatzbau Christian Bergemann"
       ],
-      "notes": "10/10 leads in 35.6s \u00b7 local ok \u00b7 companies empty \u00b7 edgar failed",
+      "notes": "10/10 leads in 30.4s \u00b7 local ok \u00b7 companies empty \u00b7 edgar failed",
       "sources": {
         "local": "ok",
         "companies": "empty",
@@ -177,9 +177,9 @@
         10
       ],
       "seconds_range": [
-        35.6,
-        35.6,
-        35.6
+        30.4,
+        30.4,
+        30.4
       ]
     },
     {
@@ -190,14 +190,14 @@
       "pattern": 0,
       "guessed": 0,
       "junk_names": 0,
-      "seconds": 17.5,
+      "seconds": 41.6,
       "error": "",
       "sample": [
         " <info@indoorclimbing.com.au> \u00b7 Sydney Indoor Climbing Gym St Peter\u2019s",
         " <info@climbfit.com.au> \u00b7 Climb Fit",
         " <info@rockhouse.com.au> \u00b7 Northern Beaches RockHouse Rock Climbing Centre"
       ],
-      "notes": "10/10 leads in 17.5s \u00b7 local ok",
+      "notes": "10/10 leads in 41.6s \u00b7 local ok",
       "sources": {
         "local": "ok"
       },
@@ -209,9 +209,9 @@
         10
       ],
       "seconds_range": [
-        17.5,
-        17.5,
-        17.5
+        41.6,
+        41.6,
+        41.6
       ]
     },
     {
@@ -222,14 +222,14 @@
       "pattern": 0,
       "guessed": 6,
       "junk_names": 0,
-      "seconds": 22.3,
+      "seconds": 22.9,
       "error": "",
       "sample": [
         "Thiago Diniz <thiago.diniz@hent.com.br> \u00b7 Hent",
         "Kiiru Muhoya <kiiru@fingo.africa> \u00b7 Fingo Africa",
         " <recruiting@albert.com> \u00b7 ALBERT"
       ],
-      "notes": "10/10 leads in 22.3s \u00b7 yc ok \u00b7 hn ok",
+      "notes": "10/10 leads in 22.9s \u00b7 yc ok \u00b7 hn ok",
       "sources": {
         "yc": "ok",
         "hn": "ok"
@@ -242,9 +242,9 @@
         10
       ],
       "seconds_range": [
-        22.3,
-        22.3,
-        22.3
+        22.9,
+        22.9,
+        22.9
       ]
     },
     {
@@ -255,14 +255,14 @@
       "pattern": 0,
       "guessed": 3,
       "junk_names": 0,
-      "seconds": 10.8,
+      "seconds": 8.6,
       "error": "",
       "sample": [
         "Jay Chooi <jay.chooi@robocurve.org> \u00b7 Robocurve",
         "Akash Bansal <akash@orangewood.co> \u00b7 Orangewood Labs",
         " <security@ojin.ai> \u00b7 Ojin"
       ],
-      "notes": "10/10 leads in 10.8s \u00b7 yc ok \u00b7 hn ok",
+      "notes": "10/10 leads in 8.6s \u00b7 yc ok \u00b7 hn ok",
       "sources": {
         "yc": "ok",
         "hn": "ok"
@@ -275,27 +275,27 @@
         10
       ],
       "seconds_range": [
-        10.8,
-        10.8,
-        10.8
+        8.6,
+        8.6,
+        8.6
       ]
     },
     {
       "query": "rust developers in Berlin",
       "leads": 10,
       "people": 10,
-      "found": 8,
+      "found": 7,
       "pattern": 0,
-      "guessed": 2,
+      "guessed": 3,
       "junk_names": 0,
-      "seconds": 42.4,
+      "seconds": 50.3,
       "error": "",
       "sample": [
         "Rust Saiargaliev <rust.saiargaliev@amureki.me> \u00b7 kraken-tech",
         "James Munns <james@onevariable.com> \u00b7 oxidecomputer",
         "Orhun Parmaks\u0131z <orhunparmaksiz@gmail.com> \u00b7 ratatui | @jetbrains | @archlinux"
       ],
-      "notes": "10/10 leads in 42.4s \u00b7 github ok",
+      "notes": "10/10 leads in 50.3s \u00b7 github ok",
       "sources": {
         "github": "ok"
       },
@@ -307,9 +307,9 @@
         10
       ],
       "seconds_range": [
-        42.4,
-        42.4,
-        42.4
+        50.3,
+        50.3,
+        50.3
       ]
     },
     {
@@ -320,14 +320,14 @@
       "pattern": 4,
       "guessed": 2,
       "junk_names": 0,
-      "seconds": 46.3,
+      "seconds": 45.7,
       "error": "",
       "sample": [
         "J. Edward Hu <hu@microsoft.com> \u00b7 Microsoft (United States)",
         "Yelong Shen <shen@microsoft.com> \u00b7 Microsoft (United States)",
         "Phillip Wallis <wallis@microsoft.com> \u00b7 Microsoft (United States)"
       ],
-      "notes": "10/10 leads in 46.3s \u00b7 openalex ok",
+      "notes": "10/10 leads in 45.6s \u00b7 openalex ok",
       "sources": {
         "openalex": "ok"
       },
@@ -339,9 +339,9 @@
         10
       ],
       "seconds_range": [
-        46.3,
-        46.3,
-        46.3
+        45.7,
+        45.7,
+        45.7
       ]
     },
     {
@@ -352,14 +352,14 @@
       "pattern": 0,
       "guessed": 2,
       "junk_names": 0,
-      "seconds": 3.7,
+      "seconds": 3.1,
       "error": "",
       "sample": [
         " <sales@stripe.com> \u00b7 stripe.com",
         "Patrick Collison <patrick.collison@stripe.com> \u00b7 stripe.com",
         "John Collison <john.collison@stripe.com> \u00b7 stripe.com"
       ],
-      "notes": "3/10 leads in 3.7s \u00b7 sources ran out of results \u00b7 domains ok",
+      "notes": "3/10 leads in 3.1s \u00b7 sources ran out of results \u00b7 domains ok",
       "sources": {
         "domains": "ok"
       },
@@ -371,9 +371,9 @@
         3
       ],
       "seconds_range": [
-        3.7,
-        3.7,
-        3.7
+        3.1,
+        3.1,
+        3.1
       ]
     },
     {
@@ -384,14 +384,14 @@
       "pattern": 0,
       "guessed": 0,
       "junk_names": 0,
-      "seconds": 26.9,
+      "seconds": 25.0,
       "error": "",
       "sample": [
         " <contact@centercoastrealty.com> \u00b7 Center Coast Realty",
         " <helaine@chicagocondofinder.com> \u00b7 Chicago Condo Finder",
         " <marketing@zerillorealty.com> \u00b7 Zerillo Realty"
       ],
-      "notes": "10/10 leads in 26.9s \u00b7 local ok",
+      "notes": "10/10 leads in 25.0s \u00b7 local ok",
       "sources": {
         "local": "ok"
       },
@@ -403,9 +403,9 @@
         10
       ],
       "seconds_range": [
-        26.9,
-        26.9,
-        26.9
+        25.0,
+        25.0,
+        25.0
       ]
     },
     {
