@@ -111,6 +111,10 @@ SCHEMA: tuple[Setting, ...] = (
             "discover", "During scheduled runs, ask Hacker News' public search about your "
                         "companies' sites and add a signal when one of them launches or is "
                         "on the front page. A few companies an hour, each about daily."),
+    Setting("signals_shipping", (), False, "bool", True,
+            "discover", "During scheduled runs, check the changelog or release-notes pages "
+                        "your companies' homepages link to and add a signal when one ships "
+                        "something new. A few companies an hour, each about weekly."),
     Setting("signals_customers", (), False, "bool", True,
             "discover", "During scheduled runs, re-read the sites you watch with "
                         "`openleads customers-of <site> --watch` about once a day and add a "

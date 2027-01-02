@@ -26,7 +26,7 @@ def add_parser(sub) -> None:
                                     "Each one carries the page or record it came from.")
     sg.add_argument("--json", action="store_true", help="print JSON")
     sg.add_argument("--limit", type=int, default=20, help="how many to show (default 20)")
-    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|new-sites|repos|news|digest|draft>")
+    acts = sg.add_subparsers(dest="sg_action", metavar="<stack|openings|hiring|new-sites|repos|news|changelog|digest|draft>")
     st = acts.add_parser("stack", help="re-check your companies' websites for tool changes",
                          description="Fetch each company's homepage in your workspace and "
                                      "compare the tools on it with last time. The first "
@@ -64,6 +64,13 @@ def add_parser(sub) -> None:
                                      "page. A story that only mentions a company's name never "
                                      "counts.")
     nw.add_argument("domains", nargs="*",
+                    help="only these domains (default: the companies due a look)")
+    ch = acts.add_parser("changelog", help="new entries on your companies' changelog or release-notes pages",
+                         description="Find the changelog or release-notes page each company's "
+                                     "homepage links to and check its RSS/Atom feed or dated "
+                                     "headings for new entries. The first look only records "
+                                     "what's there.")
+    ch.add_argument("domains", nargs="*",
                     help="only these domains (default: the companies due a look)")
     cu = acts.add_parser("customers", help="new customers named by the sites you watch",
                          description="Re-read the sites you watch (openleads customers-of "
@@ -104,6 +111,8 @@ def cmd_signals(args) -> int:
             return _repos(db, args.domains)
         if args.sg_action == "news":
             return _news(db, args.domains)
+        if args.sg_action == "changelog":
+            return _changelog(db, args.domains)
         if args.sg_action == "customers":
             return _customers(db, args.sites)
         if args.sg_action == "digest":
@@ -231,6 +240,32 @@ def _news(db, domains) -> int:
           + ui.c(f" on Hacker News{extra}; {n} {'was' if n == 1 else 'were'} "
                  "on it in the last two weeks.", ui.GREY))
     for r in signals.recent(db, limit=n, kind="news") if n else []:
+        print(f"  {r['name']:<28} {r['title']}")
+        print(ui.c(f"    {r['evidence']}", ui.FAINT))
+    return 0
+
+
+def _changelog(db, domains) -> int:
+    from openleads.signals import shipping
+    if not db.scalar("SELECT COUNT(*) FROM accounts WHERE domain != ''"):
+        print("No companies in your workspace yet. Find some first: openleads find ...")
+        return 0
+    out = shipping.check(db, domains=domains or None)
+    if not (out["checked"] or out["no_changelog"] or out["unreachable"]):
+        print(ui.c("Every company was looked at in the last week. Name one to look again: "
+                   "openleads signals changelog acme.com", ui.GREY))
+        return 0
+    parts = [f"{out['baseline']} looked at for the first time"] if out["baseline"] else []
+    if out["no_changelog"]:
+        parts.append(f"{out['no_changelog']} link no changelog from their homepage")
+    if out["unreachable"]:
+        parts.append(f"{out['unreachable']} didn't answer")
+    n = out["signals"]
+    print(ui.c(f"Checked {out['checked']} {'company' if out['checked'] == 1 else 'companies'}",
+               ui.GREEN)
+          + ui.c((": " + ", ".join(parts) if parts else "")
+                 + f"; {n} shipped new {'update' if n == 1 else 'updates'}.", ui.GREY))
+    for r in signals.recent(db, limit=n, kind="shipping") if n else []:
         print(f"  {r['name']:<28} {r['title']}")
         print(ui.c(f"    {r['evidence']}", ui.FAINT))
     return 0

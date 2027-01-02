@@ -351,6 +351,22 @@ def news_step(db, now=None) -> dict | None:
     return news.check(db, now=ts)
 
 
+SHIPPING_RAN = "signals_shipping_ran"
+
+
+def shipping_step(db, now=None) -> dict | None:
+    """At most once an hour, check changelog/release-notes pages for a few workspace
+    companies (``signals_shipping``); each comes up about once a week."""
+    from openleads.signals import shipping
+    if not settings.get("signals_shipping"):
+        return None
+    ts = _as_datetime(now).timestamp()
+    if ts - float(db.kv_get(SHIPPING_RAN, 0) or 0) < CERTS_EVERY:
+        return None
+    db.kv_set(SHIPPING_RAN, ts)
+    return shipping.check(db, now=ts)
+
+
 def digest_step(db, now=None) -> dict | None:
     """Once a day (or a week, ``signals_digest_every``) from ``signals_digest_hour``, post new signals to ``notify_webhook``
     (``signals_digest``). None when it isn't due, is off, or there's no webhook."""
@@ -556,6 +572,13 @@ def _tick(db=None, dry_run: bool = True, campaign: str = "default", on_progress=
                 history.record("signals", "news", False, 0, error=f"{type(e).__name__}: {e}")
             if newsed is not None:
                 summary["news"] = newsed
+            try:
+                shipped = shipping_step(db, now=now)
+            except Exception as e:  # noqa: BLE001 (never break the drip)
+                shipped = None
+                history.record("signals", "shipping", False, 0, error=f"{type(e).__name__}: {e}")
+            if shipped is not None:
+                summary["shipping"] = shipped
             try:
                 rivaled = rivals_step(db, now=now)
             except Exception as e:  # noqa: BLE001 (never break the drip)

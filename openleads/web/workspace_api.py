@@ -518,6 +518,13 @@ def signals_repos(db, p):
     return {"ok": True, **building.check(db, domains=p.get("domains") or None)}
 
 
+@route(POST, "/api/signals/changelog")
+def signals_changelog(db, p):
+    """Check changelog and release-notes pages for workspace companies."""
+    from openleads.signals import shipping
+    return {"ok": True, **shipping.check(db, domains=p.get("domains") or None)}
+
+
 @route(POST, "/api/signals/customers")
 def signals_customers(db, p):
     """Re-read the sites watched with customers-of for customers they newly name."""

@@ -46,6 +46,8 @@ _NEWS_RE = re.compile(_COMPANY + r"(?:(?:is|gets?|lands?|hits?|makes?|reaches|sh
                       r"launch(?:es)?|trends?)\s+(?:(?:on|onto|in)\s+)?(?:the\s+)?(?:hacker\s*news|hn\b|"
                       r"(?:hn\s+)?front\s+page)|(?:posts?|does|launches|makes)\s+(?:a\s+)?"
                       r"(?:show|launch)\s+hn\b)", re.I)
+_SHIPPING_RE = re.compile(_COMPANY + r"(?:ships?|publishes?|posts?|releases?)\s+"
+                          r"(?:a\s+|an\s+)?(?:changelog|release\s+notes|new\s+release|update)\b", re.I)
 _OPENING_RE = re.compile(r"\bwhen(?:ever)?\s+(?:a\s+)?new\s+[a-z ]{2,30}?\s+opens\b", re.I)
 _ANY_SIGNAL_RE = re.compile(r"\b(?:on|for|when(?:ever)?\s+there(?:'s|\s+is)?)\s+(?:a|any|every|each)\s+"
                             r"(?:new\s+)?signal", re.I)
@@ -111,6 +113,9 @@ def _signal_trigger(text: str):
     if _NEWS_RE.search(text):
         return {"type": "trigger.signal", "params": {"kind": "news"}}, \
             "when a company is on Hacker News"
+    if _SHIPPING_RE.search(text):
+        return {"type": "trigger.signal", "params": {"kind": "shipping"}}, \
+            "when a company ships an update"
     if _BUILDING_RE.search(text):
         return {"type": "trigger.signal", "params": {"kind": "building"}}, \
             "when a company publishes a new repo"

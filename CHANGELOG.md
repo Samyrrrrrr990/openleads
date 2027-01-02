@@ -6,6 +6,12 @@ All notable changes to OpenLeads are documented here. Format loosely follows
 
 ## [Unreleased]
 
+- **`openleads signals changelog`: changelog and release-notes signals.** Finds each workspace
+  company's changelog or release-notes page from a link on its own homepage, reads its RSS/Atom
+  feed or dated headings, baselines on the first look, and turns new entries into one signal
+  per company linked to the entry (`shipping` kind, `signals_shipping` setting, workflow trigger,
+  and email brief/templates).
+
 ## [6.0.1] - 2026-12-25
 
 - `openleads log` and `openleads plan` no longer say a plan's price went up when its old price is
