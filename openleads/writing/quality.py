@@ -79,7 +79,7 @@ def _markers(fact) -> list:
         return [val.split(" ", 1)[-1].lower()]
     if key == "signal.opening":
         return ["open"]
-    if key in ("signal.launch", "signal.building"):
+    if key in ("signal.launch", "signal.building", "signal.shipping"):
         return [val.lower()]
     if key == "signal.news":
         return [val.lower(), "hacker news"]
