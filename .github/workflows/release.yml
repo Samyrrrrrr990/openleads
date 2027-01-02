@@ -97,7 +97,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: dist, path: dist }
       - name: Notes from CHANGELOG.md
         run: |
@@ -129,7 +129,7 @@ jobs:
     env:
       PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: dist, path: dist }
       # Prefer Trusted Publishing (no token) when enabled on PyPI; else use a token
       # if one is set. With neither configured, both steps are skipped cleanly —
