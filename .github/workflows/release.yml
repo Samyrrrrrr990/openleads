@@ -42,7 +42,7 @@ jobs:
           print(f"tag={tag} pyproject={py} package={pkg} npm={npm}")
           sys.exit(0 if len({tag, py, pkg, npm}) == 1 else "version mismatch")
           PY
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -160,7 +160,7 @@ jobs:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"   # npm 11: Trusted Publishing over OIDC
           registry-url: "https://registry.npmjs.org"
